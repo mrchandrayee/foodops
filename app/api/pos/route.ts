@@ -3,7 +3,7 @@ import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
 import {menuItemInput,recipeInput,posOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
-import {applyInventoryMovement,stockMovementInput} from "@/lib/engines/inventory";
+import {allocateFefo} from "@/lib/engines/batches";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 
@@ -66,30 +66,18 @@ export async function POST(req:NextRequest){
     const insertLine=db.prepare("INSERT INTO sales_order_lines(id,order_id,menu_item_id,item_name,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
     for(const line of orderLines)insertLine.run(randomUUID(),id,line.menuItemId,line.itemName,line.quantity,line.unitPrice,line.lineTotal);
     for(const {itemId,quantity,row} of stockRows){
-      const batches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;remainingQuantity:number;unitCost:number}>;
-      const trackedTotal=batches.reduce((sum,b)=>sum+b.remainingQuantity,0);
-      let untracked=Math.max(0,row.quantity-trackedTotal);
-      const today=new Date().toISOString().slice(0,10);
-      const eligible=batches.filter(b=>!b.expiryDate||b.expiryDate>=today);
-      const available=eligible.reduce((sum,b)=>sum+b.remainingQuantity,0)+untracked;
-      if(quantity>available+1e-8)throw new Error("Insufficient non-expired batch stock. Quarantine expired stock before sale.");
-      let remaining=quantity,quantityAfter=row.quantity;
-      for(const batch of eligible){
-       if(remaining<=1e-8)break;
-       const used=Math.min(remaining,batch.remainingQuantity);
-       if(used<=0)continue;
-       quantityAfter=Math.round((quantityAfter-used+Number.EPSILON)*10000)/10000;
-       db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(used,batch.id,user.id);
-       db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"issue",used,batch.unitCost,quantityAfter,used*batch.unitCost,d.orderNumber,batch.batchCode,batch.expiryDate,"POS recipe consumption (FEFO)");
-       remaining-=used;
+      const rawBatches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,received_date as receivedDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;receivedDate:string;remainingQuantity:number;unitCost:number}>;
+      let trackedCapacity=row.quantity;
+      const batches=rawBatches.map(batch=>{const usable=Math.min(batch.remainingQuantity,Math.max(0,trackedCapacity));trackedCapacity-=usable;return {...batch,remainingQuantity:usable};}).filter(batch=>batch.remainingQuantity>0);
+      const trackedTotal=batches.reduce((sum,batch)=>sum+batch.remainingQuantity,0);
+      const untracked=Math.max(0,row.quantity-trackedTotal);
+      const allocations=allocateFefo(quantity,batches,untracked,row.averageCost,new Date().toISOString().slice(0,10));
+      let quantityAfter=row.quantity;
+      for(const allocation of allocations){
+       quantityAfter=Math.round((quantityAfter-allocation.quantity+Number.EPSILON)*10000)/10000;
+       if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
+       db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"issue",allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.orderNumber,allocation.batchCode,allocation.expiryDate,allocation.batchId?"POS recipe consumption (FEFO)":"POS recipe consumption (legacy unbatched stock)");
       }
-      if(remaining>1e-8){
-       const used=Math.min(remaining,untracked);
-       quantityAfter=Math.round((quantityAfter-used+Number.EPSILON)*10000)/10000;
-       db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"issue",used,row.averageCost,quantityAfter,used*row.averageCost,d.orderNumber,"POS recipe consumption (legacy unbatched stock)");
-       remaining-=used;
-      }
-      if(remaining>1e-8)throw new Error("Batch allocation could not fulfil the requested quantity.");
       db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(quantityAfter,itemId,user.id);
     }
     db.prepare("INSERT INTO kitchen_tickets(id,order_id,status) VALUES(?,?,'queued')").run(ticketId,id);
