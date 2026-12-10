@@ -4,6 +4,7 @@ import {runTechnologyTool} from "@/lib/engines/technology-pos";
 import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
 import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
+import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -240,6 +241,17 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Strategic Initiative Tracker":
     case "Growth Experiment Log":
     case "Strategy Review": return runGrowthStrategyTool(toolName,input);
+    case "Emergency Contact List":
+    case "Fire Safety Checklist":
+    case "Power Failure Plan":
+    case "Equipment Breakdown Log":
+    case "Food Contamination Response":
+    case "Staff Incident Report":
+    case "Business Continuity Plan":
+    case "Emergency Purchase Log":
+    case "Crisis Communication Plan":
+    case "Insurance Claim Tracker":
+    case "Recovery Action Plan": return runEmergencyTool(toolName,input);
     case "Daily Business Snapshot Dashboard":
     case "Weekly Performance Dashboard":
     case "Monthly KPI Dashboard":
