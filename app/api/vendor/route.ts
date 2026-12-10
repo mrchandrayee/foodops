@@ -1,0 +1,68 @@
+import {NextRequest,NextResponse} from "next/server";
+import {randomUUID} from "node:crypto";
+import {z} from "zod";
+import {db} from "@/lib/db";
+import {getCurrentUser} from "@/lib/auth";
+export const runtime="nodejs";
+const bad=(m:string,s=400)=>NextResponse.json({error:m},{status:s});
+export async function POST(req:NextRequest){
+ const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
+ let body:any;try{body=await req.json()}catch{return bad("Invalid JSON");}
+ const a=body.action,d=body.data||{},id=()=>randomUUID();
+ const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=?").get(key,u.id);
+ const add=(table:string,cols:string[],vals:any[])=>{const x=id();db.prepare("INSERT INTO "+table+"(id,user_id,"+cols.join(",")+") VALUES(?,?,"+cols.map(()=>"?").join(",")+")").run(x,u.id,...vals);return x;};
+ const supplier=z.string().uuid(),date=z.string().date();
+ if(a==="quote"){
+  const p=z.object({supplierId:supplier,itemId:z.string().uuid(),quoteDate:date,validUntil:date.optional(),unitPrice:z.number().nonnegative(),minimumOrderQty:z.number().positive().default(1),deliveryDays:z.number().nonnegative().default(0),qualityScore:z.number().min(0).max(5).default(3),paymentTermsDays:z.number().int().min(0).max(365).default(0),freightCost:z.number().nonnegative().default(0),notes:z.string().max(500).optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Vendor/item not found",404);
+  return NextResponse.json({id:add("vendor_quotes",["supplier_id","item_id","quote_date","valid_until","unit_price","minimum_order_qty","delivery_days","quality_score","payment_terms_days","freight_cost","notes"],[x.supplierId,x.itemId,x.quoteDate,x.validUntil||null,x.unitPrice,x.minimumOrderQty,x.deliveryDays,x.qualityScore,x.paymentTermsDays,x.freightCost,x.notes||null])},{status:201});
+ }
+ if(a==="requisition"){
+  const p=z.object({requestNumber:z.string().min(1),requestedBy:z.string().min(1),department:z.string().min(1),neededBy:date,businessJustification:z.string().min(5),priority:z.enum(["low","normal","high","urgent"]).default("normal"),lines:z.array(z.object({itemId:z.string().uuid(),quantity:z.number().positive(),estimatedUnitCost:z.number().nonnegative()})).min(1)}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data,total=x.lines.reduce((s,l)=>s+l.quantity*l.estimatedUnitCost,0),rid=id();
+  try{db.transaction(()=>{for(const l of x.lines)if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(l.itemId,u.id))throw Error("Item not found");db.prepare("INSERT INTO procurement_requisitions(id,user_id,request_number,requested_by,department,needed_by,business_justification,priority,estimated_total) VALUES(?,?,?,?,?,?,?,?,?)").run(rid,u.id,x.requestNumber,x.requestedBy,x.department,x.neededBy,x.businessJustification,x.priority,total);for(const l of x.lines)db.prepare("INSERT INTO procurement_requisition_lines(id,requisition_id,item_id,quantity,estimated_unit_cost) VALUES(?,?,?,?,?)").run(id(),rid,l.itemId,l.quantity,l.estimatedUnitCost)})();return NextResponse.json({id:rid,total,status:"pending"},{status:201})}catch(e){return bad(e instanceof Error?e.message:"Requisition failed",409)}
+ }
+ if(a==="requisition-decision"){
+  const status=d.status;if(!["approved","rejected"].includes(status)||!own("procurement_requisitions",d.id))return bad("Invalid requisition",404);
+  const r=db.prepare("UPDATE procurement_requisitions SET status=?,approved_by=?,approved_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").run(status,String(d.approvedBy||u.id),d.id,u.id);return r.changes?NextResponse.json({ok:true,status}):bad("Already processed",409);
+ }
+ if(a==="negotiation"){
+  const p=z.object({supplierId:supplier,itemId:z.string().uuid().optional(),negotiationDate:date,round:z.number().int().min(1).default(1),quotedPrice:z.number().nonnegative(),targetPrice:z.number().nonnegative().optional(),agreedPrice:z.number().nonnegative().optional(),discountPercent:z.number().min(0).max(100).default(0),terms:z.string().max(500).optional(),nextAction:z.string().max(300).optional(),status:z.enum(["open","agreed","rejected","on_hold"]).default("open")}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId))return bad("Vendor not found",404);
+  return NextResponse.json({id:add("vendor_negotiations",["supplier_id","item_id","negotiation_date","round","quoted_price","target_price","agreed_price","discount_percent","terms","next_action","status"],[x.supplierId,x.itemId||null,x.negotiationDate,x.round,x.quotedPrice,x.targetPrice??null,x.agreedPrice??null,x.discountPercent,x.terms||null,x.nextAction||null,x.status])},{status:201});
+ }
+ if(a==="payable"){
+  const p=z.object({supplierId:supplier,poId:z.string().uuid().optional(),invoiceNumber:z.string().min(1),invoiceDate:date,dueDate:date,amount:z.number().positive(),notes:z.string().optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId))return bad("Vendor not found",404);
+  return NextResponse.json({id:add("vendor_payables",["supplier_id","po_id","invoice_number","invoice_date","due_date","amount","notes"],[x.supplierId,x.poId||null,x.invoiceNumber,x.invoiceDate,x.dueDate,x.amount,x.notes||null])},{status:201});
+ }
+ if(a==="payment"){
+  const amount=Number(d.amount);if(!own("vendor_payables",String(d.id))||!Number.isFinite(amount)||amount<=0)return bad("Invalid payment");
+  try{const out=db.transaction(()=>{const p=db.prepare("SELECT amount,paid_amount FROM vendor_payables WHERE id=? AND user_id=?").get(d.id,u.id) as any;if(amount>p.amount-p.paid_amount+1e-8)throw Error("Payment exceeds outstanding balance");const paid=p.paid_amount+amount;db.prepare("UPDATE vendor_payables SET paid_amount=?,status=? WHERE id=? AND user_id=?").run(paid,paid>=p.amount-1e-8?"paid":"part_paid",d.id,u.id);return {paidAmount:paid,outstanding:p.amount-paid}})();return NextResponse.json(out)}catch(e){return bad(e instanceof Error?e.message:"Payment failed",409)}
+ }
+ if(a==="scorecard"){
+  const p=z.object({supplierId:supplier,periodStart:date,periodEnd:date,priceScore:z.number().min(0).max(100),qualityScore:z.number().min(0).max(100),deliveryScore:z.number().min(0).max(100),serviceScore:z.number().min(0).max(100),complianceScore:z.number().min(0).max(100),weights:z.object({price:z.number().nonnegative(),quality:z.number().nonnegative(),delivery:z.number().nonnegative(),service:z.number().nonnegative(),compliance:z.number().nonnegative()}),comments:z.string().max(1000).optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data,w=x.weights,sum=Object.values(w).reduce((s,n)=>s+n,0);if(x.periodEnd<x.periodStart||sum<=0)return bad("Invalid period or weights");if(!own("suppliers",x.supplierId))return bad("Vendor not found",404);
+  const score=(x.priceScore*w.price+x.qualityScore*w.quality+x.deliveryScore*w.delivery+x.serviceScore*w.service+x.complianceScore*w.compliance)/sum;
+  return NextResponse.json({id:add("vendor_scorecards",["supplier_id","period_start","period_end","price_score","quality_score","delivery_score","service_score","compliance_score","weighted_score","comments"],[x.supplierId,x.periodStart,x.periodEnd,x.priceScore,x.qualityScore,x.deliveryScore,x.serviceScore,x.complianceScore,score,x.comments||null]),weightedScore:Math.round(score*100)/100},{status:201});
+ }
+ if(a==="contract"){
+  const p=z.object({supplierId:supplier,contractNumber:z.string().min(1),title:z.string().min(2),startDate:date,endDate:date,renewalNoticeDays:z.number().int().min(0).max(365).default(30),value:z.number().nonnegative(),terms:z.string().max(3000).optional(),documentUrl:z.string().url().optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(x.endDate<x.startDate||!own("suppliers",x.supplierId))return bad("Invalid contract dates or vendor");
+  return NextResponse.json({id:add("vendor_contracts",["supplier_id","contract_number","title","start_date","end_date","renewal_notice_days","value","terms","document_url"],[x.supplierId,x.contractNumber,x.title,x.startDate,x.endDate,x.renewalNoticeDays,x.value,x.terms||null,x.documentUrl||null])},{status:201});
+ }
+ if(a==="alternate"){
+  const p=z.object({itemId:z.string().uuid(),primarySupplierId:supplier,alternateSupplierId:supplier,priority:z.number().int().min(1).default(1),notes:z.string().optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(x.primarySupplierId===x.alternateSupplierId||!own("suppliers",x.primarySupplierId)||!own("suppliers",x.alternateSupplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Invalid alternate vendor mapping");
+  return NextResponse.json({id:add("vendor_alternates",["item_id","primary_supplier_id","alternate_supplier_id","priority","notes"],[x.itemId,x.primarySupplierId,x.alternateSupplierId,x.priority,x.notes||null])},{status:201});
+ }
+ if(a==="market-price"){
+  const p=z.object({itemId:z.string().uuid(),sourceName:z.string().min(1),marketType:z.enum(["local","wholesale","online","mandi"]),observedDate:date,unitPrice:z.number().nonnegative(),marketLocation:z.string().optional(),notes:z.string().optional()}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Item not found",404);
+  return NextResponse.json({id:add("market_prices",["item_id","source_name","market_type","observed_date","unit_price","market_location","notes"],[x.itemId,x.sourceName,x.marketType,x.observedDate,x.unitPrice,x.marketLocation||null,x.notes||null])},{status:201});
+ }
+ if(a==="bulk-savings"){
+  const p=z.object({quantity:z.number().positive(),currentUnitPrice:z.number().nonnegative(),bulkUnitPrice:z.number().nonnegative(),additionalCost:z.number().nonnegative().default(0),wastagePercent:z.number().min(0).max(100).default(0)}).safeParse(d);if(!p.success)return bad(p.error.issues[0].message);const x=p.data,current=x.quantity*x.currentUnitPrice,bulk=x.quantity*x.bulkUnitPrice+x.additionalCost,usable=x.quantity*(1-x.wastagePercent/100);return NextResponse.json({currentCost:current,bulkCost:bulk,grossSavings:current-bulk,savingsPercent:current?100*(current-bulk)/current:0,usableQuantity:usable,effectiveCostPerUsableUnit:usable?bulk/usable:0});
+ }
+ return bad("Unknown vendor procurement action");
+}
