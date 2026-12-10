@@ -27,7 +27,7 @@ const defaults=()=>({date:new Date().toISOString().slice(0,10)});
 const n=(v:any)=>Math.max(0,Number(v)||0),fmt=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(v||0);
 export default function BusinessSetupWorkspace({tool}:{tool:Tool}){
  const [active,setActive]=useState(names.includes(tool.name)?tool.name:names[0]),[values,setValues]=useState<Record<string,string>>({date:defaults().date}),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const index=names.indexOf(active),toolId=`13-business-${index}`,fields=schemas[index];
+ const index=names.indexOf(active),toolId=`${tool.moduleId}-${index}`,fields=schemas[index];
  const set=(key:string,value:string)=>setValues(s=>({...s,[key]:value}));
  async function refresh(){setError("");try{const r=await fetch("/api/records",{credentials:"same-origin"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load setup records");setRows((d.records||[]).filter((x:Row)=>x.moduleId===13));}catch(e:any){setError(e.message||"Unable to load records");}finally{setLoading(false);}}
  useEffect(()=>{void refresh();},[]);
