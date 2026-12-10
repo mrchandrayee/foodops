@@ -109,6 +109,27 @@ export function calculateMenuPricing(input: unknown) {
   };
 }
 
+export const menuPricingPortfolioSchema=z.object({
+ items:z.array(z.object({name:z.string().trim().min(1).max(120),category:z.string().trim().min(1).max(80),foodCost:z.number().nonnegative(),targetFoodCostPercent:z.number().gt(0).lte(100),sellingPrice:z.number().positive().optional(),unitsSold:z.number().int().nonnegative().default(0)}).strict()).min(1).max(200),
+ roundingIncrement:z.number().positive().default(1),
+ warningTolerancePercent:z.number().min(0).max(20).default(5)
+}).strict();
+export function calculateMenuPricingPortfolio(input:unknown){
+ const d=menuPricingPortfolioSchema.parse(input);
+ const items=d.items.map(item=>{
+  const raw=item.foodCost/(item.targetFoodCostPercent/100);
+  const suggestedSellingPrice=round2(Math.ceil(raw/d.roundingIncrement)*d.roundingIncrement);
+  const effectivePrice=item.sellingPrice??suggestedSellingPrice;
+  const actualFoodCostPercent=effectivePrice>0?round2(item.foodCost/effectivePrice*100):0;
+  const delta=actualFoodCostPercent-item.targetFoodCostPercent;
+  const status=delta<=0?"At Target":delta<=d.warningTolerancePercent?"Slightly Above Target":"Above Target";
+  return {...item,suggestedSellingPrice,actualFoodCostPercent,contributionPerPortion:round2(effectivePrice-item.foodCost),status,priceGap:round2(suggestedSellingPrice-effectivePrice)};
+ });
+ const total=items.length,below=items.filter(x=>x.status==="At Target").length,slightly=items.filter(x=>x.status==="Slightly Above Target").length,above=items.filter(x=>x.status==="Above Target").length;
+ const totalFoodCost=items.reduce((s,x)=>s+x.foodCost*x.unitsSold,0),totalSales=items.reduce((s,x)=>s+(x.sellingPrice??x.suggestedSellingPrice)*x.unitsSold,0);
+ return {currency:"INR",items,totalItems:total,averageFoodCostPercent:round2(items.reduce((s,x)=>s+x.actualFoodCostPercent,0)/total),weightedFoodCostPercent:totalSales?round2(totalFoodCost/totalSales*100):0,atOrBelowTarget:below,slightlyAboveTarget:slightly,aboveTarget:above,atOrBelowPercent:round2(below/total*100),slightlyAbovePercent:round2(slightly/total*100),aboveTargetPercent:round2(above/total*100),totalFoodCost:round2(totalFoodCost),totalSales:round2(totalSales),totalContribution:round2(items.reduce((s,x)=>s+x.contributionPerPortion*x.unitsSold,0))};
+}
+
 export const contributionInputSchema = z.object({
   sellingPrice: z.number().positive(),
   ingredientCost: z.number().nonnegative(),
