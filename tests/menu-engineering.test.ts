@@ -7,9 +7,9 @@ describe("menu engineering calculators",()=>{
   assert.equal(r.targetPrice,270);assert.equal(r.competitorMedian,200);assert.equal(r.recommendedPrice,270);
  });
  it("portion control validates compatible units and available batch",()=>{
-  const r=calculatePortionControl({batchIngredientQuantity:2,batchUnit:"kg",batchYield:20,portionCount:10,portionSize:150,portionUnit:"g",unitCost:1000});
+  const r=calculatePortionControl({batchIngredientQuantity:2,batchUnit:"kg",batchYield:20,portionCount:10,portionSize:150,portionUnit:"g",batchCost:1000});
   assert.equal(r.requiredQuantity,1500);assert.equal(r.remainingQuantity,500);assert.equal(r.costPerPortion,75);
-  assert.throws(()=>calculatePortionControl({batchIngredientQuantity:1,batchUnit:"kg",batchYield:1,portionCount:1,portionSize:1,portionUnit:"l",unitCost:10}),/same dimension/);
+  assert.throws(()=>calculatePortionControl({batchIngredientQuantity:1,batchUnit:"kg",batchYield:1,portionCount:1,portionSize:1,portionUnit:"l",batchCost:10}),/same dimension/);
  });
  it("classifies menu items by category average popularity and contribution",()=>{
   const r=calculateMenuMatrix({items:[{name:"Star",sellingPrice:200,unitCost:50,unitsSold:100},{name:"Plowhorse",sellingPrice:100,unitCost:30,unitsSold:100},{name:"Puzzle",sellingPrice:250,unitCost:50,unitsSold:10},{name:"Dog",sellingPrice:80,unitCost:40,unitsSold:10}]});
