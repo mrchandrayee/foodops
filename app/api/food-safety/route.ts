@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
 import {safetyLogInput,correctiveActionInput,actionUpdateInput,checklistTemplateInput,checklistRunInput,checklistPassed} from "@/lib/engines/food-safety";
+import {fssaiLicenseInput,fssaiDocumentInput,fssaiLicenseStatus,FSSAI_APPLICATION_DOCUMENTS} from "@/lib/engines/fssai";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
@@ -11,12 +12,26 @@ export async function GET(){
  const actions=db.prepare("SELECT a.id,a.log_id as logId,l.subject,a.action,a.owner,a.due_at as dueAt,a.status,a.resolution,a.closed_at as closedAt FROM food_safety_corrective_actions a JOIN food_safety_logs l ON l.id=a.log_id WHERE a.user_id=? ORDER BY CASE WHEN a.status='closed' THEN 1 ELSE 0 END,a.due_at LIMIT 200").all(user.id);
  const templates=db.prepare("SELECT id,name,frequency,items_json as itemsJson,active FROM food_safety_checklist_templates WHERE user_id=? ORDER BY name").all(user.id).map((x:any)=>({...x,items:JSON.parse(x.itemsJson)}));
  const runs=db.prepare("SELECT id,template_id as templateId,completed_by as completedBy,completed_at as completedAt,answers_json as answersJson,passed,notes FROM food_safety_checklist_runs WHERE user_id=? ORDER BY completed_at DESC LIMIT 100").all(user.id).map((x:any)=>({...x,answers:JSON.parse(x.answersJson)}));
+ const licenses=db.prepare("SELECT id,business_name as businessName,site_name as siteName,location,license_type as licenseType,license_number as licenseNumber,issue_date as issueDate,validity_mode as validityMode,expiry_date as expiryDate,status,application_reference as applicationReference,notes FROM fssai_licenses WHERE user_id=? ORDER BY business_name,site_name").all(user.id).map((x:any)=>({...x,complianceStatus:fssaiLicenseStatus(x)}));
+ const documents=db.prepare("SELECT id,license_id as licenseId,document_type as documentType,required,status,file_name as fileName,file_reference as fileReference,remarks FROM fssai_documents WHERE user_id=? ORDER BY document_type").all(user.id);
  const today=new Date().toISOString();
- return NextResponse.json({logs,actions,templates,runs,summary:{openActions:actions.filter((x:any)=>x.status!=="closed").length,failedLogs:logs.filter((x:any)=>x.result==="fail").length,overdueActions:actions.filter((x:any)=>x.status!=="closed"&&x.dueAt<today).length}});
+ return NextResponse.json({licenses,documents,applicationDocuments:FSSAI_APPLICATION_DOCUMENTS,logs,actions,templates,runs,summary:{openActions:actions.filter((x:any)=>x.status!=="closed").length,failedLogs:logs.filter((x:any)=>x.result==="fail").length,overdueActions:actions.filter((x:any)=>x.status!=="closed"&&x.dueAt<today).length}});
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
+ if(raw?.action==="create-license"){
+  const p=fssaiLicenseInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid licence record.");
+  const d=p.data,id=randomUUID();
+  try{db.prepare("INSERT INTO fssai_licenses(id,user_id,business_name,site_name,location,license_type,license_number,issue_date,validity_mode,expiry_date,status,application_reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").run(id,user.id,d.businessName,d.siteName,d.location,d.licenseType,d.licenseNumber,d.issueDate||null,d.validityMode,d.validityMode==="fixed"?d.expiryDate:null,d.status,d.applicationReference||null,d.notes||null);return NextResponse.json({id},{status:201});}
+  catch(e:any){return fail(String(e?.message).includes("UNIQUE")?"This licence number already exists in your workspace.":"Could not save licence record.",409);}
+ }
+ if(raw?.action==="upsert-document"){
+  const p=fssaiDocumentInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid document record.");
+  const d=p.data;if(!db.prepare("SELECT id FROM fssai_licenses WHERE id=? AND user_id=?").get(d.licenseId,user.id))return fail("Licence record not found.",404);
+  const id=randomUUID();db.prepare("INSERT INTO fssai_documents(id,user_id,license_id,document_type,required,status,file_name,file_reference,remarks) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,license_id,document_type) DO UPDATE SET required=excluded.required,status=excluded.status,file_name=excluded.file_name,file_reference=excluded.file_reference,remarks=excluded.remarks,updated_at=CURRENT_TIMESTAMP").run(id,user.id,d.licenseId,d.documentType,d.required?1:0,d.status,d.fileName||null,d.fileReference||null,d.remarks||null);
+  return NextResponse.json({ok:true});
+ }
  if(raw?.action==="log"){
   const p=safetyLogInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid safety log.");
   const d=p.data,id=randomUUID();
