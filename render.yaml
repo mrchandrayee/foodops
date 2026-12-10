@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: iapfsai-foodops
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /app/data/foodops.sqlite
+      - key: ALLOW_SIGNUPS
+        value: "true"
