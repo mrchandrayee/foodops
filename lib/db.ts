@@ -2,7 +2,7 @@ import "server-only";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-const dbPath=process.env.DATABASE_PATH||"./data/foodops.sqlite";
+const dbPath=process.env.DATABASE_PATH||"./storage/foodops.sqlite";
 const absolute=path.resolve(dbPath);
 fs.mkdirSync(path.dirname(absolute),{recursive:true});
 const globalForDb=globalThis as unknown as {foodopsDb?:Database.Database};
