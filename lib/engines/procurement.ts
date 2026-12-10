@@ -4,7 +4,8 @@ export const supplierInput=z.object({
  code:z.string().trim().min(1).max(32),name:z.string().trim().min(2).max(120),
  contactName:z.string().trim().max(100).optional(),phone:z.string().trim().max(24).optional(),
  email:z.email().optional(),gstNumber:z.string().trim().max(15).optional(),
- paymentTermsDays:z.number().int().min(0).max(365).default(0),\n category:z.string().trim().max(80).default("General"),address:z.string().trim().max(250).optional(),city:z.string().trim().max(100).optional(),state:z.string().trim().max(100).optional(),leadTimeDays:z.number().nonnegative().default(0),rating:z.number().min(0).max(5).default(0)
+ paymentTermsDays:z.number().int().min(0).max(365).default(0),
+ category:z.string().trim().max(80).default("General"),address:z.string().trim().max(250).optional(),city:z.string().trim().max(100).optional(),state:z.string().trim().max(100).optional(),leadTimeDays:z.number().nonnegative().default(0),rating:z.number().min(0).max(5).default(0)
 }).strict();
 export const purchaseOrderInput=z.object({
  poNumber:z.string().trim().min(1).max(40),supplierId:z.string().uuid(),
