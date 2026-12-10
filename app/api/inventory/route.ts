@@ -5,16 +5,30 @@ import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
 import {inventoryItemInput,stockMovementInput,applyInventoryMovement,inventoryValuation} from "@/lib/engines/inventory";
 import {allocateFefo} from "@/lib/engines/batches";
+import {calculateConsumption,calculateFifoValuation,calculateStockAging,classifyInventoryABC,calculateStockVariance,calculateReorderPlan} from "@/lib/engines/inventory-reports";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
-export async function GET(){
+export async function GET(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  const items=db.prepare("SELECT id,sku,name,category,unit,reorder_level as reorderLevel,current_quantity as currentQuantity,average_unit_cost as averageUnitCost,created_at as createdAt,updated_at as updatedAt FROM inventory_items WHERE user_id=? ORDER BY name").all(user.id) as any[];
  const movements=db.prepare("SELECT m.id,m.item_id as itemId,i.name as itemName,m.movement_type as type,m.quantity,m.unit_cost as unitCost,m.quantity_after as quantityAfter,m.value,m.reference,m.batch_code as batchCode,m.expiry_date as expiryDate,m.notes,m.created_at as createdAt FROM inventory_movements m JOIN inventory_items i ON i.id=m.item_id WHERE m.user_id=? ORDER BY m.created_at DESC LIMIT 200").all(user.id);
  const batches=db.prepare("SELECT b.id,b.item_id as itemId,i.name as itemName,i.unit,b.batch_code as batchCode,b.received_date as receivedDate,b.expiry_date as expiryDate,b.received_quantity as receivedQuantity,b.remaining_quantity as remainingQuantity,b.unit_cost as unitCost,b.source_reference as sourceReference FROM inventory_batches b JOIN inventory_items i ON i.id=b.item_id WHERE b.user_id=? AND b.remaining_quantity>0 ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_date").all(user.id) as any[];
  const today=new Date().toISOString().slice(0,10),expiryLimit=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
  const summary={itemCount:items.length,totalStockValue:items.reduce((s,i)=>s+inventoryValuation(i.currentQuantity,i.averageUnitCost).stockValue,0),lowStock:items.filter(i=>i.currentQuantity<=i.reorderLevel).length,expiringBatches:batches.filter(b=>b.expiryDate&&b.expiryDate>=today&&b.expiryDate<=expiryLimit).length,expiredBatchQuantity:batches.filter(b=>b.expiryDate&&b.expiryDate<today).reduce((s,b)=>s+b.remainingQuantity,0),trackedBatchQuantity:batches.reduce((s,b)=>s+b.remainingQuantity,0)};
- return NextResponse.json({items,movements,batches,summary});
+ const from=req.nextUrl.searchParams.get("from")||new Date(Date.now()-30*86400000).toISOString().slice(0,10),to=req.nextUrl.searchParams.get("to")||today;
+ const allMovements=db.prepare("SELECT item_id as itemId,movement_type as type,quantity,unit_cost as unitCost,created_at as createdAt FROM inventory_movements WHERE user_id=? AND date(created_at) BETWEEN ? AND ? ORDER BY created_at").all(user.id,from,to) as Array<{itemId:string;type:string;quantity:number;unitCost:number;createdAt:string}>;
+ const consumptionByItem=new Map<string,ReturnType<typeof calculateConsumption>>();
+ for(const item of items)consumptionByItem.set(item.id,calculateConsumption(allMovements.filter(m=>m.itemId===item.id)));
+ const lastMoves=db.prepare("SELECT item_id as itemId,MAX(created_at) as lastMovementAt FROM inventory_movements WHERE user_id=? GROUP BY item_id").all(user.id) as Array<{itemId:string;lastMovementAt:string}>;
+ const lastByItem=new Map(lastMoves.map(x=>[x.itemId,x.lastMovementAt]));
+ const fifoByItem=new Map<string,ReturnType<typeof calculateFifoValuation>>();
+ for(const item of items){const layers=db.prepare("SELECT id,received_date as receivedDate,expiry_date as expiryDate,received_quantity as receivedQuantity,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0").all(user.id,item.id) as any[];const tracked=layers.reduce((s,x)=>s+x.remainingQuantity,0),untracked=Math.max(0,item.currentQuantity-tracked);const fifo=calculateFifoValuation(layers);fifo.quantity+=untracked;fifo.stockValue+=untracked*item.averageUnitCost;fifo.fifoUnitCost=fifo.quantity?fifo.stockValue/fifo.quantity:0;fifoByItem.set(item.id,fifo);}
+ const abc=classifyInventoryABC(items.map(i=>({id:i.id,name:i.name,quantity:i.currentQuantity,unitCost:i.averageUnitCost})));
+ const aging=calculateStockAging(batches.map(b=>({id:b.id,receivedDate:b.receivedDate,expiryDate:b.expiryDate,receivedQuantity:b.receivedQuantity,remainingQuantity:b.remainingQuantity,unitCost:b.unitCost})),today);
+ const reportItems=items.map(i=>({...i,stockValue:i.currentQuantity*i.averageUnitCost,lastMovementAt:lastByItem.get(i.id)||null,consumption:consumptionByItem.get(i.id),fifoValuation:fifoByItem.get(i.id),abc:abc.find(x=>x.id===i.id)?.class||"C"}));
+ const reorderSuggestions=items.filter(i=>i.currentQuantity<=i.reorderLevel).map(i=>({itemId:i.id,name:i.name,unit:i.unit,currentStock:i.currentQuantity,reorderLevel:i.reorderLevel,suggestedOrderQuantity:Math.max(0,i.reorderLevel-i.currentQuantity)}));
+ const summaryExtended={...summary,totalOpeningStock:items.reduce((s,i)=>s+i.currentQuantity,0),totalStockIn:allMovements.filter(m=>m.type==="receipt").reduce((s,m)=>s+m.quantity,0),totalStockOut:allMovements.filter(m=>m.type==="issue").reduce((s,m)=>s+m.quantity,0),totalWaste:allMovements.filter(m=>m.type==="waste").reduce((s,m)=>s+m.quantity,0),totalWasteValue:allMovements.filter(m=>m.type==="waste").reduce((s,m)=>s+m.quantity*m.unitCost,0),expiredBatches:batches.filter(b=>b.expiryDate&&b.expiryDate<today).length};
+ return NextResponse.json({items:reportItems,movements,batches,summary:summaryExtended,reports:{from,to,reorderSuggestions,abc,aging,consumption:items.map(i=>({itemId:i.id,name:i.name,unit:i.unit,...consumptionByItem.get(i.id)})),fifo:Array.from(fifoByItem.entries()).map(([itemId,value])=>({itemId,...value})),deadStock:reportItems.filter(i=>i.currentQuantity>0&&(!i.lastMovementAt||Date.now()-new Date(i.lastMovementAt+"Z").getTime()>30*86400000)),lowStock:reportItems.filter(i=>i.currentQuantity<=i.reorderLevel),stockValueByItem:reportItems.map(i=>({itemId:i.id,name:i.name,quantity:i.currentQuantity,unit:i.unit,stockValue:i.stockValue}))}});
 }
 const itemAction=z.object({action:z.literal("item"),data:inventoryItemInput});
 const movementAction=z.object({action:z.literal("movement"),data:stockMovementInput});
