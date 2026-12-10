@@ -455,7 +455,7 @@ button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ea
  .auth-panel-wrap{padding:32px}
 }
 @media(max-width:680px){
- .auth-shell{display:flex;flex-direction:column-reverse}
+ .auth-shell{display:flex;flex-direction:column}
  .auth-visual{grid-column:auto;grid-row:auto;min-height:235px;height:235px;padding:20px 23px;background-position:center 48%}
  .auth-panel-wrap{grid-column:auto;grid-row:auto;min-height:calc(100vh - 235px);padding:30px 24px 26px}
  .auth-panel{max-width:480px}
