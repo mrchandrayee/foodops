@@ -1,0 +1,562 @@
+{
+  "modules": [
+    [
+      "Menu Engineering & Costing",
+      15,
+      "🍽️",
+      "Recipe cost, menu pricing, portioning and profitability."
+    ],
+    [
+      "Inventory Management",
+      16,
+      "📦",
+      "Stock ledger, reorder, expiry, wastage and variance."
+    ],
+    [
+      "Vendor & Procurement",
+      13,
+      "🤝",
+      "Supplier database, purchase orders, GRN and vendor rating."
+    ],
+    [
+      "Financial Management",
+      18,
+      "💰",
+      "Cash book, expenses, P&L, cash flow and break-even."
+    ],
+    [
+      "GST & Taxation",
+      10,
+      "📋",
+      "GST registers, tax summaries and filing preparation."
+    ],
+    [
+      "Staff & HR Management",
+      17,
+      "👥",
+      "Staff master, attendance, shifts, payroll and advances."
+    ],
+    [
+      "FSSAI & Food Safety",
+      14,
+      "🛡️",
+      "Food safety checks, temperature logs and compliance records."
+    ],
+    [
+      "Cloud Kitchen & Platforms",
+      18,
+      "☁️",
+      "Aggregator commissions, payouts, brand and platform analysis."
+    ],
+    [
+      "Customer Relationship",
+      13,
+      "💬",
+      "Customer profiles, feedback, complaints and loyalty."
+    ],
+    [
+      "Marketing & Promotions",
+      16,
+      "📣",
+      "Campaign calendar, offer ROI and promotion planning."
+    ],
+    [
+      "Kitchen Operations & SOPs",
+      15,
+      "🔪",
+      "Prep lists, production plans, SOPs and checklists."
+    ],
+    [
+      "Table & Dine-in Management",
+      12,
+      "🪑",
+      "Table layout, reservations, waitlist and service tracking."
+    ],
+    [
+      "Delivery & Logistics",
+      12,
+      "🛵",
+      "Delivery partners, dispatch, delays and delivery costs."
+    ],
+    [
+      "Business Setup & Planning",
+      14,
+      "🏗️",
+      "Business plan, setup costs, feasibility and launch."
+    ],
+    [
+      "Franchise & Multi-Outlet",
+      12,
+      "🏢",
+      "Outlet comparisons, franchise ROI and expansion."
+    ],
+    [
+      "Waste & Sustainability",
+      10,
+      "♻️",
+      "Waste logs, sustainability and disposal tracking."
+    ],
+    [
+      "Beverage & Bar Management",
+      12,
+      "🍹",
+      "Beverage costing, bar stock and pour control."
+    ],
+    [
+      "Catering & Bulk Orders",
+      10,
+      "🍱",
+      "Event quotes, bulk costing and catering operations."
+    ],
+    [
+      "Technology & POS",
+      10,
+      "💻",
+      "POS readiness, integrations and technology inventory."
+    ],
+    [
+      "Legal & Insurance",
+      10,
+      "⚖️",
+      "Document register, renewals, contracts and insurance."
+    ],
+    [
+      "Owner Dashboards",
+      12,
+      "📊",
+      "Business KPIs, outlet performance and owner summaries."
+    ],
+    [
+      "Growth & Strategy",
+      10,
+      "📈",
+      "Growth plans, targets, market and strategy reviews."
+    ],
+    [
+      "Emergency & Crisis",
+      11,
+      "🚨",
+      "Incident response, emergency contacts and continuity."
+    ],
+    [
+      "Virtual Brand / Ghost Kitchen",
+      5,
+      "👻",
+      "Virtual brands, shared kitchen and brand performance."
+    ],
+    [
+      "Tiffin & Subscription Business",
+      5,
+      "🥡",
+      "Meal plans, subscriptions, renewals and delivery cycles."
+    ],
+    [
+      "Smallware & Depreciation",
+      4,
+      "🍴",
+      "Equipment register, depreciation and maintenance."
+    ],
+    [
+      "Recipe R&D",
+      4,
+      "🧪",
+      "Recipe trials, sensory review and product development."
+    ],
+    [
+      "Music & Misc Compliance",
+      3,
+      "🎵",
+      "Music permissions and miscellaneous compliance register."
+    ],
+    [
+      "New Kitchen Launch Tracker",
+      3,
+      "🚀",
+      "Pre-opening milestones, owners and launch readiness."
+    ]
+  ],
+  "toolsByModule": {
+    "0": [
+      "Recipe Cost Calculator",
+      "Menu Pricing (Food Cost %)",
+      "Menu Pricing (Competitor-Based)",
+      "Portion Control Sheet",
+      "Menu Profitability Matrix",
+      "Contribution Margin Calculator",
+      "Menu Item Popularity Tracker",
+      "Seasonal Menu Planner",
+      "Combo/Thali Cost Calculator",
+      "Menu Re-engineering Worksheet",
+      "Ingredient Substitution Comparator",
+      "Recipe Standardization Sheet",
+      "Menu Item Ranking Dashboard",
+      "Food Cost % Tracker",
+      "New Dish Launch Cost-Profit Projector"
+    ],
+    "1": [
+      "Inventory Item Master",
+      "Stock In-Out Register",
+      "Current Stock Dashboard",
+      "Purchase Register",
+      "Stock Reorder Planner",
+      "Expiry & Batch Tracker",
+      "Wastage Register",
+      "Stock Variance Calculator",
+      "Theoretical vs Actual Usage",
+      "Recipe Stock Deduction",
+      "Stock Transfer Register",
+      "Physical Stock Count",
+      "Minimum Stock Alert",
+      "ABC Inventory Analysis",
+      "Dead Stock Report",
+      "Inventory Valuation"
+    ],
+    "2": [
+      "Vendor Directory",
+      "Vendor Rating Scorecard",
+      "Purchase Order Tracker",
+      "Goods Received Note (GRN)",
+      "Vendor Payment Schedule",
+      "Purchase Price Comparison",
+      "Supplier Lead Time Tracker",
+      "Vendor Contract Register",
+      "Purchase Approval Sheet",
+      "Purchase Return Register",
+      "Supplier Performance Dashboard",
+      "Credit Period Calculator",
+      "Procurement Planner"
+    ],
+    "3": [
+      "Daily Cash Book",
+      "Expense Register",
+      "Monthly P&L",
+      "Outlet & Channel Profit",
+      "Payables & Receivables",
+      "Profit Dashboard",
+      "Cash Flow Forecast",
+      "Break-even Calculator",
+      "Overhead per Plate",
+      "Capital Budget Planner",
+      "Loan EMI Planner",
+      "Budget vs Actual",
+      "Petty Cash Register",
+      "Daily Closing Sheet",
+      "Revenue Forecast",
+      "Contribution Margin",
+      "ROI Calculator",
+      "Financial Ratio Dashboard"
+    ],
+    "4": [
+      "GST Sales Register",
+      "GST Purchase Register",
+      "Input Tax Credit Tracker",
+      "GSTR-1 Preparation",
+      "GSTR-3B Preparation",
+      "GST Summary",
+      "Tax Invoice Register",
+      "Credit Note Register",
+      "E-way Bill Checklist",
+      "GST Reconciliation"
+    ],
+    "5": [
+      "Staff Master",
+      "Staff Attendance",
+      "Shift Roster",
+      "Salary Sheet",
+      "Staff Advances",
+      "Overtime Calculator",
+      "Leave Register",
+      "Payroll Summary",
+      "Role & Responsibility Matrix",
+      "Staff Performance Review",
+      "Training Tracker",
+      "Tip Distribution",
+      "New Hire Checklist",
+      "Exit Checklist",
+      "Staff Cost % Dashboard",
+      "Weekly Off Planner",
+      "Incentive Calculator"
+    ],
+    "6": [
+      "FSSAI License Register",
+      "Daily Hygiene Checklist",
+      "Temperature Log",
+      "Cleaning Schedule",
+      "Pest Control Register",
+      "Food Handler Health Register",
+      "Water Quality Log",
+      "Food Safety Audit",
+      "Allergen Register",
+      "Oil Quality Log",
+      "Food Recall Plan",
+      "Incident Register",
+      "FSSAI Renewal Tracker",
+      "Compliance Master Checklist"
+    ],
+    "7": [
+      "Multi-Platform Order Tracker (Zomato/Swiggy/others)",
+      "Platform Commission Calculator",
+      "Platform-wise Profitability Comparison",
+      "Net Payout Reconciliation Sheet",
+      "Packaging Cost Tracker",
+      "Delivery Time Analysis Sheet",
+      "Order Acceptance Rate Tracker",
+      "Order Cancellation/Rejection Tracker",
+      "Platform Rating & Review Tracker",
+      "Platform Ads/Promotion ROI Tracker",
+      "Peak Hour Order Analysis",
+      "Menu Listing Optimization Checklist",
+      "Discount/Offer Impact Analyzer",
+      "Platform Payout Cycle Tracker",
+      "Multi-Kitchen/Brand Performance Comparator",
+      "Dark Store Location Performance Tracker",
+      "Aggregator Complaint/Dispute Tracker",
+      "Online Order Accuracy Tracker"
+    ],
+    "8": [
+      "Customer Register",
+      "Customer Visit & Order Log",
+      "Feedback & Complaints",
+      "Birthday & Offers",
+      "Loyalty Points",
+      "Customer Segmentation",
+      "Repeat Visit Analysis",
+      "Customer Lifetime Value",
+      "Guest Preference Log",
+      "Review Response Tracker",
+      "Complaint Resolution",
+      "Referral Tracker",
+      "Customer Dashboard"
+    ],
+    "9": [
+      "Marketing Calendar",
+      "Campaign Budget Planner",
+      "Offer ROI Calculator",
+      "Social Media Planner",
+      "Influencer Tracker",
+      "Coupon Register",
+      "Promotion Performance",
+      "Local Area Marketing",
+      "Festival Campaign Planner",
+      "Customer Referral Campaign",
+      "WhatsApp Campaign Log",
+      "Creative Asset Register",
+      "Ad Spend Tracker",
+      "Lead Register",
+      "Brand Partnership Tracker",
+      "Marketing Dashboard"
+    ],
+    "10": [
+      "Daily Prep Planner",
+      "Kitchen Production Planner",
+      "Recipe SOP",
+      "Opening Checklist",
+      "Closing Checklist",
+      "Kitchen Cleaning Schedule",
+      "Prep Yield Calculator",
+      "Batch Production Sheet",
+      "Kitchen Equipment Checklist",
+      "Food Holding Temperature Log",
+      "Order Prep Time Tracker",
+      "Station Workload Planner",
+      "Kitchen Incident Log",
+      "Staff Briefing Sheet",
+      "SOP Master Register"
+    ],
+    "11": [
+      "Table Layout & Seating Chart",
+      "Table Turnover Rate Tracker",
+      "Reservation Management Sheet",
+      "Peak Hour Occupancy Analysis",
+      "Average Dining Time Tracker",
+      "Waitlist Management Sheet",
+      "Special Event/Party Booking Tracker",
+      "Table-wise Revenue Tracker",
+      "Server Section Assignment Sheet",
+      "Complimentary/Comp Tracker",
+      "Bill Splitting Calculator",
+      "Guest Preference/Allergy Log"
+    ],
+    "12": [
+      "Delivery Partner Database",
+      "Delivery Partner Performance Tracker",
+      "Delivery Radius & Zone Mapper",
+      "Order Fulfillment Time Tracker",
+      "Delivery Cost Per Order Calculator",
+      "Fuel/Vehicle Expense Tracker",
+      "Delivery Delay Analysis Sheet",
+      "Cold-chain Delivery Compliance",
+      "Delivery Partner Incentive Calculator",
+      "Third-party vs In-house Comparator",
+      "Delivery Complaint Tracker",
+      "Route Optimization Planner"
+    ],
+    "13": [
+      "Business Plan Builder",
+      "Market Research Sheet",
+      "Competitor Analysis",
+      "Startup Cost Calculator",
+      "Location Feasibility",
+      "Rental Cost Planner",
+      "Business Model Canvas",
+      "Launch Budget",
+      "License Checklist",
+      "12-Month Cash Flow",
+      "Funding Requirement",
+      "Risk Register",
+      "Business Milestone Tracker",
+      "Business Plan Summary"
+    ],
+    "14": [
+      "Franchise Cost Calculator",
+      "Franchise ROI Projector",
+      "Multi-outlet Performance Dashboard",
+      "Outlet-wise P&L Comparator",
+      "Central Kitchen Cost Allocation Sheet",
+      "Franchise Agreement Checklist",
+      "New Outlet Feasibility Study",
+      "Territory Mapping Sheet",
+      "Franchise Royalty Calculator",
+      "Multi-brand Cloud Kitchen Comparator",
+      "Expansion Budget Planner",
+      "Outlet Standardization Checklist"
+    ],
+    "15": [
+      "Waste Register",
+      "Food Waste Cost Calculator",
+      "Waste Segregation Log",
+      "Composting Tracker",
+      "Water Usage Tracker",
+      "Energy Consumption",
+      "Packaging Waste Tracker",
+      "Waste Target Dashboard",
+      "Donation Register",
+      "Sustainability Audit"
+    ],
+    "16": [
+      "Beverage Recipe Costing",
+      "Bar Stock Register",
+      "Pour Cost Calculator",
+      "Beverage Pricing",
+      "Bottle Opening Register",
+      "Bar Wastage Log",
+      "Happy Hour Profitability",
+      "Beverage Sales Mix",
+      "Glassware Register",
+      "Excise Document Register",
+      "Beverage Supplier List",
+      "Bar Dashboard"
+    ],
+    "17": [
+      "Catering Quotation Builder",
+      "Bulk Recipe Costing",
+      "Event Booking Register",
+      "Event Staffing Planner",
+      "Equipment Checklist",
+      "Transport Cost Calculator",
+      "Menu Package Builder",
+      "Advance Payment Tracker",
+      "Event P&L",
+      "Catering Feedback"
+    ],
+    "18": [
+      "POS Readiness Checklist",
+      "POS Device Register",
+      "Software Subscription Register",
+      "Integration Credentials Register",
+      "Printer & Network Checklist",
+      "API Integration Tracker",
+      "Data Backup Checklist",
+      "Cybersecurity Checklist",
+      "POS Downtime Log",
+      "IT Asset Register"
+    ],
+    "19": [
+      "Legal Document Register",
+      "Agreement Renewal Tracker",
+      "Insurance Policy Register",
+      "License Renewal Calendar",
+      "Contract Checklist",
+      "Dispute Register",
+      "Legal Expense Tracker",
+      "IP & Trademark Register",
+      "Regulatory Change Log",
+      "Document Expiry Alert"
+    ],
+    "20": [
+      "Owner KPI Dashboard",
+      "Daily Sales Summary",
+      "Monthly Business Review",
+      "Outlet Comparison",
+      "Channel Performance",
+      "Food Cost Dashboard",
+      "Staff Cost Dashboard",
+      "Cash Position Dashboard",
+      "Profitability Summary",
+      "Exception & Alert Center",
+      "Weekly Owner Report",
+      "Business Health Score"
+    ],
+    "21": [
+      "Annual Growth Plan",
+      "Quarterly OKR Tracker",
+      "Revenue Target Planner",
+      "New Product Launch",
+      "Competitor Benchmark",
+      "Customer Growth Plan",
+      "Capacity Utilization",
+      "Strategic Initiative Tracker",
+      "Growth Experiment Log",
+      "Strategy Review"
+    ],
+    "22": [
+      "Emergency Contact List",
+      "Fire Safety Checklist",
+      "Power Failure Plan",
+      "Equipment Breakdown Log",
+      "Food Contamination Response",
+      "Staff Incident Report",
+      "Business Continuity Plan",
+      "Emergency Purchase Log",
+      "Crisis Communication Plan",
+      "Insurance Claim Tracker",
+      "Recovery Action Plan"
+    ],
+    "23": [
+      "Virtual Brand Register",
+      "Brand Menu Matrix",
+      "Shared Kitchen Allocation",
+      "Brand-wise Sales",
+      "Brand Profitability"
+    ],
+    "24": [
+      "Subscription Customer Register",
+      "Meal Plan Builder",
+      "Subscription Billing Tracker",
+      "Delivery Calendar",
+      "Pause & Renewal Manager"
+    ],
+    "25": [
+      "Smallware Asset Register",
+      "Asset Depreciation Calculator",
+      "Equipment Maintenance Log",
+      "Replacement Planner"
+    ],
+    "26": [
+      "Recipe Trial Register",
+      "Ingredient Test Sheet",
+      "Sensory Evaluation",
+      "New Recipe Cost & Launch"
+    ],
+    "27": [
+      "Music License Register",
+      "License Renewal Calendar",
+      "Miscellaneous Compliance Log"
+    ],
+    "28": [
+      "Kitchen Launch Milestone Tracker",
+      "Pre-opening Budget",
+      "Launch Readiness Score"
+    ]
+  }
+}
