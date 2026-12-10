@@ -61,3 +61,11 @@ export function aggregateRecipeDepletion(
 }
 
 function round(n:number){return Math.round((n+Number.EPSILON)*10000)/10000;}
+
+export const paymentInput=z.object({
+ orderId:z.string().uuid(),amount:z.number().positive(),method:z.enum(["cash","upi","card","bank_transfer","wallet","other"]),
+ reference:z.string().trim().max(120).optional()
+}).strict();
+export const voidOrderInput=z.object({
+ orderId:z.string().uuid(),reason:z.string().trim().min(3).max(300)
+}).strict();
