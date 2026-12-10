@@ -3,6 +3,7 @@ import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
 import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
 import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
+import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -229,6 +230,16 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Trademark/Brand Registration Tracker":
     case "Labour Law Compliance Checklist":
     case "Dispute/Legal Notice Tracker": return runLegalInsuranceTool(toolName,input);
+    case "Annual Growth Plan":
+    case "Quarterly OKR Tracker":
+    case "Revenue Target Planner":
+    case "New Product Launch":
+    case "Competitor Benchmark":
+    case "Customer Growth Plan":
+    case "Capacity Utilization":
+    case "Strategic Initiative Tracker":
+    case "Growth Experiment Log":
+    case "Strategy Review": return runGrowthStrategyTool(toolName,input);
     case "Daily Business Snapshot Dashboard":
     case "Weekly Performance Dashboard":
     case "Monthly KPI Dashboard":
