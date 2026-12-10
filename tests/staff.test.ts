@@ -1,0 +1,10 @@
+import {describe,it} from "node:test";
+import assert from "node:assert/strict";
+import {calculateAttendanceSummary,calculatePayroll,staffInput,attendanceInput} from "../lib/engines/staff";
+describe("Staff HR engine",()=>{
+ it("summarizes present absent half-day leave and overtime",()=>{const r=calculateAttendanceSummary([{status:"present",overtimeMinutes:60},{status:"absent"},{status:"half_day"},{status:"paid_leave"},{status:"weekly_off"}],5);assert.equal(r.present,1);assert.equal(r.absent,1);assert.equal(r.halfDays,1);assert.equal(r.payableDays,3.5);assert.equal(r.overtimeMinutes,60)});
+ it("prorates salary by payable roster days and calculates OT and deductions",()=>{const r=calculatePayroll({monthlySalary:26000,workingDays:26,payableDays:24,overtimeMinutes:120,overtimeRatePerHour:100,incentives:500,tips:300,pfEmployeeRate:12,pfEmployerRate:12,esiEmployeeRate:0,esiEmployerRate:0,professionalTax:200,otherDeductions:0,advancesRecovered:500});assert.equal(r.proratedSalary,24000);assert.equal(r.overtimePay,200);assert.equal(r.grossPay,25000);assert.equal(r.pfEmployee,2880);assert.equal(r.netPay,21920)});
+ it("rejects payroll deductions greater than gross pay",()=>{assert.throws(()=>calculatePayroll({monthlySalary:1000,workingDays:26,payableDays:26,overtimeMinutes:0,overtimeRatePerHour:0,incentives:0,tips:0,pfEmployeeRate:0,pfEmployerRate:0,esiEmployeeRate:0,esiEmployerRate:0,professionalTax:1001,otherDeductions:0,advancesRecovered:0}),/exceed gross pay/)});
+ it("validates employee ID and employment type",()=>{const r=staffInput.safeParse({staffCode:"S01",name:"Asha Rao",department:"Kitchen",designation:"Chef",joiningDate:"2026-12-01",employmentType:"full_time",status:"active",monthlySalary:24000});assert.equal(r.success,true)});
+ it("rejects checkout earlier than checkin",()=>{const r=attendanceInput.safeParse({staffId:"b6c90d5d-0e1b-43a6-9a11-65d8a8a5f0cb",attendanceDate:"2026-12-01",status:"present",checkIn:"18:00",checkOut:"09:00",breakMinutes:0,overtimeMinutes:0});assert.equal(r.success,false)});
+});
