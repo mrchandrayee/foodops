@@ -1,6 +1,7 @@
 import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
+import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -217,6 +218,18 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Wine/Liquor Stock Valuation":
     case "Mocktail/Beverage Costing Sheet":
     case "Ice & Consumables Tracker": return runBeverageTool(toolName,input);
+    case "Daily Business Snapshot Dashboard":
+    case "Weekly Performance Dashboard":
+    case "Monthly KPI Dashboard":
+    case "Multi-location Comparison Dashboard":
+    case "Top-selling Items Dashboard":
+    case "Cost Control Dashboard":
+    case "Staff Productivity Dashboard":
+    case "Customer Satisfaction Dashboard":
+    case "Cash vs Digital Payment Ratio":
+    case "Revenue Per Square Foot Calculator":
+    case "Labor Cost % of Revenue Dashboard":
+    case "Prime Cost Tracker": return runOwnerDashboardTool(toolName,input);
     case "POS System Comparison Checklist":
     case "Daily POS Sales Report Template":
     case "POS-to-Accounting Reconciliation":
