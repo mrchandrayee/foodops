@@ -48,7 +48,7 @@ export async function POST(req:NextRequest){
   const d=p.data,id=randomUUID(),ticketId=randomUUID();
   try{
    const result=db.transaction(()=>{
-    const menu=d.lines.map(x=>db.prepare("SELECT id,name,price FROM menu_items WHERE id=? AND user_id=? AND active=1").get(x.menuItemId,user.id) as any).filter(Boolean);
+    const menu=[...new Set(d.lines.map(x=>x.menuItemId))].map(menuItemId=>db.prepare("SELECT id,name,price FROM menu_items WHERE id=? AND user_id=? AND active=1").get(menuItemId,user.id) as any).filter(Boolean);
     if(menu.length!==new Set(d.lines.map(x=>x.menuItemId)).size)throw new Error("One or more menu items are inactive or unavailable.");
     const orderLines=calculateOrderLines(d.lines,menu);
     const recipeRows=db.prepare(`SELECT r.menu_item_id as menuItemId,r.yield_quantity as yieldQuantity,l.item_id as itemId,l.quantity
