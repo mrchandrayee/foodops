@@ -27,6 +27,7 @@ export async function POST(req:NextRequest){
      .run(id,user.id,d.sku,d.name,d.category,d.unit,d.reorderLevel,d.openingQuantity,d.openingUnitCost);
     if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?)")
      .run(randomUUID(),user.id,id,"receipt",d.openingQuantity,d.openingUnitCost,d.openingQuantity,d.openingQuantity*d.openingUnitCost,"OPENING","Opening stock balance");
+    if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,received_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,date('now'),?,?,?,?)").run(randomUUID(),user.id,id,d.openingQuantity,d.openingQuantity,d.openingUnitCost,"OPENING");
    });create();
    return NextResponse.json({id},{status:201});
   }catch(e){return fail(e instanceof Error&&e.message.includes("UNIQUE")?"SKU already exists in your workspace.":"Could not create inventory item.",409);}
@@ -44,6 +45,7 @@ export async function POST(req:NextRequest){
    db.prepare("UPDATE inventory_items SET current_quantity=?,average_unit_cost=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(next.nextQty,next.nextAverageCost,d.itemId,user.id);
    db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
     .run(id,user.id,d.itemId,d.type,d.quantity,unitCost,next.nextQty,next.movementValue,d.reference??null,d.batchCode??null,d.expiryDate??null,d.notes??null);
+   if(d.type==="receipt")db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.batchCode??null,d.expiryDate??null,d.quantity,d.quantity,unitCost,d.reference??null);
    return {id,...next};
   });
   return NextResponse.json(result,{status:201});
