@@ -15,7 +15,7 @@ RUN mkdir -p public && npm run build
 
 FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0
 RUN apk add --no-cache libstdc++
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
