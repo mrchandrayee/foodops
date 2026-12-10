@@ -20,4 +20,4 @@ export async function getCurrentUser():Promise<User|null>{
  const token=(await cookies()).get(COOKIE)?.value;if(!token)return null;
  try{const {payload}=await jwtVerify(token,getSessionSecret());const row=db.prepare("SELECT u.id,u.name,u.email,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.id=? AND s.user_id=? AND s.expires_at>? AND u.disabled=0").get(String(payload.sid),String(payload.sub),Math.floor(Date.now()/1000)) as User|undefined;return row||null;}catch{return null;}
 }
-export async function destroySession(){const token=(await cookies()).get(COOKIE)?.value;if(token){try{const {payload}=await jwtVerify(token,secret);db.prepare("DELETE FROM sessions WHERE id=?").run(String(payload.sid));}catch{}}(await cookies()).delete(COOKIE);}
+export async function destroySession(){const token=(await cookies()).get(COOKIE)?.value;if(token){try{const {payload}=await jwtVerify(token,getSessionSecret());db.prepare("DELETE FROM sessions WHERE id=?").run(String(payload.sid));}catch{}}(await cookies()).delete(COOKIE);}
