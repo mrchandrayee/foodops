@@ -199,4 +199,108 @@ CREATE TABLE IF NOT EXISTS inventory_batches(
 );
 CREATE INDEX IF NOT EXISTS inventory_batches_fefo_idx ON inventory_batches(user_id,item_id,expiry_date,received_date);
 
+
+CREATE TABLE IF NOT EXISTS suppliers(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ code TEXT NOT NULL,name TEXT NOT NULL,contact_name TEXT,phone TEXT,email TEXT,gst_number TEXT,
+ category TEXT NOT NULL DEFAULT 'General',address TEXT,city TEXT,state TEXT,payment_terms_days INTEGER NOT NULL DEFAULT 0,
+ lead_time_days REAL NOT NULL DEFAULT 0,rating REAL NOT NULL DEFAULT 0,active INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,code)
+);
+CREATE TABLE IF NOT EXISTS purchase_orders(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ po_number TEXT NOT NULL,supplier_id TEXT NOT NULL REFERENCES suppliers(id),status TEXT NOT NULL DEFAULT 'draft',
+ order_date TEXT NOT NULL,expected_date TEXT,notes TEXT,subtotal REAL NOT NULL DEFAULT 0,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,po_number)
+);
+CREATE TABLE IF NOT EXISTS purchase_order_lines(
+ id TEXT PRIMARY KEY,po_id TEXT NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id),ordered_qty REAL NOT NULL,received_qty REAL NOT NULL DEFAULT 0,
+ unit_cost REAL NOT NULL,line_total REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS goods_receipts(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ grn_number TEXT NOT NULL,po_id TEXT NOT NULL REFERENCES purchase_orders(id),received_date TEXT NOT NULL,
+ invoice_number TEXT,notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,grn_number)
+);
+CREATE TABLE IF NOT EXISTS goods_receipt_lines(
+ id TEXT PRIMARY KEY,grn_id TEXT NOT NULL REFERENCES goods_receipts(id) ON DELETE CASCADE,
+ po_line_id TEXT NOT NULL REFERENCES purchase_order_lines(id),item_id TEXT NOT NULL REFERENCES inventory_items(id),
+ received_qty REAL NOT NULL,unit_cost REAL NOT NULL,batch_code TEXT,expiry_date TEXT,line_total REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS procurement_requisitions(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ request_number TEXT NOT NULL,requested_by TEXT NOT NULL,department TEXT NOT NULL,needed_by TEXT NOT NULL,
+ business_justification TEXT NOT NULL,priority TEXT NOT NULL DEFAULT 'normal',
+ status TEXT NOT NULL DEFAULT 'pending',estimated_total REAL NOT NULL DEFAULT 0,approved_by TEXT,approved_at TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,request_number)
+);
+CREATE TABLE IF NOT EXISTS procurement_requisition_lines(
+ id TEXT PRIMARY KEY,requisition_id TEXT NOT NULL REFERENCES procurement_requisitions(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id),quantity REAL NOT NULL,estimated_unit_cost REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS vendor_quotes(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),item_id TEXT NOT NULL REFERENCES inventory_items(id),
+ quote_date TEXT NOT NULL,valid_until TEXT,unit_price REAL NOT NULL,minimum_order_qty REAL NOT NULL DEFAULT 1,
+ delivery_days REAL NOT NULL DEFAULT 0,quality_score REAL NOT NULL DEFAULT 3,payment_terms_days INTEGER NOT NULL DEFAULT 0,
+ freight_cost REAL NOT NULL DEFAULT 0,notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS vendor_negotiations(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),item_id TEXT REFERENCES inventory_items(id),
+ negotiation_date TEXT NOT NULL,round INTEGER NOT NULL DEFAULT 1,quoted_price REAL NOT NULL,target_price REAL,
+ agreed_price REAL,discount_percent REAL NOT NULL DEFAULT 0,terms TEXT,next_action TEXT,status TEXT NOT NULL DEFAULT 'open',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS vendor_payables(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),po_id TEXT REFERENCES purchase_orders(id),
+ invoice_number TEXT NOT NULL,invoice_date TEXT NOT NULL,due_date TEXT NOT NULL,amount REAL NOT NULL,
+ paid_amount REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'unpaid',notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,supplier_id,invoice_number)
+);
+CREATE TABLE IF NOT EXISTS vendor_scorecards(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),period_start TEXT NOT NULL,period_end TEXT NOT NULL,
+ price_score REAL NOT NULL,quality_score REAL NOT NULL,delivery_score REAL NOT NULL,service_score REAL NOT NULL,
+ compliance_score REAL NOT NULL,weighted_score REAL NOT NULL,comments TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS purchase_returns(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),po_id TEXT REFERENCES purchase_orders(id),
+ return_number TEXT NOT NULL,return_date TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open',
+ reason TEXT NOT NULL,credit_amount REAL NOT NULL DEFAULT 0,notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,return_number)
+);
+CREATE TABLE IF NOT EXISTS purchase_return_lines(
+ id TEXT PRIMARY KEY,return_id TEXT NOT NULL REFERENCES purchase_returns(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id),quantity REAL NOT NULL,unit_cost REAL NOT NULL,line_total REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS vendor_contracts(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ supplier_id TEXT NOT NULL REFERENCES suppliers(id),contract_number TEXT NOT NULL,title TEXT NOT NULL,
+ start_date TEXT NOT NULL,end_date TEXT NOT NULL,renewal_notice_days INTEGER NOT NULL DEFAULT 30,
+ value REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'active',terms TEXT,document_url TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,contract_number)
+);
+CREATE TABLE IF NOT EXISTS vendor_alternates(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id),primary_supplier_id TEXT NOT NULL REFERENCES suppliers(id),
+ alternate_supplier_id TEXT NOT NULL REFERENCES suppliers(id),priority INTEGER NOT NULL DEFAULT 1,
+ notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,item_id,alternate_supplier_id)
+);
+CREATE TABLE IF NOT EXISTS market_prices(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id),source_name TEXT NOT NULL,market_type TEXT NOT NULL,
+ observed_date TEXT NOT NULL,unit_price REAL NOT NULL,market_location TEXT,notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS supplier_user_idx ON suppliers(user_id,active,name);
+CREATE INDEX IF NOT EXISTS procurement_requisitions_idx ON procurement_requisitions(user_id,status,needed_by);
+CREATE INDEX IF NOT EXISTS vendor_quotes_item_idx ON vendor_quotes(user_id,item_id,quote_date DESC);
+CREATE INDEX IF NOT EXISTS vendor_payables_due_idx ON vendor_payables(user_id,due_date,status);
+CREATE INDEX IF NOT EXISTS vendor_contracts_end_idx ON vendor_contracts(user_id,end_date,status);
+
 `);
