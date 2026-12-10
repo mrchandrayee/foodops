@@ -1,0 +1,192 @@
+import { z } from "zod";
+
+const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
+export const ingredientSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  quantity: z.number().positive(),
+  unit: unitSchema,
+  purchaseQuantity: z.number().positive(),
+  purchaseUnit: unitSchema,
+  purchaseCost: z.number().nonnegative(),
+  wastagePercent: z.number().min(0).max(99).default(0),
+});
+export const recipeCostInputSchema = z.object({
+  ingredients: z.array(ingredientSchema).min(1).max(100),
+  batchYield: z.number().positive(),
+  packagingPerPortion: z.number().nonnegative().default(0),
+  laborPerBatch: z.number().nonnegative().default(0),
+  overheadPerBatch: z.number().nonnegative().default(0),
+  targetFoodCostPercent: z.number().gt(0).lte(100).default(30),
+  sellingPricePerPortion: z.number().positive().optional(),
+}).strict();
+export type RecipeCostInput = z.infer<typeof recipeCostInputSchema>;
+
+const unit = {
+  g: { dimension: "mass", base: 1 },
+  kg: { dimension: "mass", base: 1000 },
+  ml: { dimension: "volume", base: 1 },
+  l: { dimension: "volume", base: 1000 },
+  each: { dimension: "count", base: 1 },
+} as const;
+
+function ingredientLineCost(row: RecipeCostInput["ingredients"][number]) {
+  const used = unit[row.unit];
+  const purchased = unit[row.purchaseUnit];
+  if (used.dimension !== purchased.dimension) {
+    throw new Error(`Unit mismatch for ${row.name}: ${row.unit} cannot be priced using ${row.purchaseUnit}.`);
+  }
+  const usedBase = row.quantity * used.base;
+  const purchasedBase = row.purchaseQuantity * purchased.base;
+  const rawCost = (usedBase / purchasedBase) * row.purchaseCost;
+  const adjustedCost = rawCost / (1 - row.wastagePercent / 100);
+  return { rawCost, adjustedCost };
+}
+
+export function calculateRecipeCost(input: unknown) {
+  const data = recipeCostInputSchema.parse(input);
+  const lines = data.ingredients.map((ingredient) => {
+    const cost = ingredientLineCost(ingredient);
+    return {
+      name: ingredient.name,
+      quantity: ingredient.quantity,
+      unit: ingredient.unit,
+      rawCost: round2(cost.rawCost),
+      wastageAdjustedCost: round2(cost.adjustedCost),
+      wastageCost: round2(cost.adjustedCost - cost.rawCost),
+    };
+  });
+  const ingredientCost = lines.reduce((sum, line) => sum + line.wastageAdjustedCost, 0);
+  const batchCost = ingredientCost
+    + data.packagingPerPortion * data.batchYield
+    + data.laborPerBatch
+    + data.overheadPerBatch;
+  const portionCost = batchCost / data.batchYield;
+  const suggestedSellingPrice = portionCost / (data.targetFoodCostPercent / 100);
+  const foodCostPercent = data.sellingPricePerPortion
+    ? (portionCost / data.sellingPricePerPortion) * 100
+    : null;
+  return {
+    currency: "INR",
+    lines,
+    ingredientCost: round2(ingredientCost),
+    packagingCost: round2(data.packagingPerPortion * data.batchYield),
+    laborCost: round2(data.laborPerBatch),
+    overheadCost: round2(data.overheadPerBatch),
+    batchCost: round2(batchCost),
+    batchYield: data.batchYield,
+    costPerPortion: round2(portionCost),
+    targetFoodCostPercent: data.targetFoodCostPercent,
+    suggestedSellingPrice: round2(suggestedSellingPrice),
+    sellingPricePerPortion: data.sellingPricePerPortion ?? null,
+    actualFoodCostPercent: foodCostPercent === null ? null : round2(foodCostPercent),
+    grossContributionPerPortion: data.sellingPricePerPortion
+      ? round2(data.sellingPricePerPortion - portionCost)
+      : null,
+  };
+}
+
+export const menuPricingInputSchema = z.object({
+  costPerPortion: z.number().nonnegative(),
+  targetFoodCostPercent: z.number().gt(0).lte(100),
+  roundingIncrement: z.number().positive().default(1),
+  sellingPrice: z.number().positive().optional(),
+}).strict();
+
+export function calculateMenuPricing(input: unknown) {
+  const d = menuPricingInputSchema.parse(input);
+  const raw = d.costPerPortion / (d.targetFoodCostPercent / 100);
+  const suggestedPrice = Math.ceil(raw / d.roundingIncrement) * d.roundingIncrement;
+  return {
+    currency: "INR",
+    costPerPortion: round2(d.costPerPortion),
+    targetFoodCostPercent: d.targetFoodCostPercent,
+    unroundedPrice: round2(raw),
+    suggestedSellingPrice: round2(suggestedPrice),
+    sellingPrice: d.sellingPrice ?? null,
+    actualFoodCostPercent: d.sellingPrice ? round2((d.costPerPortion / d.sellingPrice) * 100) : null,
+    contributionPerPortion: d.sellingPrice ? round2(d.sellingPrice - d.costPerPortion) : null,
+  };
+}
+
+export const contributionInputSchema = z.object({
+  sellingPrice: z.number().positive(),
+  ingredientCost: z.number().nonnegative(),
+  packagingCost: z.number().nonnegative().default(0),
+  platformCommissionPercent: z.number().min(0).max(100).default(0),
+  paymentFeePercent: z.number().min(0).max(100).default(0),
+  otherVariableCost: z.number().nonnegative().default(0),
+  fixedCostsPerMonth: z.number().nonnegative().default(0),
+  expectedMonthlyUnits: z.number().positive().optional(),
+}).strict();
+
+export function calculateContribution(input: unknown) {
+  const d = contributionInputSchema.parse(input);
+  const commission = d.sellingPrice * d.platformCommissionPercent / 100;
+  const paymentFee = d.sellingPrice * d.paymentFeePercent / 100;
+  const variableCost = d.ingredientCost + d.packagingCost + commission + paymentFee + d.otherVariableCost;
+  const contribution = d.sellingPrice - variableCost;
+  const marginPercent = contribution / d.sellingPrice * 100;
+  const breakEvenUnits = d.fixedCostsPerMonth > 0 && contribution > 0
+    ? Math.ceil(d.fixedCostsPerMonth / contribution)
+    : d.fixedCostsPerMonth === 0 ? 0 : null;
+  return {
+    currency: "INR",
+    variableCostPerUnit: round2(variableCost),
+    commission: round2(commission),
+    paymentFee: round2(paymentFee),
+    contributionPerUnit: round2(contribution),
+    contributionMarginPercent: round2(marginPercent),
+    breakEvenUnitsPerMonth: breakEvenUnits,
+    expectedMonthlyContribution: d.expectedMonthlyUnits ? round2(contribution * d.expectedMonthlyUnits) : null,
+    fixedCostsPerMonth: round2(d.fixedCostsPerMonth),
+  };
+}
+
+export const foodCostTrackerSchema = z.object({
+  openingInventory: z.number().nonnegative(),
+  purchases: z.number().nonnegative(),
+  closingInventory: z.number().nonnegative(),
+  netFoodSales: z.number().positive(),
+  periodStart: z.string().min(1),
+  periodEnd: z.string().min(1),
+}).strict();
+
+export function calculateFoodCostTracker(input: unknown) {
+  const d = foodCostTrackerSchema.parse(input);
+  if (d.periodEnd < d.periodStart) throw new Error("Period end must be on or after period start.");
+  const foodConsumed = d.openingInventory + d.purchases - d.closingInventory;
+  if (foodConsumed < 0) throw new Error("Opening inventory plus purchases cannot be lower than closing inventory.");
+  return {
+    currency: "INR",
+    periodStart: d.periodStart,
+    periodEnd: d.periodEnd,
+    foodConsumed: round2(foodConsumed),
+    netFoodSales: round2(d.netFoodSales),
+    foodCostPercent: round2(foodConsumed / d.netFoodSales * 100),
+    grossProfitBeforeOtherCosts: round2(d.netFoodSales - foodConsumed),
+  };
+}
+
+export function runSupportedTool(toolName: string, input: unknown) {
+  switch (toolName) {
+    case "Recipe Cost Calculator":
+    case "Combo/Thali Cost Calculator":
+    case "Bulk Recipe Costing":
+    case "Beverage Recipe Costing":
+      return calculateRecipeCost(input);
+    case "Menu Pricing (Food Cost %)":
+    case "Beverage Pricing":
+      return calculateMenuPricing(input);
+    case "Contribution Margin Calculator":
+    case "Contribution Margin":
+      return calculateContribution(input);
+    case "Food Cost % Tracker":
+      return calculateFoodCostTracker(input);
+    default:
+      throw new Error("This tool does not have a verified calculation workflow yet.");
+  }
+}
+
+function round2(value: number) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}

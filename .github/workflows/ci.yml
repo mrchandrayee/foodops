@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'production/**']
   pull_request:
     branches: [main]
 
@@ -19,11 +19,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          package-manager-cache: false
       - name: Install dependencies
         run: npm install
       - name: Type check
         run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
       - name: Build
         env:
           SESSION_SECRET: ci-only-secret-value-please-use-at-least-32-chars
