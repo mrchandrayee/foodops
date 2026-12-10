@@ -12,6 +12,6 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_PATH
-        value: /app/data/foodops.sqlite
+        value: /app/storage/foodops.sqlite
       - key: ALLOW_SIGNUPS
         value: "true"
