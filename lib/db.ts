@@ -103,6 +103,28 @@ CREATE TABLE IF NOT EXISTS sales_refunds(
 CREATE INDEX IF NOT EXISTS sales_refunds_order_idx ON sales_refunds(user_id,order_id,created_at);
 
 
+
+CREATE TABLE IF NOT EXISTS finance_expenses(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ expense_date TEXT NOT NULL,category TEXT NOT NULL,description TEXT NOT NULL,
+ amount REAL NOT NULL CHECK(amount>0),payment_method TEXT NOT NULL CHECK(payment_method IN ('cash','upi','card','bank','credit')),
+ vendor TEXT,reference TEXT,notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS finance_expenses_user_date_idx ON finance_expenses(user_id,expense_date DESC);
+CREATE TABLE IF NOT EXISTS cashbook_entries(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ entry_date TEXT NOT NULL,entry_type TEXT NOT NULL CHECK(entry_type IN ('cash_in','cash_out','bank_deposit','bank_withdrawal','adjustment')),
+ amount REAL NOT NULL CHECK(amount>0),category TEXT NOT NULL,description TEXT NOT NULL,
+ reference TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS cashbook_user_date_idx ON cashbook_entries(user_id,entry_date DESC);
+CREATE TABLE IF NOT EXISTS daily_cash_closings(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ business_date TEXT NOT NULL,opening_float REAL NOT NULL CHECK(opening_float>=0),
+ expected_cash REAL NOT NULL,actual_cash REAL NOT NULL CHECK(actual_cash>=0),
+ variance REAL NOT NULL,closed_by TEXT NOT NULL,notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,business_date)
+);
 CREATE TABLE IF NOT EXISTS food_safety_logs(
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  log_type TEXT NOT NULL CHECK(log_type IN ('temperature','cleaning','hygiene','pest_control','water_quality','oil_quality','health_check','general')),
