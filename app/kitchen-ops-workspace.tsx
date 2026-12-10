@@ -14,7 +14,7 @@ const defaultForm=()=>({title:"",date:today(),shift:"Morning",category:"Preparat
 export default function KitchenOpsWorkspace({tool}:{tool:Tool}){
  const [active,setActive]=useState(toolNames.includes(tool.name)?tool.name:toolNames[0]);
  const [form,setForm]=useState(defaultForm),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const index=toolNames.indexOf(active),toolId=`10-kitchen-${index}`;
+ const index=toolNames.indexOf(active),toolId=`${tool.moduleId}-${index}`;
  async function refresh(){setError("");try{const r=await fetch("/api/records",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load kitchen records");setRows((d.records||[]).filter((x:Row)=>x.moduleId===10));}catch(e:any){setError(e.message||"Unable to load records");}finally{setLoading(false);}}
  useEffect(()=>{void refresh();},[]);
  const current=useMemo(()=>rows.filter(r=>r.toolId===toolId).sort((a,b)=>String(b.payload.date||"").localeCompare(String(a.payload.date||""))),[rows,toolId]);
