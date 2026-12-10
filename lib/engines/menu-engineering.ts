@@ -16,7 +16,7 @@ export function calculatePortionControl(input:unknown){
  if(dim(d.batchUnit)!==dim(d.portionUnit))throw new Error("Batch and portion units must use the same dimension.");
  const available=d.batchIngredientQuantity*factor(d.batchUnit),portion=d.portionSize*factor(d.portionUnit),required=portion*d.portionCount;
  if(required>available+1e-8)throw new Error("Requested portions exceed available batch quantity.");
- return {availableQuantity:round(available),requiredQuantity:round(required),remainingQuantity:round(available-required),costPerPortion:round(d.batchCost*portion/available),remainingQuantity:round(available-required),portionsFromBatch:Math.floor(available/portion),costPerPortion:round(d.batchCost*portion/available),totalPortionCost:round(d.batchCost*required/available)};
+ return {availableQuantity:round(available),requiredQuantity:round(required),remainingQuantity:round(available-required),portionsFromBatch:Math.floor(available/portion),costPerPortion:round(d.batchCost*portion/available),totalPortionCost:round(d.batchCost*required/available)};
 }
 export const menuMatrixSchema=z.object({items:z.array(item).min(2).max(200)}).strict();
 export function calculateMenuMatrix(input:unknown){
