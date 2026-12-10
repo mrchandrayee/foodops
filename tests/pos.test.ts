@@ -1,0 +1,32 @@
+import {describe,it} from "node:test";
+import assert from "node:assert/strict";
+import {aggregateRecipeDepletion,calculateOrderLines,menuItemInput,posOrderInput,recipeInput} from "../lib/engines/pos";
+
+describe("POS and recipe engine",()=>{
+ it("validates menu master data",()=>{
+  assert.equal(menuItemInput.parse({sku:"BUR-01",name:"Veg Burger",price:99}).price,99);
+  assert.throws(()=>menuItemInput.parse({sku:"",name:"X",price:-1}));
+ });
+ it("rejects duplicate ingredients in a recipe",()=>{
+  assert.throws(()=>recipeInput.parse({menuItemId:"00000000-0000-4000-8000-000000000001",yieldQuantity:1,lines:[
+   {itemId:"00000000-0000-4000-8000-000000000002",quantity:10},
+   {itemId:"00000000-0000-4000-8000-000000000002",quantity:5}
+  ]}));
+ });
+ it("calculates POS order line totals from the server menu price",()=>{
+  const order=posOrderInput.parse({orderNumber:"T-100",lines:[{menuItemId:"00000000-0000-4000-8000-000000000001",quantity:2}]});
+  assert.equal(calculateOrderLines(order.lines,[{id:order.lines[0].menuItemId,name:"Burger",price:125}])[0].lineTotal,250);
+ });
+ it("aggregates recipe consumption across sold quantities and yields",()=>{
+  const depletion=aggregateRecipeDepletion([
+   {menuItemId:"burger",quantity:2},{menuItemId:"burger",quantity:1}
+  ],[
+   {menuItemId:"burger",yieldQuantity:1,itemId:"chicken",quantity:0.15},
+   {menuItemId:"burger",yieldQuantity:1,itemId:"bun",quantity:1}
+  ]);
+  assert.deepEqual(depletion,[{itemId:"chicken",quantity:0.45},{itemId:"bun",quantity:3}]);
+ });
+ it("rejects a sold menu item without a recipe",()=>{
+  assert.throws(()=>aggregateRecipeDepletion([{menuItemId:"tea",quantity:1}],[]),/no active recipe/);
+ });
+});
