@@ -102,6 +102,36 @@ CREATE TABLE IF NOT EXISTS sales_refunds(
 );
 CREATE INDEX IF NOT EXISTS sales_refunds_order_idx ON sales_refunds(user_id,order_id,created_at);
 
+
+CREATE TABLE IF NOT EXISTS food_safety_logs(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ log_type TEXT NOT NULL CHECK(log_type IN ('temperature','cleaning','hygiene','pest_control','water_quality','oil_quality','health_check','general')),
+ subject TEXT NOT NULL,observed_at TEXT NOT NULL,reading_value REAL,reading_unit TEXT,
+ result TEXT NOT NULL CHECK(result IN ('pass','fail','na')),
+ notes TEXT,recorded_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS food_safety_logs_user_time_idx ON food_safety_logs(user_id,observed_at DESC);
+CREATE TABLE IF NOT EXISTS food_safety_corrective_actions(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ log_id TEXT NOT NULL REFERENCES food_safety_logs(id) ON DELETE RESTRICT,
+ action TEXT NOT NULL,owner TEXT NOT NULL,due_at TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','in_progress','closed','overdue')),
+ resolution TEXT,closed_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS food_safety_actions_user_status_idx ON food_safety_corrective_actions(user_id,status,due_at);
+CREATE TABLE IF NOT EXISTS food_safety_checklist_templates(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ name TEXT NOT NULL,frequency TEXT NOT NULL CHECK(frequency IN ('daily','weekly','monthly','per_shift')),
+ items_json TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,name)
+);
+CREATE TABLE IF NOT EXISTS food_safety_checklist_runs(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ template_id TEXT NOT NULL REFERENCES food_safety_checklist_templates(id) ON DELETE RESTRICT,
+ completed_by TEXT NOT NULL,completed_at TEXT NOT NULL,answers_json TEXT NOT NULL,
+ passed INTEGER NOT NULL CHECK(passed IN (0,1)),notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS food_safety_check_runs_user_time_idx ON food_safety_checklist_runs(user_id,completed_at DESC);
 CREATE TABLE IF NOT EXISTS tax_profiles(
  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
  legal_name TEXT NOT NULL,address TEXT NOT NULL,gstin TEXT,state_code TEXT NOT NULL,
