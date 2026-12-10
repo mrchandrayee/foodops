@@ -431,3 +431,31 @@ CREATE TABLE IF NOT EXISTS fssai_documents(
 CREATE INDEX IF NOT EXISTS fssai_documents_license_idx ON fssai_documents(user_id,license_id,status);
 
 `);
+
+db.exec(`
+
+CREATE TABLE IF NOT EXISTS platform_order_entries(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_date TEXT NOT NULL,platform TEXT NOT NULL,external_order_id TEXT NOT NULL,
+ brand TEXT NOT NULL DEFAULT 'Main',outlet TEXT NOT NULL DEFAULT 'Main',
+ gross_order_value REAL NOT NULL CHECK(gross_order_value>=0),restaurant_discount REAL NOT NULL DEFAULT 0 CHECK(restaurant_discount>=0),
+ platform_discount REAL NOT NULL DEFAULT 0 CHECK(platform_discount>=0),commission_rate REAL NOT NULL CHECK(commission_rate>=0 AND commission_rate<=100),
+ commission_amount REAL NOT NULL CHECK(commission_amount>=0),commission_gst_rate REAL NOT NULL DEFAULT 18 CHECK(commission_gst_rate>=0 AND commission_gst_rate<=100),
+ commission_gst REAL NOT NULL DEFAULT 0,payment_fee REAL NOT NULL DEFAULT 0,other_fees REAL NOT NULL DEFAULT 0,
+ ad_deduction REAL NOT NULL DEFAULT 0,refund_deduction REAL NOT NULL DEFAULT 0,tds REAL NOT NULL DEFAULT 0,tcs REAL NOT NULL DEFAULT 0,
+ expected_payout REAL NOT NULL,actual_payout REAL,settlement_date TEXT,status TEXT NOT NULL DEFAULT 'unsettled' CHECK(status IN ('unsettled','settled','disputed')),
+ notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,platform,external_order_id)
+);
+CREATE INDEX IF NOT EXISTS platform_orders_user_date_idx ON platform_order_entries(user_id,order_date DESC,platform);
+CREATE TABLE IF NOT EXISTS platform_payout_batches(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ platform TEXT NOT NULL,period_start TEXT NOT NULL,period_end TEXT NOT NULL,
+ gross_sales REAL NOT NULL,expected_payout REAL NOT NULL,actual_payout REAL NOT NULL,
+ bank_reference TEXT,bank_credit_date TEXT,notes TEXT,status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','matched','variance','disputed')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,platform,period_start,period_end)
+);
+CREATE INDEX IF NOT EXISTS platform_payouts_user_period_idx ON platform_payout_batches(user_id,period_end DESC);
+
+`);
