@@ -4,7 +4,7 @@ const gstin=z.string().trim().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9
 export const gstTransactionInput=z.object({
  documentType:z.enum(["sale","purchase","credit_note","debit_note"]),documentNumber:z.string().trim().min(1).max(40),
  documentDate:z.string().date(),financialYear:z.string().regex(/^\d{4}-\d{2}$/),taxPeriod:z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
- partyName:z.string().trim().min(2).max(160),partyGstin,placeOfSupplyState:z.string().trim().min(2).max(80),
+ partyName:z.string().trim().min(2).max(160),partyGstin:gstin,placeOfSupplyState:z.string().trim().min(2).max(80),
  reverseCharge:z.boolean().default(false),exportSupply:z.boolean().default(false),
  taxableValue:amount,cgstRate:z.number().min(0).max(100),sgstRate:z.number().min(0).max(100),igstRate:z.number().min(0).max(100),
  hsnSac:z.string().trim().min(4).max(12),description:z.string().trim().min(2).max(240),
