@@ -67,6 +67,7 @@ export async function POST(req:NextRequest){
      const next=applyInventoryMovement(row.currentQty,row.averageCost,input);
      db.prepare("UPDATE inventory_items SET current_quantity=?,average_unit_cost=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(next.nextQty,next.nextAverageCost,row.itemId,user.id);
      db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,row.itemId,"receipt",line.quantity,unitCost,next.nextQty,next.movementValue,d.grnNumber,line.batchCode??null,line.expiryDate??null,d.invoiceNumber?("Invoice "+d.invoiceNumber):"Goods receipt");
+     db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,row.itemId,line.batchCode??null,d.receivedDate,line.expiryDate??null,line.quantity,line.quantity,unitCost,d.grnNumber);
      db.prepare("UPDATE purchase_order_lines SET received_qty=received_qty+? WHERE id=?").run(line.quantity,row.id);
      db.prepare("INSERT INTO goods_receipt_lines(id,grn_id,po_line_id,item_id,received_qty,unit_cost,batch_code,expiry_date,line_total) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(),id,row.id,row.itemId,line.quantity,unitCost,line.batchCode??null,line.expiryDate??null,line.quantity*unitCost);
     }
