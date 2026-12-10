@@ -13,7 +13,7 @@ const duration=(a:string,b:string)=>{if(!a||!b)return 0;const x=new Date(a).getT
 const distance=(a:number,b:number,c:number,d:number)=>{const rad=(x:number)=>x*Math.PI/180;const q=Math.sin(rad(c-a)/2)**2+Math.cos(rad(a)*Math.PI/180)*Math.cos(rad(c)*Math.PI/180)*Math.sin(rad(d-b)/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));};
 export default function DeliveryWorkspace({tool}:{tool:Tool}){
  const [active,setActive]=useState(names.includes(tool.name)?tool.name:names[0]),[form,setForm]=useState(blank),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const index=names.indexOf(active),toolId=`12-delivery-${index}`;
+ const index=names.indexOf(active),toolId=`${tool.moduleId}-${index}`;
  const set=(k:keyof ReturnType<typeof blank>,v:any)=>setForm(s=>({...s,[k]:v}));
  async function refresh(){setError("");try{const r=await fetch("/api/records",{credentials:"same-origin"}),d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load delivery records");setRows((d.records||[]).filter((x:Row)=>x.moduleId===12));}catch(e:any){setError(e.message||"Unable to load records");}finally{setLoading(false);}}
  useEffect(()=>{void refresh();},[]);
