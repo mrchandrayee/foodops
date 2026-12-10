@@ -13,7 +13,7 @@ const initial=()=>({title:"",date:today(),time:"",tableNo:"",capacity:"2",covers
 export default function TableDineInWorkspace({tool}:{tool:Tool}){
  const [active,setActive]=useState(names.includes(tool.name)?tool.name:names[0]);
  const [form,setForm]=useState(initial),[rows,setRows]=useState<Row[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const index=names.indexOf(active),toolId=`11-dinein-${index}`;
+ const index=names.indexOf(active),toolId=`${tool.moduleId}-${index}`;
  const set=(key:keyof ReturnType<typeof initial>,value:any)=>setForm(v=>({...v,[key]:value}));
  async function refresh(){setError("");try{const r=await fetch("/api/records",{credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to load dine-in records");setRows((d.records||[]).filter((x:Row)=>x.moduleId===11));}catch(e:any){setError(e.message||"Unable to load records");}finally{setLoading(false);}}
  useEffect(()=>{void refresh();},[]);
