@@ -28,7 +28,7 @@ export async function GET(req:NextRequest){
  const denominationRows=db.prepare("SELECT c.business_date as businessDate,l.denomination,l.piece_count as count,l.line_total as lineTotal FROM cash_count_lines l JOIN daily_cash_closings c ON c.id=l.closing_id WHERE c.user_id=? AND c.business_date BETWEEN ? AND ? ORDER BY c.business_date DESC,l.denomination DESC").all(user.id,from,to);
  const expenseTotal=(expenses as any[]).reduce((s,x)=>s+x.amount,0);
  const cashIn=(cashbook as any[]).filter(x=>x.entryType==="cash_in").reduce((s,x)=>s+x.amount,0);
- const cashOut=(cashbook as any[]).filter(x=>x.entryType==="cash_out").reduce((s,x)=>s+x.amount,0);
+ const cashOut=(cashbook as any[]).filter(x=>x.entryType==="cash_out").reduce((s,x)=>s+x.amount,0)+(expenses as any[]).filter(x=>x.paymentMethod==="cash").reduce((s,x)=>s+x.amount,0);
  const bankDeposits=(cashbook as any[]).filter(x=>x.entryType==="bank_deposit").reduce((s,x)=>s+x.amount,0);
  const bankWithdrawals=(cashbook as any[]).filter(x=>x.entryType==="bank_withdrawal").reduce((s,x)=>s+x.amount,0);
  const netSales=revenue.netSales-refunds.totalRefunds,grossProfit=netSales-cogs.cogs,operatingResult=grossProfit-expenseTotal;
