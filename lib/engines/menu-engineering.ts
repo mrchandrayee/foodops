@@ -10,13 +10,13 @@ export function calculateCompetitorPricing(input:unknown){
  const roundTo=(v:number)=>Math.ceil(v/d.roundingIncrement)*d.roundingIncrement;
  return {targetPrice:round(roundTo(target)),competitorMedian:round(median),competitorLow:round(low),competitorHigh:round(high),recommendedPrice:round(roundTo(Math.max(target,median))),foodCostAtCompetitorMedian:round(d.unitCost/median*100),warning:target>high?"Target food cost requires a price above the supplied competitor range.":null};
 }
-export const portionControlSchema=z.object({batchIngredientQuantity:z.number().positive(),batchUnit:z.enum(["g","kg","ml","l","each"]),batchYield:z.number().positive(),portionCount:z.number().int().positive(),portionSize:z.number().positive(),portionUnit:z.enum(["g","kg","ml","l","each"]),unitCost:z.number().nonnegative()}).strict();
+export const portionControlSchema=z.object({batchIngredientQuantity:z.number().positive(),batchUnit:z.enum(["g","kg","ml","l","each"]),batchYield:z.number().positive(),portionCount:z.number().int().positive(),portionSize:z.number().positive(),portionUnit:z.enum(["g","kg","ml","l","each"]),batchCost:z.number().nonnegative()}).strict();
 export function calculatePortionControl(input:unknown){
  const d=portionControlSchema.parse(input),dim=(u:string)=>u==="g"||u==="kg"?"mass":u==="ml"||u==="l"?"volume":"count",factor=(u:string)=>u==="kg"||u==="l"?1000:1;
  if(dim(d.batchUnit)!==dim(d.portionUnit))throw new Error("Batch and portion units must use the same dimension.");
  const available=d.batchIngredientQuantity*factor(d.batchUnit),portion=d.portionSize*factor(d.portionUnit),required=portion*d.portionCount;
  if(required>available+1e-8)throw new Error("Requested portions exceed available batch quantity.");
- return {availableQuantity:round(available),requiredQuantity:round(required),remainingQuantity:round(available-required),portionsFromBatch:Math.floor(available/portion),costPerPortion:round(d.unitCost*portion/(available/d.batchYield)),totalPortionCost:round(d.unitCost*required/available)};
+ return {availableQuantity:round(available),requiredQuantity:round(required),remainingQuantity:round(available-required),portionsFromBatch:Math.floor(available/portion),costPerPortion:round(d.batchCost*portion/available),totalPortionCost:round(d.batchCost*required/available)};
 }
 export const menuMatrixSchema=z.object({items:z.array(item).min(2).max(200)}).strict();
 export function calculateMenuMatrix(input:unknown){
