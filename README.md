@@ -2,14 +2,14 @@
 
 **Restaurant & Cloud Kitchen Operations workspace** by IAPFSAI Technologies.
 
-A Next.js App Router + TypeScript starter containing a 29-module / 324-entry FoodOps catalogue, account registration/login, per-user records and a local SQLite database.
+A Next.js App Router + TypeScript starter containing a 29-module / 324-entry FoodOps catalogue (single source: `data/catalog.json`), account registration/login, per-user records and a local SQLite database.
 
 > **Project status:** starter/demo scaffold. It is not yet a production-certified SaaS or a complete implementation of 324 individually validated business calculators. See [Known limitations](#known-limitations).
 
 ## Features in this repository
 
 - Next.js App Router + TypeScript.
-- SQLite database created locally at `data/foodops.sqlite`.
+- SQLite database created locally at `storage/foodops.sqlite`; runtime files are kept out of the source catalogue.
 - Free account registration and login.
 - Password hashing with bcrypt.
 - HTTP-only signed session cookie.
@@ -63,7 +63,7 @@ The Compose configuration stores SQLite data in a persistent Docker named volume
 | Variable | Purpose |
 |---|---|
 | `SESSION_SECRET` | Required strong signing secret; use a random value of 32+ characters |
-| `DATABASE_PATH` | SQLite file path; defaults to `./data/foodops.sqlite` |
+| `DATABASE_PATH` | SQLite file path; defaults to `./storage/foodops.sqlite` |
 | `ALLOW_SIGNUPS` | Set `false` to disable public account registration |
 
 Never commit `.env`, `.env.local`, database files, credentials, API tokens or private keys.
