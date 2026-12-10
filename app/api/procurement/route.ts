@@ -13,7 +13,8 @@ export async function GET(){
  (SELECT COUNT(*) FROM purchase_order_lines l WHERE l.po_id=p.id) as lineCount,
  (SELECT COALESCE(SUM(received_qty*unit_cost),0) FROM purchase_order_lines l WHERE l.po_id=p.id) as receivedValue
  FROM purchase_orders p JOIN suppliers s ON s.id=p.supplier_id WHERE p.user_id=? ORDER BY p.created_at DESC LIMIT 200`).all(user.id);
- const lines=db.prepare("SELECT l.id as lineId,l.po_id as poId,l.item_id as itemId,i.name as itemName,i.sku,l.ordered_qty as orderedQty,l.received_qty as receivedQty,l.unit_cost as unitCost,l.line_total as lineTotal FROM purchase_order_lines l JOIN inventory_items i ON i.id=l.item_id JOIN purchase_orders p ON p.id=l.po_id WHERE p.user_id=? ORDER BY l.rowid").all(user.id);\n return NextResponse.json({suppliers,orders,lines});
+ const lines=db.prepare("SELECT l.id as lineId,l.po_id as poId,l.item_id as itemId,i.name as itemName,i.sku,l.ordered_qty as orderedQty,l.received_qty as receivedQty,l.unit_cost as unitCost,l.line_total as lineTotal FROM purchase_order_lines l JOIN inventory_items i ON i.id=l.item_id JOIN purchase_orders p ON p.id=l.po_id WHERE p.user_id=? ORDER BY l.rowid").all(user.id);
+ return NextResponse.json({suppliers,orders,lines});
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
