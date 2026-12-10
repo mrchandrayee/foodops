@@ -1,5 +1,6 @@
 import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
+import {runTechnologyTool} from "@/lib/engines/technology-pos";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -216,6 +217,16 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Wine/Liquor Stock Valuation":
     case "Mocktail/Beverage Costing Sheet":
     case "Ice & Consumables Tracker": return runBeverageTool(toolName,input);
+    case "POS System Comparison Checklist":
+    case "Daily POS Sales Report Template":
+    case "POS-to-Accounting Reconciliation":
+    case "Digital Menu QR Code Tracker":
+    case "Online Ordering Website Performance":
+    case "Payment Gateway Reconciliation":
+    case "Software Subscription Cost Tracker":
+    case "Data Backup Checklist":
+    case "Staff POS Training Checklist":
+    case "Tech Troubleshooting Log": return runTechnologyTool(toolName,input);
     case "Recipe Cost Calculator":
     case "Combo/Thali Cost Calculator":
     case "Bulk Recipe Costing":
