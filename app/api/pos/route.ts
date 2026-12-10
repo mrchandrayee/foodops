@@ -105,9 +105,60 @@ export async function POST(req:NextRequest){
   }catch(e){return fail(e instanceof Error?e.message:"Could not update kitchen ticket.",409);}
  }
  if(raw?.action==="payment"){
-  const id=typeof raw.id==="string"?raw.id:"";
-  const result=db.prepare("UPDATE sales_orders SET payment_status='paid',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND payment_status='pending' AND status IN ('confirmed','served')").run(id,user.id);
-  return result.changes?NextResponse.json({ok:true,paymentStatus:"paid"}):fail("Order not found or payment is already settled.",409);
+  const p=paymentInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid payment.");
+  const d=p.data;
+  try{
+   const result=db.transaction(()=>{
+    const order=db.prepare("SELECT id,subtotal,status,payment_status as paymentStatus FROM sales_orders WHERE id=? AND user_id=?").get(d.orderId,user.id) as any;
+    if(!order)throw new Error("Order not found.");
+    if(!["confirmed","served"].includes(order.status))throw new Error("Only confirmed or served orders can receive payment.");
+    if(order.paymentStatus==="paid")throw new Error("Order is already fully paid.");
+    const paid=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_payments WHERE order_id=? AND user_id=? AND status='captured'").get(d.orderId,user.id) as {amount:number};
+    const balance=Math.round((order.subtotal-paid.amount+Number.EPSILON)*100)/100;
+    if(d.amount>balance+0.001)throw new Error("Payment exceeds the outstanding balance.");
+    const paymentId=randomUUID();
+    db.prepare("INSERT INTO sales_payments(id,user_id,order_id,amount,method,reference,status) VALUES(?,?,?,?,?,?,'captured')").run(paymentId,user.id,d.orderId,d.amount,d.method,d.reference??null);
+    const total=Math.round((paid.amount+d.amount+Number.EPSILON)*100)/100;
+    const paymentStatus=total>=order.subtotal-0.001?"paid":"partial";
+    db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(paymentStatus,d.orderId,user.id);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"payment_captured",JSON.stringify({paymentId,amount:d.amount,method:d.method,balanceAfter:Math.max(0,order.subtotal-total)}));
+    return {paymentId,paymentStatus,paid:total,balance:Math.max(0,order.subtotal-total)};
+   })();return NextResponse.json(result,{status:201});
+  }catch(e){return fail(e instanceof Error?e.message:"Could not capture payment.",409);}
+ }
+ if(raw?.action==="void-order"){
+  const p=voidOrderInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid void request.");
+  const d=p.data;
+  try{
+   const result=db.transaction(()=>{
+    const order=db.prepare("SELECT id,order_number as orderNumber,status,payment_status as paymentStatus FROM sales_orders WHERE id=? AND user_id=?").get(d.orderId,user.id) as any;
+    if(!order)throw new Error("Order not found.");
+    if(order.paymentStatus!=="pending")throw new Error("A paid or partially paid order cannot be voided. Use the refund workflow.");
+    if(!["confirmed"].includes(order.status))throw new Error("Only unserved confirmed orders can be voided.");
+    const ticket=db.prepare("SELECT id,status FROM kitchen_tickets WHERE order_id=?").get(d.orderId) as any;
+    if(ticket&&ticket.status==="served")throw new Error("Served orders cannot be voided.");
+    const allocations=db.prepare("SELECT id,item_id as itemId,batch_id as batchId,quantity,unit_cost as unitCost FROM sales_order_stock_allocations WHERE order_id=? AND user_id=? AND reversed_at IS NULL").all(d.orderId,user.id) as Array<{id:string;itemId:string;batchId:string|null;quantity:number;unitCost:number}>;
+    const byItem=new Map<string,{quantity:number;value:number}>();
+    for(const allocation of allocations){
+     const current=byItem.get(allocation.itemId)||{quantity:0,value:0};
+     current.quantity+=allocation.quantity;current.value+=allocation.quantity*allocation.unitCost;byItem.set(allocation.itemId,current);
+     if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity+? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
+     db.prepare("UPDATE sales_order_stock_allocations SET reversed_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND reversed_at IS NULL").run(allocation.id,user.id);
+    }
+    for(const [itemId,restore] of byItem){
+     const stock=db.prepare("SELECT current_quantity as quantity,average_unit_cost as averageCost FROM inventory_items WHERE id=? AND user_id=?").get(itemId,user.id) as any;
+     if(!stock)throw new Error("Stock item missing during void reversal.");
+     const nextQty=stock.quantity+restore.quantity;
+     const nextCost=nextQty>0?((stock.quantity*stock.averageCost)+restore.value)/nextQty:0;
+     db.prepare("UPDATE inventory_items SET current_quantity=?,average_unit_cost=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(nextQty,nextCost,itemId,user.id);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"void_reversal",restore.quantity,restore.quantity?restore.value/restore.quantity:0,nextQty,restore.value,order.orderNumber,"POS void stock reversal: "+d.reason);
+    }
+    db.prepare("UPDATE sales_orders SET status='voided',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(d.orderId,user.id);
+    if(ticket)db.prepare("UPDATE kitchen_tickets SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=?").run(ticket.id);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"order_voided",d.reason,JSON.stringify({restoredIngredientItems:byItem.size,restoredAllocations:allocations.length}));
+    return {orderId:d.orderId,status:"voided",restoredIngredientItems:byItem.size,reason:d.reason};
+   })();return NextResponse.json(result);
+  }catch(e){return fail(e instanceof Error?e.message:"Could not void order.",409);}
  }
  return fail("Unknown POS action.");
 }
