@@ -15,7 +15,11 @@ export const goodsReceiptInput=z.object({
  grnNumber:z.string().trim().min(1).max(40),poId:z.string().uuid(),receivedDate:z.string().date(),
  invoiceNumber:z.string().trim().max(80).optional(),notes:z.string().trim().max(500).optional(),
  lines:z.array(z.object({poLineId:z.string().uuid(),quantity:z.number().positive(),unitCost:z.number().nonnegative().optional(),batchCode:z.string().trim().max(80).optional(),expiryDate:z.string().date().optional()}).strict()).min(1).max(100)
-}).strict();
+}).strict().superRefine((d,ctx)=>{
+ for(const [index,line] of d.lines.entries()){
+  if(line.expiryDate&&line.expiryDate<d.receivedDate)ctx.addIssue({code:"custom",path:["lines",index,"expiryDate"],message:"Expiry date cannot be before goods received date."});
+ }
+});
 export function calculatePurchaseOrderTotal(lines:Array<{quantity:number;unitCost:number}>){
  return round(lines.reduce((sum,line)=>sum+line.quantity*line.unitCost,0));
 }
