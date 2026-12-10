@@ -16,6 +16,8 @@ export async function GET(){
  WHERE r.user_id=? AND r.active=1 ORDER BY r.created_at DESC`).all(user.id);
  const orders=db.prepare(`SELECT o.id,o.order_number as orderNumber,o.channel,o.status,o.payment_status as paymentStatus,o.subtotal,o.created_at as createdAt,
  COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0) as paidAmount,
+ COALESCE((SELECT SUM(r.amount) FROM sales_refunds r WHERE r.order_id=o.id AND r.user_id=o.user_id AND r.status='processed'),0) as refundedAmount,
+ ROUND(COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0)-COALESCE((SELECT SUM(r.amount) FROM sales_refunds r WHERE r.order_id=o.id AND r.user_id=o.user_id AND r.status='processed'),0),2) as netPaid,
  ROUND(o.subtotal-COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0),2) as balance,
  k.id as ticketId,k.status as kitchenStatus FROM sales_orders o LEFT JOIN kitchen_tickets k ON k.order_id=o.id
  WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id);
