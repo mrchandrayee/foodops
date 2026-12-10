@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
  if(raw?.action==="staff"){
   const p=staffInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid staff details");
   const d=p.data,id=randomUUID();
-  try{db.prepare("INSERT INTO staff_members(id,user_id,staff_code,name,department,designation,joining_date,employment_type,status,monthly_salary,phone,email,address,gender,emergency_contact,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").run(id,user.id,d.staffCode,d.name,d.department,d.designation,d.joiningDate,d.employmentType,d.status,d.monthlySalary,d.phone||null,d.email||null,d.address||null,d.gender||null,d.emergencyContact||null,d.notes||null);return NextResponse.json({id},{status:201})}catch(e:any){return fail(String(e?.message).includes("UNIQUE")?"Staff ID already exists.":"Could not create staff record.",409)}
+  db.prepare("INSERT INTO staff_members(id,user_id,staff_code,name,department,designation,joining_date,employment_type,status,monthly_salary,phone,email,address,gender,emergency_contact,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").run(id,user.id,d.staffCode,d.name,d.department,d.designation,d.joiningDate,d.employmentType,d.status,d.monthlySalary,d.phone||null,d.email||null,d.address||null,d.gender||null,d.emergencyContact||null,d.notes||null);return NextResponse.json({id},{status:201})}catch(e:any){return fail(String(e?.message).includes("UNIQUE")?"Staff ID already exists.":"Could not create staff record.",409)}
  }
  if(raw?.action==="attendance"){
   const p=attendanceInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid attendance entry");
