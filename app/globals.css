@@ -506,3 +506,82 @@ button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ea
  .inventory-form{padding:13px!important}
  .inventory-workspace>.panel-head{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Franchise & multi-outlet workspace */
+.franchise-workspace{display:flex;flex-direction:column;gap:17px;color:#1b2b3c}
+.franchise-hero{border-radius:16px;overflow:hidden;padding:22px 26px;color:#fff;background:linear-gradient(112deg,#a84320,#e85b2d 65%,#f18a42);box-shadow:0 9px 24px #b74e2825}
+.franchise-brand{display:flex;align-items:center;gap:10px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #ffffff38}
+.franchise-brand>span{width:39px;height:39px;border-radius:11px;background:#ffffff20;display:grid;place-items:center}
+.franchise-brand b{font-size:11px;letter-spacing:1px}.franchise-brand small{display:block;font-size:8px;letter-spacing:1.3px;opacity:.78;margin-top:3px}
+.franchise-live{font-size:9px;letter-spacing:1.2px;background:#ffffff20;border:1px solid #ffffff44;padding:6px 9px;border-radius:20px}
+.franchise-hero h1{font-size:25px;letter-spacing:-.7px;margin:11px 0 5px;color:#fff}.franchise-hero p{font-size:11px;color:#ffede5;margin:0}
+.franchise-toolbar{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#fff;border:1px solid #e7e9ec;border-radius:12px}
+.franchise-toolbar b{display:block;font-size:12px}.franchise-toolbar small{display:block;color:#8994a0;font-size:10px;margin-top:4px}
+.franchise-toolbar button,.franchise-side-card>button{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e6e9ec;border-radius:8px;background:#fff;color:#405064;font-size:10px}
+.franchise-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.franchise-tabs button{flex:0 0 auto;max-width:220px;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;border:1px solid #e6e9ec;background:#fff;border-radius:9px;color:#536173;font-size:10px;white-space:nowrap}
+.franchise-tabs button span{font-size:9px;color:#a0a9b3;font-weight:800}
+.franchise-tabs button.active{background:#fff3ec;border-color:#edb39c;color:#b94a27;box-shadow:0 3px 10px #e65b2f0c}
+.franchise-tabs button.active span{color:#d65a31}
+.franchise-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.franchise-main,.franchise-side-card,.franchise-saved{background:#fff;border:1px solid #e7e9ec;border-radius:14px;box-shadow:0 4px 16px #1b2d3f05}
+.franchise-main{padding:21px;min-width:0}
+.franchise-heading{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:18px}
+.franchise-heading>div:first-child>span,.franchise-result-head span{font-size:9px;letter-spacing:1.1px;color:#d65a31;font-weight:800}
+.franchise-heading h2{font-size:18px;letter-spacing:-.4px;margin:5px 0;color:#1c2c3d}
+.franchise-heading p{font-size:10px;color:#8994a0;margin:0;line-height:1.6}
+.franchise-heading-icon{width:44px;height:44px;border-radius:12px;background:#fff0e8;color:#dc5b31;display:grid;place-items:center;flex:0 0 auto}
+.franchise-form{border:1px solid #eceef0;border-radius:12px;overflow:hidden}
+.franchise-form-title{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;background:#f8f9fa;border-bottom:1px solid #eceef0}
+.franchise-form-title b{font-size:11px}.franchise-form-title small{font-size:9px;color:#8793a0}
+.franchise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:16px}
+.franchise-fields label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.franchise-fields label>span{font-size:10px;color:#46566a;font-weight:700}
+.franchise-fields .span-two{grid-column:1/-1}
+.franchise-fields input,.franchise-fields select,.franchise-fields textarea{width:100%;min-width:0;border:1px solid #dfe4e8;border-radius:8px;background:#fff;padding:10px 11px;color:#243548;font-size:11px;outline:none}
+.franchise-fields input:focus,.franchise-fields select:focus,.franchise-fields textarea:focus{border-color:#e65b2f;box-shadow:0 0 0 3px #e65b2f12}
+.franchise-input{display:flex;align-items:center;border:1px solid #dfe4e8;border-radius:8px;overflow:hidden}
+.franchise-input:focus-within{border-color:#e65b2f;box-shadow:0 0 0 3px #e65b2f12}
+.franchise-input small{padding-left:10px;color:#8b96a2;font-size:10px}
+.franchise-input input{border:0;box-shadow:none!important}
+.franchise-actions{display:flex;gap:9px;padding:0 16px 16px}
+.franchise-calculate,.franchise-result-head button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;background:#e65b2f;border:1px solid #e65b2f;border-radius:8px;color:#fff;font-size:10px;font-weight:800}
+.franchise-calculate:hover,.franchise-result-head button:hover{background:#c84925}
+.franchise-reset{padding:10px 13px;background:#fff;border:1px solid #e5e8eb;border-radius:8px;color:#586677;font-size:10px}
+.franchise-results{margin-top:16px;padding:17px;border:1px solid #f0d6c9;border-radius:12px;background:linear-gradient(145deg,#fffaf7,#fff)}
+.franchise-result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.franchise-result-head h3{font-size:15px;margin:4px 0 0}
+.franchise-result-head button{padding:8px 12px}
+.franchise-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.franchise-metrics article{padding:12px;border:1px solid #eceef0;border-radius:9px;background:#fff}
+.franchise-metrics small{display:block;font-size:9px;color:#8793a0}
+.franchise-metrics b{display:block;font-size:17px;letter-spacing:-.3px;color:#243548;margin-top:5px}
+.franchise-metrics p{font-size:9px;color:#d65a31;margin:4px 0 0}
+.franchise-result-table{margin-top:13px;overflow:auto;border:1px solid #e8ebee;border-radius:9px}
+.franchise-result-table table{width:100%;border-collapse:collapse;font-size:10px}
+.franchise-result-table th,.franchise-result-table td{padding:10px;text-align:left;border-bottom:1px solid #edf0f2}
+.franchise-result-table th{background:#f5f7f8;color:#3e5063;white-space:nowrap}
+.franchise-result-table td{color:#596879}
+.franchise-disclaimer{font-size:10px;line-height:1.6;color:#778493;margin:12px 0 0}
+.franchise-aside{display:flex;flex-direction:column;gap:12px}
+.franchise-side-card{padding:16px}
+.franchise-side-icon{width:34px;height:34px;border-radius:10px;background:#fff0e8;color:#df5b31;display:grid;place-items:center}
+.franchise-side-card h3{font-size:12px;margin:11px 0 5px}
+.franchise-side-card p,.franchise-side-card li{font-size:10px;line-height:1.6;color:#84909c}
+.franchise-side-card ul{padding-left:17px;margin:9px 0}
+.franchise-side-stat{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #edf0f2}
+.franchise-side-stat b{font-size:16px;color:#1d3042}.franchise-side-stat small{font-size:9px;color:#8994a0}
+.franchise-recent{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 0;border-top:1px solid #edf0f2}
+.franchise-recent b{display:block;font-size:10px}.franchise-recent small{display:block;font-size:8px;color:#8793a0;margin-top:3px}
+.franchise-recent button,.franchise-saved article>button{border:0;background:#fff2ef;color:#c84b32;border-radius:7px;padding:7px}
+.franchise-saved{padding:17px}
+.franchise-saved h3{font-size:13px;margin:0}.franchise-saved>div>p{font-size:10px;color:#8793a0;margin:4px 0 10px}
+.franchise-saved article{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #edf0f2}
+.franchise-saved article b{display:block;font-size:10px}.franchise-saved article small{display:block;font-size:9px;color:#8994a0;margin-top:3px}.franchise-saved article p{font-size:9px;color:#6f7d8c;margin:5px 0 0}
+.franchise-empty{padding:17px;text-align:center;color:#8b96a2;font-size:10px;border:1px dashed #e0e4e7;border-radius:9px}
+.franchise-error,.franchise-notice{padding:10px 12px;border-radius:8px;font-size:10px;background:#fff0ee;color:#b33c2d}
+.franchise-notice{display:flex;align-items:center;gap:7px;background:#edf8f1;color:#19764d}
+@media(max-width:1050px){.franchise-layout{grid-template-columns:minmax(0,1fr) 245px}}
+@media(max-width:800px){.franchise-layout{grid-template-columns:1fr}.franchise-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.franchise-aside .franchise-side-card:last-child{grid-column:1/-1}}
+@media(max-width:560px){.franchise-hero{padding:17px}.franchise-hero h1{font-size:20px}.franchise-main{padding:13px}.franchise-fields{grid-template-columns:1fr;padding:12px}.franchise-fields .span-two{grid-column:auto}.franchise-form-title{align-items:flex-start;flex-direction:column}.franchise-aside{grid-template-columns:1fr}.franchise-aside .franchise-side-card:last-child{grid-column:auto}.franchise-toolbar{align-items:flex-start}.franchise-metrics{grid-template-columns:1fr 1fr}.franchise-heading h2{font-size:16px}}
