@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
 const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
 export const ingredientSchema = z.object({
@@ -182,6 +183,16 @@ export function runSupportedTool(toolName: string, input: unknown) {
       return calculateContribution(input);
     case "Food Cost % Tracker":
       return calculateFoodCostTracker(input);
+    case "Menu Pricing (Competitor-Based)": return calculateCompetitorPricing(input);
+    case "Portion Control Sheet": return calculatePortionControl(input);
+    case "Menu Profitability Matrix": return calculateMenuMatrix(input);
+    case "Menu Item Popularity Tracker": return calculatePopularity(input);
+    case "Seasonal Menu Planner": return calculateSeasonal(input);
+    case "Menu Re-engineering Worksheet": return calculateReengineering(input);
+    case "Ingredient Substitution Comparator": return compareSubstitution(input);
+    case "Recipe Standardization Sheet": return scaleStandardRecipe(input);
+    case "Menu Item Ranking Dashboard": return rankMenuItems(input);
+    case "New Dish Launch Cost-Profit Projector": return projectDishLaunch(input);
     default:
       throw new Error("This tool does not have a verified calculation workflow yet.");
   }
