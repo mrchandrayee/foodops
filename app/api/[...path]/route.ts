@@ -20,7 +20,12 @@ export async function POST(req:NextRequest){
  if(p.endsWith("/api/auth/register")){
   if(process.env.ALLOW_SIGNUPS==="false")return fail("Registration is disabled",403);
   const v=reg.safeParse(d);if(!v.success)return fail(v.error.issues[0]?.message||"Invalid input");
-  const {name,email,password}=v.data;if(db.prepare("SELECT id FROM users WHERE email=?").get(email))return fail("Email already registered",409);
+  const {name,email,password}=v.data;
+  if(!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length<32) {
+   console.error("FoodOps registration blocked: SESSION_SECRET is missing or shorter than 32 characters.");
+   return fail("Server setup incomplete. Please contact the administrator: SESSION_SECRET is not configured.",500);
+  }
+  if(db.prepare("SELECT id FROM users WHERE email=?").get(email))return fail("Email already registered",409);
   const count=(db.prepare("SELECT COUNT(*) n FROM users").get() as any).n;const user={id:randomUUID(),name,email:email.toLowerCase(),role:count===0?"owner":"member"};
   db.prepare("INSERT INTO users(id,name,email,password_hash,role) VALUES(?,?,?,?,?)").run(user.id,name,user.email,await bcrypt.hash(password,12),user.role);await createSession(user);return NextResponse.json({user},{status:201});
  }
