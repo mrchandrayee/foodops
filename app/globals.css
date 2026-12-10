@@ -91,3 +91,44 @@
 
 
 .inventory-workspace{display:grid;gap:18px}.inventory-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.inventory-kpis>div{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:13px}.inventory-kpis small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.inventory-kpis b{font:800 17px Manrope}.inventory-form{display:grid;gap:14px;border:1px solid var(--line);border-radius:12px;padding:16px}.inventory-form h3,.inventory-section h3{font:800 14px Manrope;margin:0}.inventory-section{display:grid;gap:12px}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}.inventory-table{width:100%;border-collapse:collapse;min-width:720px;background:white}.inventory-table th,.inventory-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:11px;white-space:nowrap}.inventory-table th{background:#f7f9fc;color:#64748b;font-size:9px;text-transform:uppercase;letter-spacing:.6px}.inventory-table td small{display:block;color:#8794a5;font-size:9px;margin-top:4px}.stock-low,.stock-ok{display:inline-flex;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800}.stock-low{background:#fff2e8;color:#b65a1b}.stock-ok{background:#eaf7ef;color:#16754e}@media(max-width:650px){.inventory-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-form{padding:12px}}
+
+
+/* Premium FoodOps workspace refresh */
+:root{--ink:#172033;--muted:#748197;--line:#e6eaf1;--bg:#f4f6fb;--blue:#365cf5;--nav:#101a2d;--green:#16845e}
+body{background:radial-gradient(ellipse at 80% -15%,#e9efff 0,transparent 36%),#f4f6fb;color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,#101a2d 0%,#172743 100%);box-shadow:8px 0 34px #0c1b3210}
+.brand{padding:25px 22px}.brand .brand-mark{background:linear-gradient(145deg,#426bff,#2948c4);box-shadow:0 8px 18px #2948c455}
+.workspace{background:#ffffff0c;border-color:#ffffff18}
+.sidebar nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.sidebar nav button:hover{transform:translateX(2px)}
+.topbar{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(14px);box-shadow:0 4px 18px #1a2b4506}
+.content{padding-top:36px}
+.welcome h1{font-size:30px;letter-spacing:-1px}
+.welcome-badge{background:#edf2ff;color:#3157db;border:1px solid #dce5ff}
+.stats{gap:16px}
+.stat-card,.module-card,.tool-card,.panel{border-color:#e6eaf2;box-shadow:0 4px 18px #15274606;transition:box-shadow .2s,border-color .2s,transform .2s}
+.stat-card{border-radius:16px;padding:19px}
+.stat-card>span{background:linear-gradient(145deg,#edf2ff,#e5ebff);color:#315cf0}
+.module-card{border-radius:15px;padding:17px}
+.module-icon,.tool-icon{background:linear-gradient(145deg,#edf2ff,#e5ebff);color:#315cf0;border:1px solid #e1e8ff}
+.tool-card{border-radius:15px;min-height:148px;padding:19px}
+.module-card:hover,.tool-card:hover{border-color:#b8c8ff;box-shadow:0 12px 30px #1c3e8512;transform:translateY(-2px)}
+.panel{border-radius:17px;padding:24px;box-shadow:0 8px 28px #172b4d08}
+.panel-head h2{font-size:19px;letter-spacing:-.35px}
+.eyebrow{font-size:10px;letter-spacing:1.65px}
+.primary{background:linear-gradient(135deg,#4268ff,#294fd8);box-shadow:0 6px 16px #365cf52a;transition:transform .16s,box-shadow .16s}
+.primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 20px #365cf53d}
+.outline{border-color:#e0e6ef;transition:background .15s,border-color .15s}
+.outline:hover{background:#f7f9ff;border-color:#c7d4ff}
+.searchbox{border-radius:13px;box-shadow:0 4px 16px #15274605}
+.searchbox:focus-within{border-color:#b4c5ff;box-shadow:0 0 0 4px #365cf510}
+.data-form input,.data-form select,.data-form textarea,.field-grid input,.field-grid select,.field-grid textarea{border:1px solid #dfe5ee;border-radius:10px;background:#fbfcfe;padding:11px 12px;color:#172033;outline:none;transition:border-color .15s,box-shadow .15s}
+.data-form input:focus,.data-form select:focus,.data-form textarea:focus,.field-grid input:focus,.field-grid select:focus,.field-grid textarea:focus{border-color:#91a9ff;box-shadow:0 0 0 3px #365cf512;background:#fff}
+.inventory-kpis>div{border:1px solid #e8edf5;border-radius:14px;background:linear-gradient(145deg,#fff,#f9fbff);padding:16px}
+.inventory-section,.inventory-form{border:1px solid #e8edf4;border-radius:14px;padding:18px;background:#fff;margin-top:16px}
+.inventory-table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+.inventory-table th{background:#f6f8fc;color:#64728a;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.inventory-table th,.inventory-table td{padding:12px;border-bottom:1px solid #edf0f5;text-align:left;vertical-align:top}
+.inventory-table tbody tr:hover{background:#fafbff}
+.not-ready{border:1px solid #e7eaf0;background:linear-gradient(145deg,#fff,#f8f9fc);border-radius:15px;padding:22px}
+@media(max-width:760px){.content{padding:22px 14px 42px}.welcome{align-items:flex-start;gap:12px;flex-direction:column}.welcome h1{font-size:25px}.panel{padding:17px}.topbar{padding:0 15px}.stats{gap:10px}.stat-card{padding:13px}.module-grid,.tool-grid{grid-template-columns:1fr}}
