@@ -52,3 +52,4 @@ export default function InventoryWorkspace({tool}:{tool:Tool}){
   <p className="muted">Stock issues and POS recipe consumption are allocated from the earliest valid expiry batch first. Expired tracked batches are excluded from sale consumption.</p>
  </section>;
 }
+
