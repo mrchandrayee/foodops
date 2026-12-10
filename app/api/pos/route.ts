@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
-import {menuItemInput,recipeInput,posOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
+import {menuItemInput,recipeInput,posOrderInput,paymentInput,voidOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
 import {allocateFefo} from "@/lib/engines/batches";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
@@ -62,6 +62,7 @@ export async function POST(req:NextRequest){
       return {...x,row};
     });
     const subtotal=orderLines.reduce((s,x)=>s+x.lineTotal,0);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?, ?,?)").run(randomUUID(),user.id,id,"order_confirmed",JSON.stringify({channel:d.channel,lines:orderLines.length,subtotal}));
     db.prepare("INSERT INTO sales_orders(id,user_id,order_number,channel,status,payment_status,subtotal,notes) VALUES(?,?,?,?,'confirmed','pending',?,?)").run(id,user.id,d.orderNumber,d.channel,subtotal,d.notes??null);
     const insertLine=db.prepare("INSERT INTO sales_order_lines(id,order_id,menu_item_id,item_name,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
     for(const line of orderLines)insertLine.run(randomUUID(),id,line.menuItemId,line.itemName,line.quantity,line.unitPrice,line.lineTotal);
@@ -77,6 +78,7 @@ export async function POST(req:NextRequest){
        quantityAfter=Math.round((quantityAfter-allocation.quantity+Number.EPSILON)*10000)/10000;
        if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
        db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"issue",allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.orderNumber,allocation.batchCode,allocation.expiryDate,allocation.batchId?"POS recipe consumption (FEFO)":"POS recipe consumption (legacy unbatched stock)");
+       db.prepare("INSERT INTO sales_order_stock_allocations(id,user_id,order_id,item_id,batch_id,quantity,unit_cost) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,id,itemId,allocation.batchId,allocation.quantity,allocation.unitCost);
       }
       db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(quantityAfter,itemId,user.id);
     }
