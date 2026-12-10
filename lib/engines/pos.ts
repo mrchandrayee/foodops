@@ -69,3 +69,8 @@ export const paymentInput=z.object({
 export const voidOrderInput=z.object({
  orderId:z.string().uuid(),reason:z.string().trim().min(3).max(300)
 }).strict();
+
+export const refundInput=z.object({
+ orderId:z.string().uuid(),amount:z.number().positive(),method:z.enum(["cash","upi","card","bank_transfer","wallet","other"]),
+ reason:z.string().trim().min(3).max(300),reference:z.string().trim().max(120).optional()
+}).strict();
