@@ -62,10 +62,10 @@ export async function POST(req:NextRequest){
       return {...x,row};
     });
     const subtotal=orderLines.reduce((s,x)=>s+x.lineTotal,0);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?, ?,?)").run(randomUUID(),user.id,id,"order_confirmed",JSON.stringify({channel:d.channel,lines:orderLines.length,subtotal}));
     db.prepare("INSERT INTO sales_orders(id,user_id,order_number,channel,status,payment_status,subtotal,notes) VALUES(?,?,?,?,'confirmed','pending',?,?)").run(id,user.id,d.orderNumber,d.channel,subtotal,d.notes??null);
     const insertLine=db.prepare("INSERT INTO sales_order_lines(id,order_id,menu_item_id,item_name,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
     for(const line of orderLines)insertLine.run(randomUUID(),id,line.menuItemId,line.itemName,line.quantity,line.unitPrice,line.lineTotal);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?,?,?)").run(randomUUID(),user.id,id,"order_confirmed",JSON.stringify({channel:d.channel,lines:orderLines.length,subtotal}));
     for(const {itemId,quantity,row} of stockRows){
       const rawBatches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,received_date as receivedDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;receivedDate:string;remainingQuantity:number;unitCost:number}>;
       let trackedCapacity=row.quantity;
