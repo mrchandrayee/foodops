@@ -76,6 +76,29 @@ CREATE INDEX IF NOT EXISTS menu_items_user_idx ON menu_items(user_id,active,name
 CREATE INDEX IF NOT EXISTS recipes_user_menu_idx ON recipes(user_id,menu_item_id,active);
 CREATE INDEX IF NOT EXISTS sales_orders_user_created_idx ON sales_orders(user_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS kitchen_tickets_status_idx ON kitchen_tickets(status,queued_at);
+CREATE TABLE IF NOT EXISTS sales_order_stock_allocations(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id) ON DELETE RESTRICT,
+ batch_id TEXT REFERENCES inventory_batches(id) ON DELETE RESTRICT,
+ quantity REAL NOT NULL CHECK(quantity>0),unit_cost REAL NOT NULL CHECK(unit_cost>=0),
+ reversed_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS sales_order_allocations_order_idx ON sales_order_stock_allocations(user_id,order_id);
+CREATE TABLE IF NOT EXISTS sales_payments(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE RESTRICT,
+ amount REAL NOT NULL CHECK(amount>0),method TEXT NOT NULL,reference TEXT,
+ status TEXT NOT NULL DEFAULT 'captured',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS sales_payments_order_idx ON sales_payments(user_id,order_id,created_at);
+CREATE TABLE IF NOT EXISTS pos_audit_events(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE CASCADE,
+ event_type TEXT NOT NULL,reason TEXT,metadata TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS pos_audit_order_idx ON pos_audit_events(user_id,order_id,created_at);
+
 
 CREATE TABLE IF NOT EXISTS inventory_batches(
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
