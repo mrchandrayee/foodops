@@ -1,6 +1,6 @@
 import {describe,it} from "node:test";
 import assert from "node:assert/strict";
-import {aggregateRecipeDepletion,calculateOrderLines,menuItemInput,paymentInput,posOrderInput,recipeInput,voidOrderInput} from "../lib/engines/pos";
+import {aggregateRecipeDepletion,calculateOrderLines,menuItemInput,paymentInput,posOrderInput,recipeInput,refundInput,voidOrderInput} from "../lib/engines/pos";
 
 describe("POS and recipe engine",()=>{
  it("validates menu master data",()=>{
@@ -33,6 +33,13 @@ describe("POS and recipe engine",()=>{
   assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:50,method:"upi"}).success,true);
   assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:0,method:"cash"}).success,false);
   assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:10,method:"crypto"}).success,false);
+ });
+ it("validates partial refund amount method and reason",()=>{
+  const orderId="00000000-0000-4000-8000-000000000001";
+  assert.equal(refundInput.safeParse({orderId,amount:50,method:"upi",reason:"Order item returned"}).success,true);
+  assert.equal(refundInput.safeParse({orderId,amount:0,method:"cash",reason:"Order item returned"}).success,false);
+  assert.equal(refundInput.safeParse({orderId,amount:50,method:"crypto",reason:"Order item returned"}).success,false);
+  assert.equal(refundInput.safeParse({orderId,amount:50,method:"cash",reason:"x"}).success,false);
  });
  it("requires a reason for an order void",()=>{
   assert.equal(voidOrderInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",reason:"Customer changed mind"}).success,true);
