@@ -29,4 +29,12 @@ describe("POS and recipe engine",()=>{
  it("rejects a sold menu item without a recipe",()=>{
   assert.throws(()=>aggregateRecipeDepletion([{menuItemId:"tea",quantity:1}],[]),/no active recipe/);
  });
+ it("deducts every ingredient in a multi-line recipe",()=>{
+  const depletion=aggregateRecipeDepletion([{menuItemId:"meal",quantity:2}],[ 
+   {menuItemId:"meal",yieldQuantity:1,itemId:"rice",quantity:0.2},
+   {menuItemId:"meal",yieldQuantity:1,itemId:"dal",quantity:0.1},
+   {menuItemId:"meal",yieldQuantity:1,itemId:"oil",quantity:0.02}
+  ]);
+  assert.deepEqual(depletion,[{itemId:"rice",quantity:0.4},{itemId:"dal",quantity:0.2},{itemId:"oil",quantity:0.04}]);
+ });
 });
