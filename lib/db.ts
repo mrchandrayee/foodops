@@ -92,6 +92,16 @@ CREATE TABLE IF NOT EXISTS sales_payments(
  status TEXT NOT NULL DEFAULT 'captured',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS sales_payments_order_idx ON sales_payments(user_id,order_id,created_at);
+
+CREATE TABLE IF NOT EXISTS sales_refunds(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE RESTRICT,
+ amount REAL NOT NULL CHECK(amount>0),method TEXT NOT NULL,reference TEXT,
+ reason TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'processed',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS sales_refunds_order_idx ON sales_refunds(user_id,order_id,created_at);
+
 CREATE TABLE IF NOT EXISTS pos_audit_events(
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE CASCADE,
