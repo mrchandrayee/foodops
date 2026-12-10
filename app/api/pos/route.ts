@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
-import {menuItemInput,recipeInput,posOrderInput,paymentInput,voidOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
+import {menuItemInput,recipeInput,posOrderInput,paymentInput,refundInput,voidOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
 import {allocateFefo} from "@/lib/engines/batches";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
@@ -21,7 +21,8 @@ export async function GET(){
  WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id);
  const payments=db.prepare("SELECT p.id,p.order_id as orderId,o.order_number as orderNumber,p.amount,p.method,p.reference,p.status,p.created_at as createdAt FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? ORDER BY p.created_at DESC LIMIT 100").all(user.id);
  const auditEvents=db.prepare("SELECT a.id,a.order_id as orderId,o.order_number as orderNumber,a.event_type as eventType,a.reason,a.metadata,a.created_at as createdAt FROM pos_audit_events a JOIN sales_orders o ON o.id=a.order_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 100").all(user.id);
- return NextResponse.json({menu,recipes,orders,payments,auditEvents});
+ const refunds=db.prepare("SELECT r.id,r.order_id as orderId,o.order_number as orderNumber,r.amount,r.method,r.reference,r.reason,r.status,r.created_at as createdAt FROM sales_refunds r JOIN sales_orders o ON o.id=r.order_id WHERE r.user_id=? ORDER BY r.created_at DESC LIMIT 100").all(user.id);
+ return NextResponse.json({menu,recipes,orders,payments,refunds,auditEvents});
 }
 
 export async function POST(req:NextRequest){
@@ -129,6 +130,29 @@ export async function POST(req:NextRequest){
     return {paymentId,paymentStatus,paid:total,balance:Math.max(0,order.subtotal-total)};
    })();return NextResponse.json(result,{status:201});
   }catch(e){return fail(e instanceof Error?e.message:"Could not capture payment.",409);}
+ }
+ if(raw?.action==="refund"){
+  const p=refundInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid refund.");
+  const d=p.data;
+  try{
+   const result=db.transaction(()=>{
+    const order=db.prepare("SELECT id,order_number as orderNumber,subtotal,status FROM sales_orders WHERE id=? AND user_id=?").get(d.orderId,user.id) as any;
+    if(!order)throw new Error("Order not found.");
+    if(order.status==="voided")throw new Error("A voided order cannot be refunded.");
+    const captured=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_payments WHERE order_id=? AND user_id=? AND status='captured'").get(d.orderId,user.id) as {amount:number};
+    const refunded=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_refunds WHERE order_id=? AND user_id=? AND status='processed'").get(d.orderId,user.id) as {amount:number};
+    const refundable=Math.round((captured.amount-refunded.amount+Number.EPSILON)*100)/100;
+    if(refundable<=0)throw new Error("No captured payment remains available for refund.");
+    if(d.amount>refundable+0.001)throw new Error("Refund exceeds the remaining captured amount.");
+    const refundId=randomUUID();
+    db.prepare("INSERT INTO sales_refunds(id,user_id,order_id,amount,method,reference,reason,status) VALUES(?,?,?,?,?,?,?,'processed')").run(refundId,user.id,d.orderId,d.amount,d.method,d.reference??null,d.reason);
+    const newRefunded=Math.round((refunded.amount+d.amount+Number.EPSILON)*100)/100;
+    const paymentStatus=newRefunded>=captured.amount-0.001?"refunded":"partially_refunded";
+    db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(paymentStatus,d.orderId,user.id);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"refund_processed",d.reason,JSON.stringify({refundId,amount:d.amount,method:d.method,remainingRefundable:Math.max(0,captured.amount-newRefunded)}));
+    return {refundId,paymentStatus,refunded:newRefunded,remainingRefundable:Math.max(0,captured.amount-newRefunded)};
+   })();return NextResponse.json(result,{status:201});
+  }catch(e){return fail(e instanceof Error?e.message:"Could not process refund.",409);}
  }
  if(raw?.action==="void-order"){
   const p=voidOrderInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid void request.");
