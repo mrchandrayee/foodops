@@ -102,6 +102,34 @@ CREATE TABLE IF NOT EXISTS sales_refunds(
 );
 CREATE INDEX IF NOT EXISTS sales_refunds_order_idx ON sales_refunds(user_id,order_id,created_at);
 
+CREATE TABLE IF NOT EXISTS tax_profiles(
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ legal_name TEXT NOT NULL,address TEXT NOT NULL,gstin TEXT,state_code TEXT NOT NULL,
+ registration_type TEXT NOT NULL CHECK(registration_type IN ('regular','composition','unregistered')),
+ default_tax_rate REAL NOT NULL DEFAULT 0 CHECK(default_tax_rate>=0 AND default_tax_rate<=100),
+ tax_inclusive INTEGER NOT NULL DEFAULT 0 CHECK(tax_inclusive IN (0,1)),
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS tax_invoices(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE RESTRICT,
+ document_number TEXT NOT NULL,financial_year TEXT NOT NULL,
+ document_type TEXT NOT NULL CHECK(document_type IN ('tax_invoice','bill_of_supply')),
+ supplier_snapshot TEXT NOT NULL,recipient_snapshot TEXT NOT NULL,
+ place_of_supply_state TEXT NOT NULL,taxable_value REAL NOT NULL,
+ cgst_rate REAL NOT NULL,sgst_rate REAL NOT NULL,igst_rate REAL NOT NULL,
+ cgst_amount REAL NOT NULL,sgst_amount REAL NOT NULL,igst_amount REAL NOT NULL,
+ total_tax REAL NOT NULL,grand_total REAL NOT NULL,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,document_number),UNIQUE(user_id,order_id)
+);
+CREATE INDEX IF NOT EXISTS tax_invoices_user_date_idx ON tax_invoices(user_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS tax_invoice_lines(
+ id TEXT PRIMARY KEY,invoice_id TEXT NOT NULL REFERENCES tax_invoices(id) ON DELETE CASCADE,
+ description TEXT NOT NULL,quantity REAL NOT NULL,unit_price REAL NOT NULL,taxable_value REAL NOT NULL
+);
+
+
 CREATE TABLE IF NOT EXISTS pos_audit_events(
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE CASCADE,
