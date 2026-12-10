@@ -17,17 +17,31 @@ export async function GET(req:NextRequest){
  const payments=db.prepare("SELECT COALESCE(SUM(CASE WHEN method='cash' THEN amount ELSE 0 END),0) as cashCollected,COALESCE(SUM(CASE WHEN method<>'cash' THEN amount ELSE 0 END),0) as digitalCollected FROM sales_payments WHERE user_id=? AND status='captured' AND date(created_at) BETWEEN ? AND ?").get(user.id,from,to) as any;
  const refunds=db.prepare("SELECT COALESCE(SUM(amount),0) as totalRefunds,COALESCE(SUM(CASE WHEN method='cash' THEN amount ELSE 0 END),0) as cashRefunds FROM sales_refunds WHERE user_id=? AND status='processed' AND date(created_at) BETWEEN ? AND ?").get(user.id,from,to) as any;
  const cogs=db.prepare("SELECT COALESCE(SUM(a.quantity*a.unit_cost),0) as cogs FROM sales_order_stock_allocations a JOIN sales_orders o ON o.id=a.order_id WHERE a.user_id=? AND a.reversed_at IS NULL AND date(o.created_at) BETWEEN ? AND ?").get(user.id,from,to) as any;
+
+ const paymentRows=db.prepare("SELECT o.channel,p.method,SUM(p.amount) as amount FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.status='captured' AND date(p.created_at) BETWEEN ? AND ? AND o.status<>'voided' GROUP BY o.channel,p.method").all(user.id,from,to) as any[];
+ const refundRows=db.prepare("SELECT o.channel,r.method,SUM(r.amount) as amount FROM sales_refunds r JOIN sales_orders o ON o.id=r.order_id WHERE r.user_id=? AND r.status='processed' AND date(r.created_at) BETWEEN ? AND ? GROUP BY o.channel,r.method").all(user.id,from,to) as any[];
+ const salesMap=new Map<string,any>();for(const x of paymentRows){const k=x.channel+"|"+x.method;salesMap.set(k,{channel:x.channel,method:x.method,systemAmount:Number(x.amount),refunds:0});}
+ for(const x of refundRows){const k=x.channel+"|"+x.method;const row=salesMap.get(k)||{channel:x.channel,method:x.method,systemAmount:0,refunds:0};row.refunds=Number(x.amount);salesMap.set(k,row);}
+ const salesRows=[...salesMap.values()].map(x=>({...x,systemAmount:Math.round((x.systemAmount-x.refunds+Number.EPSILON)*100)/100}));
+ const reconciliations=db.prepare("SELECT id,business_date as businessDate,channel,method,system_amount as systemAmount,actual_amount as actualAmount,variance,reference,notes,recorded_by as recordedBy FROM sales_reconciliations WHERE user_id=? AND business_date BETWEEN ? AND ? ORDER BY business_date DESC,channel,method").all(user.id,from,to);
+ const denominationRows=db.prepare("SELECT c.business_date as businessDate,l.denomination,l.piece_count as count,l.line_total as lineTotal FROM cash_count_lines l JOIN daily_cash_closings c ON c.id=l.closing_id WHERE c.user_id=? AND c.business_date BETWEEN ? AND ? ORDER BY c.business_date DESC,l.denomination DESC").all(user.id,from,to);
  const expenseTotal=(expenses as any[]).reduce((s,x)=>s+x.amount,0);
  const cashIn=(cashbook as any[]).filter(x=>x.entryType==="cash_in").reduce((s,x)=>s+x.amount,0);
  const cashOut=(cashbook as any[]).filter(x=>x.entryType==="cash_out").reduce((s,x)=>s+x.amount,0);
  const bankDeposits=(cashbook as any[]).filter(x=>x.entryType==="bank_deposit").reduce((s,x)=>s+x.amount,0);
  const bankWithdrawals=(cashbook as any[]).filter(x=>x.entryType==="bank_withdrawal").reduce((s,x)=>s+x.amount,0);
  const netSales=revenue.netSales-refunds.totalRefunds,grossProfit=netSales-cogs.cogs,operatingResult=grossProfit-expenseTotal;
- return NextResponse.json({from,to,expenses,cashbook,closings,summary:{orders:revenue.orders,netSales, cashCollected:payments.cashCollected,digitalCollected:payments.digitalCollected,refunds:refunds.totalRefunds,cogs:cogs.cogs,grossProfit,expenses:expenseTotal,operatingResult,foodCostPercent:netSales>0?cogs.cogs/netSales*100:0,cashbookIn:cashIn,cashbookOut:cashOut,bankDeposits,bankWithdrawals}});
+ return NextResponse.json({from,to,expenses,cashbook,closings,salesRows,reconciliations,denominationRows,summary:{orders:revenue.orders,netSales, cashCollected:payments.cashCollected,digitalCollected:payments.digitalCollected,refunds:refunds.totalRefunds,cogs:cogs.cogs,grossProfit,expenses:expenseTotal,operatingResult,foodCostPercent:netSales>0?cogs.cogs/netSales*100:0,cashbookIn:cashIn,cashbookOut:cashOut,bankDeposits,bankWithdrawals}});
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
+
+ if(raw?.action==="sales-reconcile"){
+  const schema=z.object({businessDate:z.string().date(),recordedBy:z.string().trim().min(2).max(100),lines:z.array(z.object({channel:z.enum(["counter","dine_in","takeaway","online","delivery"]),method:z.enum(["cash","upi","card","bank_transfer","wallet","other"]),actualAmount:z.number().nonnegative().finite(),reference:z.string().trim().max(120).optional(),notes:z.string().trim().max(300).optional()}).strict()).min(1).max(100)}).strict().superRefine((d,ctx)=>{const keys=d.lines.map(x=>x.channel+"|"+x.method);if(new Set(keys).size!==keys.length)ctx.addIssue({code:"custom",message:"Each channel/payment method can appear only once."});});
+  const p=schema.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid sales reconciliation.");
+  const d=p.data;const write=db.transaction(()=>{const result=[];for(const line of d.lines){const system=db.prepare("SELECT COALESCE((SELECT SUM(p.amount) FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND o.channel=? AND p.method=? AND p.status='captured' AND o.status<>'voided' AND date(p.created_at)=?),0)-COALESCE((SELECT SUM(r.amount) FROM sales_refunds r JOIN sales_orders o ON o.id=r.order_id WHERE r.user_id=? AND o.channel=? AND r.method=? AND r.status='processed' AND date(r.created_at)=?),0) as amount").get(user.id,line.channel,line.method,d.businessDate,user.id,line.channel,line.method,d.businessDate) as any;const systemAmount=Math.round((Number(system.amount)+Number.EPSILON)*100)/100,variance=Math.round((line.actualAmount-systemAmount+Number.EPSILON)*100)/100;const id=randomUUID();db.prepare("INSERT INTO sales_reconciliations(id,user_id,business_date,channel,method,system_amount,actual_amount,variance,reference,notes,recorded_by) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(user_id,business_date,channel,method) DO UPDATE SET system_amount=excluded.system_amount,actual_amount=excluded.actual_amount,variance=excluded.variance,reference=excluded.reference,notes=excluded.notes,recorded_by=excluded.recorded_by,created_at=CURRENT_TIMESTAMP").run(id,user.id,d.businessDate,line.channel,line.method,systemAmount,line.actualAmount,variance,line.reference??null,line.notes??null,d.recordedBy);result.push({channel:line.channel,method:line.method,systemAmount,actualAmount:line.actualAmount,variance});}return result;})();return NextResponse.json({businessDate:d.businessDate,lines:write,totalVariance:Math.round((write.reduce((s,x)=>s+x.variance,0)+Number.EPSILON)*100)/100},{status:201});
+ }
  if(raw?.action==="expense"){
   const p=expenseInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid expense.");
   const d=p.data,id=randomUUID();
@@ -53,7 +67,8 @@ export async function POST(req:NextRequest){
    const expected=calculateCashExpected({openingFloat:d.openingFloat,cashSales:sales.amount,cashIn:total("cash_in"),cashOut:total("cash_out"),cashRefunds:refunds.amount,bankDeposits:total("bank_deposit"),bankWithdrawals:total("bank_withdrawal")});
    const variance=calculateCashVariance(expected,d.actualCash),id=randomUUID();
    db.prepare("INSERT INTO daily_cash_closings(id,user_id,business_date,opening_float,expected_cash,actual_cash,variance,closed_by,notes) VALUES(?,?,?,?,?,?,?,?,?)").run(id,user.id,d.businessDate,d.openingFloat,expected,d.actualCash,variance,d.closedBy,d.notes??null);
-   return {id,expectedCash:expected,actualCash:d.actualCash,variance};
+   const countInsert=db.prepare("INSERT INTO cash_count_lines(id,closing_id,denomination,piece_count,line_total) VALUES(?,?,?,?,?)");for(const x of d.cashCounts??[])countInsert.run(randomUUID(),id,x.denomination,x.count,x.denomination*x.count);
+   return {id,expectedCash:expected,actualCash:d.actualCash,variance,denominationTotal:(d.cashCounts??[]).reduce((s,x)=>s+x.denomination*x.count,0)};
   });
   try{return NextResponse.json(result,{status:201})}catch(e){return fail(e instanceof Error?e.message:"Could not close cash day.",409);}
  }
