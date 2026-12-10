@@ -7,6 +7,7 @@ import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
 import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
 import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
+import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -254,6 +255,11 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Crisis Communication Plan":
     case "Insurance Claim Tracker":
     case "Recovery Action Plan": return runEmergencyTool(toolName,input);
+    case "Crockery/Cutlery Breakage Tracker":
+    case "Smallware Replacement Cost Log":
+    case "Equipment Depreciation Schedule":
+    case "Asset Register (Kitchen Equipment)":
+      return runSmallwareTool(toolName,input);
     case "Subscription Plan Pricing Calculator":
     case "Weekly/Monthly Meal Plan Cost Tracker":
     case "Subscriber Database & Renewal Tracker":
