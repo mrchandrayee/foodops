@@ -19,7 +19,9 @@ export async function GET(){
  ROUND(o.subtotal-COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0),2) as balance,
  k.id as ticketId,k.status as kitchenStatus FROM sales_orders o LEFT JOIN kitchen_tickets k ON k.order_id=o.id
  WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id);
- return NextResponse.json({menu,recipes,orders});
+ const payments=db.prepare("SELECT p.id,p.order_id as orderId,o.order_number as orderNumber,p.amount,p.method,p.reference,p.status,p.created_at as createdAt FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? ORDER BY p.created_at DESC LIMIT 100").all(user.id);
+ const auditEvents=db.prepare("SELECT a.id,a.order_id as orderId,o.order_number as orderNumber,a.event_type as eventType,a.reason,a.metadata,a.created_at as createdAt FROM pos_audit_events a JOIN sales_orders o ON o.id=a.order_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 100").all(user.id);
+ return NextResponse.json({menu,recipes,orders,payments,auditEvents});
 }
 
 export async function POST(req:NextRequest){
