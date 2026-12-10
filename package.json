@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "db:backup": "node scripts/backup.mjs",
-    "test": "tsx --test tests/**/*.test.ts"
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
