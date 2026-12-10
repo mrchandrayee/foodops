@@ -304,3 +304,21 @@ CREATE INDEX IF NOT EXISTS vendor_payables_due_idx ON vendor_payables(user_id,du
 CREATE INDEX IF NOT EXISTS vendor_contracts_end_idx ON vendor_contracts(user_id,end_date,status);
 
 `);
+
+db.exec(`
+
+CREATE TABLE IF NOT EXISTS sales_reconciliations(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ business_date TEXT NOT NULL,channel TEXT NOT NULL,method TEXT NOT NULL,
+ system_amount REAL NOT NULL,actual_amount REAL NOT NULL,variance REAL NOT NULL,
+ reference TEXT,notes TEXT,recorded_by TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,business_date,channel,method)
+);
+CREATE INDEX IF NOT EXISTS sales_recon_user_date_idx ON sales_reconciliations(user_id,business_date);
+CREATE TABLE IF NOT EXISTS cash_count_lines(
+ id TEXT PRIMARY KEY,closing_id TEXT NOT NULL REFERENCES daily_cash_closings(id) ON DELETE CASCADE,
+ denomination REAL NOT NULL CHECK(denomination>0),piece_count INTEGER NOT NULL CHECK(piece_count>=0),
+ line_total REAL NOT NULL CHECK(line_total>=0),UNIQUE(closing_id,denomination)
+);
+
+`);
