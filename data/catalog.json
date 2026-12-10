@@ -212,19 +212,19 @@
       "Inventory Variance Report"
     ],
     "2": [
-      "Vendor Directory",
-      "Vendor Rating Scorecard",
-      "Purchase Order Tracker",
-      "Goods Received Note (GRN)",
-      "Vendor Payment Schedule",
-      "Purchase Price Comparison",
-      "Supplier Lead Time Tracker",
-      "Vendor Contract Register",
-      "Purchase Approval Sheet",
-      "Purchase Return Register",
-      "Supplier Performance Dashboard",
-      "Credit Period Calculator",
-      "Procurement Planner"
+      "Vendor Master Database",
+      "Vendor Comparison Sheet",
+      "Purchase Order Generator",
+      "Purchase Requisition Form",
+      "Price Negotiation Tracker",
+      "Vendor Payment Due Tracker",
+      "Vendor Rating & Performance Scorecard",
+      "GRN Template",
+      "Purchase Return/Rejection Tracker",
+      "Bulk Order Savings Calculator",
+      "Alternate Vendor Backup List",
+      "Contract/Agreement Tracker",
+      "Local vs Wholesale Market Price Comparator"
     ],
     "3": [
       "Daily Cash Book",
