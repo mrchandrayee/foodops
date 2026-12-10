@@ -1,3 +1,4 @@
+import {runBeverageTool} from "@/lib/engines/beverage";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -191,6 +192,18 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Bar Inventory Tracker":
+    case "Liquor License Compliance Checklist":
+    case "Drink Recipe/Costing Card":
+    case "Bar Wastage (Spillage/Breakage) Tracker":
+    case "Beverage Menu Pricing Calculator":
+    case "Bar Sales Reconciliation Sheet":
+    case "Excise Duty Tracker":
+    case "Bar Staff Shift & Till Reconciliation":
+    case "Happy Hour/Time-based Offer Planner":
+    case "Wine/Liquor Stock Valuation":
+    case "Mocktail/Beverage Costing Sheet":
+    case "Ice & Consumables Tracker": return runBeverageTool(toolName,input);
     case "Recipe Cost Calculator":
     case "Combo/Thali Cost Calculator":
     case "Bulk Recipe Costing":
