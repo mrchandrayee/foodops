@@ -4,7 +4,7 @@ export type StockBatch = {
 };
 export type BatchAllocation = {batchId:string|null;batchCode:string|null;expiryDate:string|null;quantity:number;unitCost:number};
 
-export function allocateFefo(quantity:number,batches:StockBatch[],untrackedQuantity:number,asOf:string):BatchAllocation[]{
+export function allocateFefo(quantity:number,batches:StockBatch[],untrackedQuantity:number,untrackedUnitCost:number,asOf:string):BatchAllocation[]{
  if(!Number.isFinite(quantity)||quantity<=0)throw new Error("Issue quantity must be positive.");
  if(!Number.isFinite(untrackedQuantity)||untrackedQuantity<0)throw new Error("Invalid untracked stock balance.");
  const ordered=[...batches].filter(b=>b.remainingQuantity>0).sort((a,b)=>{
@@ -26,7 +26,7 @@ export function allocateFefo(quantity:number,batches:StockBatch[],untrackedQuant
  }
  if(remaining>1e-8&&untrackedQuantity>0){
   const used=Math.min(remaining,untrackedQuantity);
-  allocations.push({batchId:null,batchCode:null,expiryDate:null,quantity:used,unitCost:0});
+  allocations.push({batchId:null,batchCode:null,expiryDate:null,quantity:used,unitCost:untrackedUnitCost});
   remaining-=used;
  }
  if(remaining>1e-8)throw new Error("Batch allocation could not fulfil the requested quantity.");
