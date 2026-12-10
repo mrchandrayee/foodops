@@ -211,3 +211,22 @@ body{background:radial-gradient(ellipse at 80% -15%,#e9efff 0,transparent 36%),#
 .inventory-excel .data-field input,.inventory-excel .data-field select{background:#fbfcfe;border:1px solid #dce3eb;border-radius:7px;padding:9px;font-size:11px}
 @media(max-width:900px){.inventory-excel>.inventory-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.inventory-banner{grid-template-columns:115px minmax(0,1fr) 100px}}
 @media(max-width:600px){.inventory-banner{grid-template-columns:1fr}.inventory-brand{justify-content:flex-start;padding:12px 17px}.inventory-banner>div:nth-child(2){padding:14px 17px}.inventory-refresh{justify-content:flex-start;padding:10px 17px}.inventory-excel>.inventory-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-excel .inventory-section,.inventory-excel .inventory-form{margin:9px;padding:12px}.inventory-report-head{align-items:flex-start;flex-direction:column}}
+
+
+/* Finance reconciliation: spreadsheet-inspired control sheets */
+.finance-excel{padding:0!important;overflow:hidden;border:1px solid #e2e7ee!important;background:#f8fafc!important}
+.finance-excel .finance-datebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #e6ebf0;color:#536276;font-size:11px}
+.finance-excel .finance-datebar label{display:flex;align-items:center;gap:9px;font-weight:700}
+.finance-excel .finance-datebar input{border:1px solid #dce3eb;border-radius:6px;padding:7px 9px;color:#26384b;font:600 11px 'DM Sans'}
+.finance-excel .inventory-form,.finance-excel .inventory-section{margin:14px;background:#fff;border:1px solid #e5eaf0;border-radius:10px;padding:16px;box-shadow:0 3px 12px #1a2a4405}
+.finance-excel .inventory-form h3,.finance-excel .inventory-section h3{font:750 14px Manrope;color:#29394b;margin:0 0 10px}
+.finance-excel .inventory-table{min-width:720px;font-size:10px}
+.finance-excel .inventory-table th{background:#173e67;color:white;padding:10px 8px;font-size:9px;letter-spacing:.35px}
+.finance-excel .inventory-table td{padding:9px 8px;font-size:10px}
+.finance-excel .inventory-table tbody tr:nth-child(even){background:#f2f7fc}
+.finance-excel .inventory-table input{max-width:130px;width:100%;border:1px solid #dce3eb;border-radius:6px;padding:7px 8px;font:600 11px 'DM Sans';background:#fff}
+.finance-excel .inventory-table tfoot th{background:#263544;color:#fff}
+.finance-excel .status-good{color:#16834b;font-weight:800}.finance-excel .status-warn{color:#b7791f;font-weight:800}
+.finance-excel .primary{background:#ed7620;box-shadow:0 4px 12px #ed762033}
+.finance-excel .success-notice{display:flex;align-items:center;gap:8px;margin:12px 14px;padding:10px 12px;background:#ecfdf3;border:1px solid #b7ebca;border-radius:8px;color:#137342;font-size:12px}
+@media(max-width:640px){.finance-excel .finance-datebar{align-items:flex-start;flex-direction:column}.finance-excel .inventory-form,.finance-excel .inventory-section{margin:9px;padding:12px}}
