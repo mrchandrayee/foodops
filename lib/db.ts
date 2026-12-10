@@ -76,4 +76,14 @@ CREATE INDEX IF NOT EXISTS menu_items_user_idx ON menu_items(user_id,active,name
 CREATE INDEX IF NOT EXISTS recipes_user_menu_idx ON recipes(user_id,menu_item_id,active);
 CREATE INDEX IF NOT EXISTS sales_orders_user_created_idx ON sales_orders(user_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS kitchen_tickets_status_idx ON kitchen_tickets(status,queued_at);
+
+CREATE TABLE IF NOT EXISTS inventory_batches(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id) ON DELETE CASCADE,
+ batch_code TEXT,received_date TEXT NOT NULL,expiry_date TEXT,received_quantity REAL NOT NULL CHECK(received_quantity>0),
+ remaining_quantity REAL NOT NULL CHECK(remaining_quantity>=0),unit_cost REAL NOT NULL CHECK(unit_cost>=0),
+ source_reference TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS inventory_batches_fefo_idx ON inventory_batches(user_id,item_id,expiry_date,received_date);
+
 `);
