@@ -8,7 +8,7 @@ export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
- const suppliers=db.prepare("SELECT id,code,name,contact_name as contactName,phone,email,gst_number as gstNumber,payment_terms_days as paymentTermsDays,active,created_at as createdAt FROM suppliers WHERE user_id=? ORDER BY name").all(user.id);
+ const suppliers=db.prepare("SELECT id,code,name,contact_name as contactName,phone,email,gst_number as gstNumber,payment_terms_days as paymentTermsDays,category,address,city,state,lead_time_days as leadTimeDays,rating,active,created_at as createdAt FROM suppliers WHERE user_id=? ORDER BY name").all(user.id);
  const orders=db.prepare(`SELECT p.id,p.po_number as poNumber,p.status,p.order_date as orderDate,p.expected_date as expectedDate,p.subtotal,p.notes,s.name as supplierName,
  (SELECT COUNT(*) FROM purchase_order_lines l WHERE l.po_id=p.id) as lineCount,
  (SELECT COALESCE(SUM(received_qty*unit_cost),0) FROM purchase_order_lines l WHERE l.po_id=p.id) as receivedValue
@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
  if(raw?.action==="supplier"){
   const parsed=supplierInput.safeParse(raw.data);if(!parsed.success)return fail(parsed.error.issues[0]?.message||"Invalid supplier");
   const d=parsed.data,id=randomUUID();
-  try{db.prepare("INSERT INTO suppliers(id,user_id,code,name,contact_name,phone,email,gst_number,payment_terms_days) VALUES(?,?,?,?,?,?,?,?,?)").run(id,user.id,d.code,d.name,d.contactName??null,d.phone??null,d.email??null,d.gstNumber??null,d.paymentTermsDays);return NextResponse.json({id},{status:201});}
+  try{db.prepare("INSERT INTO suppliers(id,user_id,code,name,contact_name,phone,email,gst_number,payment_terms_days,category,address,city,state,lead_time_days,rating) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").run(id,user.id,d.code,d.name,d.contactName??null,d.phone??null,d.email??null,d.gstNumber??null,d.paymentTermsDays,d.category,d.address??null,d.city??null,d.state??null,d.leadTimeDays,d.rating);return NextResponse.json({id},{status:201});}
   catch(e){return fail(e instanceof Error&&e.message.includes("UNIQUE")?"Supplier code already exists.":"Could not create supplier.",409);}
  }
  if(raw?.action==="purchase-order"){
