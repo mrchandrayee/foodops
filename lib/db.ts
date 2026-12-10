@@ -405,3 +405,29 @@ CREATE TABLE IF NOT EXISTS staff_advances(
 );
 
 `);
+
+db.exec(`
+
+CREATE TABLE IF NOT EXISTS fssai_licenses(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ business_name TEXT NOT NULL,site_name TEXT NOT NULL,location TEXT NOT NULL,
+ license_type TEXT NOT NULL CHECK(license_type IN ('registration','state','central')),
+ license_number TEXT NOT NULL,issue_date TEXT,validity_mode TEXT NOT NULL DEFAULT 'perpetual' CHECK(validity_mode IN ('perpetual','fixed')),
+ expiry_date TEXT,status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','suspended','cancelled','surrendered','pending')),
+ application_reference TEXT,foSCoS_url TEXT,notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,license_number),
+ CHECK((validity_mode='perpetual' AND expiry_date IS NULL) OR validity_mode='fixed')
+);
+CREATE INDEX IF NOT EXISTS fssai_licenses_user_idx ON fssai_licenses(user_id,status,expiry_date);
+CREATE TABLE IF NOT EXISTS fssai_documents(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ license_id TEXT NOT NULL REFERENCES fssai_licenses(id) ON DELETE CASCADE,
+ document_type TEXT NOT NULL,required INTEGER NOT NULL DEFAULT 1 CHECK(required IN (0,1)),
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','received','verified','rejected','not_applicable')),
+ file_name TEXT,file_reference TEXT,remarks TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,license_id,document_type)
+);
+CREATE INDEX IF NOT EXISTS fssai_documents_license_idx ON fssai_documents(user_id,license_id,status);
+
+`);
