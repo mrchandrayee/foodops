@@ -34,3 +34,46 @@ CREATE TABLE IF NOT EXISTS inventory_movements(
 CREATE INDEX IF NOT EXISTS inventory_movements_user_item_idx ON inventory_movements(user_id,item_id,created_at DESC);
 
 `);
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS menu_items(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ sku TEXT NOT NULL,name TEXT NOT NULL,description TEXT,price REAL NOT NULL CHECK(price>=0),
+ active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,sku)
+);
+CREATE TABLE IF NOT EXISTS recipes(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ menu_item_id TEXT NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+ version INTEGER NOT NULL DEFAULT 1, yield_quantity REAL NOT NULL DEFAULT 1,
+ instructions TEXT,active INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,menu_item_id,version)
+);
+CREATE TABLE IF NOT EXISTS recipe_lines(
+ id TEXT PRIMARY KEY,recipe_id TEXT NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+ item_id TEXT NOT NULL REFERENCES inventory_items(id) ON DELETE RESTRICT,
+ quantity REAL NOT NULL CHECK(quantity>0),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(recipe_id,item_id)
+);
+CREATE TABLE IF NOT EXISTS sales_orders(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ order_number TEXT NOT NULL,channel TEXT NOT NULL DEFAULT 'counter',
+ status TEXT NOT NULL DEFAULT 'confirmed',payment_status TEXT NOT NULL DEFAULT 'pending',
+ subtotal REAL NOT NULL DEFAULT 0,notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,order_number)
+);
+CREATE TABLE IF NOT EXISTS sales_order_lines(
+ id TEXT PRIMARY KEY,order_id TEXT NOT NULL REFERENCES sales_orders(id) ON DELETE CASCADE,
+ menu_item_id TEXT NOT NULL REFERENCES menu_items(id) ON DELETE RESTRICT,
+ item_name TEXT NOT NULL,quantity REAL NOT NULL CHECK(quantity>0),unit_price REAL NOT NULL,line_total REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kitchen_tickets(
+ id TEXT PRIMARY KEY,order_id TEXT NOT NULL UNIQUE REFERENCES sales_orders(id) ON DELETE CASCADE,
+ status TEXT NOT NULL DEFAULT 'queued',queued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ started_at TEXT,ready_at TEXT,completed_at TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS menu_items_user_idx ON menu_items(user_id,active,name);
+CREATE INDEX IF NOT EXISTS recipes_user_menu_idx ON recipes(user_id,menu_item_id,active);
+CREATE INDEX IF NOT EXISTS sales_orders_user_created_idx ON sales_orders(user_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS kitchen_tickets_status_idx ON kitchen_tickets(status,queued_at);
+`);
