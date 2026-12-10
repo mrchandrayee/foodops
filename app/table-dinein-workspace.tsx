@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState,type FormEvent} from "react";
-import {Armchair,CalendarDays,CheckCircle2,Clock3,Download,LayoutGrid,Plus,RefreshCw,Trash2,Users,Wallet,Waves} from "lucide-react";
+import {Armchair,CheckCircle2,Clock3,Download,LayoutGrid,Plus,RefreshCw,Trash2,Users,Wallet} from "lucide-react";
 type Tool={id:string;moduleId:number;moduleName:string;name:string};
 type Row={id:string;toolId:string;moduleId:number;title:string;payload:Record<string,any>;createdAt:string};
 const names=["Table Layout & Seating Chart","Table Turnover Rate Tracker","Reservation Management Sheet","Peak Hour Occupancy Analysis","Average Dining Time Tracker","Waitlist Management Sheet","Special Event/Party Booking Tracker","Table-wise Revenue Tracker","Server Section Assignment Sheet","Complimentary/Comp Tracker","Bill Splitting Calculator","Guest Preference/Allergy Log"];
@@ -70,7 +70,7 @@ export default function TableDineInWorkspace({tool}:{tool:Tool}){
    {isRevenue&&<>{field("Date","date","date")}{field("Covers","covers","number")}{field("Revenue (₹)","revenue","number")}</>}
    {isServer&&<>{field("Server name","server")}{field("Staff ID","serverId")}{field("Assigned tables (comma separated)","tableNo","text","T01,T02,T03")}{field("Shift","shift")}{field("Date","date","date")}</>}
    {isComp&&<>{field("Table / bill reference","tableNo")}{field("Guest / order reference","reservationName")}{field("Comp item / reason","compReason")}{field("Comp value (₹)","compValue","number")}{field("Related bill revenue (₹)","revenue","number")}{field("Approved by","approvedBy")}{select("Status","status",["Pending Approval","Approved","Rejected","Posted"])}</>}
-   {isSplit&&<>{field("Bill reference","title")}{field("Subtotal (₹)","subtotal","number")}{field("Discount (₹)","discountAmount","number")}{field("Tax rate (%)","taxRate","number")}{field("Tip rate (%)","tipRate","number")}{field("Number of people","splitCount","number")}{select("Split method","splitMode",["Equal","Custom shares"])}<p className="dine-calculated">Bill total: <b>{money(splitTotal)}</b> · Equal share: <b>{money(perShare)}</b></p></>}
+   {isSplit&&<>{field("Bill reference","title")}{field("Subtotal (₹)","subtotal","number")}{field("Discount (₹)","discountAmount","number")}{field("Tax rate (%)","taxRate","number")}{field("Tip rate (%)","tipRate","number")}{field("Number of people","splitCount","number")}{select("Split method","splitMode",["Equal"])}<p className="dine-calculated">Bill total: <b>{money(splitTotal)}</b> · Equal share: <b>{money(perShare)}</b></p></>}
    {isGuest&&<>{field("Guest name","reservationName")}{field("Contact number","phone","tel")}{area("Food allergies (comma separated)","allergies","Peanuts, shellfish, dairy")}{area("Preferences (comma separated)","guestPreference","Window seat, mild spice")}{area("Dietary requirements / service notes","dietaryNotes") }<label className="dine-check"><input type="checkbox" checked={form.consent} onChange={e=>set("consent",e.target.checked)}/> Guest consent recorded for storing these preferences</label></>}
    {(!isLayout&&!isTurn&&!isPeak&&!isDining&&!isReservation&&!isWait&&!isEvent&&!isRevenue&&!isServer&&!isComp&&!isSplit&&!isGuest)&&null}
    {area("Additional notes","notes")}
