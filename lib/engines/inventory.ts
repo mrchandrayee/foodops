@@ -13,7 +13,7 @@ export const inventoryItemInput = z.object({
 export const stockMovementInput = z.object({
   itemId: z.string().uuid(),
   type: z.enum(["receipt","issue","waste","adjustment"]),
-  quantity: z.number().positive(),
+  quantity: z.number().nonnegative(),
   unitCost: z.number().nonnegative().optional(),
   reference: z.string().trim().max(100).optional(),
   batchCode: z.string().trim().max(80).optional(),
