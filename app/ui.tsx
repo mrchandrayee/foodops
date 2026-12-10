@@ -13,6 +13,7 @@ import GstWorkspace from "@/app/gst-workspace";
 import MenuEngineeringWorkspace from "@/app/menu-engineering-workspace";
 import MenuPricingWorkspace from "@/app/menu-pricing-workspace";
 import StaffWorkspace from "@/app/staff-workspace";
+import PlatformWorkspace from "@/app/platform-workspace";
 type User={id:string;name:string;email:string;role:string};type Tool={id:string;moduleId:number;moduleName:string;name:string};type Rec={id:string;toolId:string;moduleId:number;title:string;payload:Record<string,unknown>;createdAt:string};
 export default function FoodOpsApp({initialUser}:{initialUser:User|null}){
  const [user,setUser]=useState<User|null>(initialUser),[mode,setMode]=useState<"login"|"register">("register"),[error,setError]=useState(""),[busy,setBusy]=useState(false);
