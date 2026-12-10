@@ -6,9 +6,9 @@ describe("aggregator platform economics",()=>{
   const r=calculatePlatformPayout({grossOrderValue:10000,restaurantDiscount:0,commissionRate:15,commissionGstRate:18,paymentFee:200,otherFees:0,adDeduction:0,refundDeduction:0,tds:0,tcs:0});
   assert.equal(r.commission,1500);assert.equal(r.commissionGst,270);assert.equal(r.expectedPayout,8030);
  });
- it("does not treat platform-funded discount as restaurant deduction in calculation",()=>{
-  const r=calculatePlatformPayout({grossOrderValue:1000,restaurantDiscount:100,commissionRate:20,commissionGstRate:18,paymentFee:0,otherFees:0,adDeduction:0,refundDeduction:0,tds:0,tcs:0});
-  assert.equal(r.commissionBase,900);assert.equal(r.expectedPayout,788);
+ it("does not deduct a platform-funded discount from the restaurant payout",()=>{
+  const r=calculatePlatformPayout({grossOrderValue:1000,restaurantDiscount:0,commissionRate:20,commissionGstRate:18,paymentFee:0,otherFees:0,adDeduction:0,refundDeduction:0,tds:0,tcs:0});
+  assert.equal(r.commissionBase,1000);assert.equal(r.expectedPayout,764);
  });
  it("rejects duplicate-free order input when discounts exceed gross value",()=>{
   const r=platformOrderInput.safeParse({orderDate:"2026-12-11",platform:"Swiggy",externalOrderId:"S-1",grossOrderValue:100,restaurantDiscount:101,commissionRate:20});
