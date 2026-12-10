@@ -5,6 +5,7 @@ import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
 import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
+import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -252,6 +253,11 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Crisis Communication Plan":
     case "Insurance Claim Tracker":
     case "Recovery Action Plan": return runEmergencyTool(toolName,input);
+    case "Multi-brand Cost Allocation Sheet":
+    case "Virtual Brand P&L Comparator":
+    case "Brand-wise Platform Performance Tracker":
+    case "New Virtual Brand Launch Checklist":
+    case "Shared Staff/Equipment Cost Splitter": return runVirtualBrandTool(toolName,input);
     case "Daily Business Snapshot Dashboard":
     case "Weekly Performance Dashboard":
     case "Monthly KPI Dashboard":
