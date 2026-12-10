@@ -344,3 +344,64 @@ CREATE INDEX IF NOT EXISTS gst_transactions_user_period_idx ON gst_transactions(
 CREATE INDEX IF NOT EXISTS gst_transactions_user_date_idx ON gst_transactions(user_id,document_date DESC);
 
 `);
+
+db.exec(`
+
+CREATE TABLE IF NOT EXISTS staff_members(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_code TEXT NOT NULL,name TEXT NOT NULL,department TEXT NOT NULL,designation TEXT NOT NULL,
+ joining_date TEXT NOT NULL,employment_type TEXT NOT NULL CHECK(employment_type IN ('full_time','part_time','contract','temporary','intern')),
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','on_leave','exited')),
+ monthly_salary REAL NOT NULL CHECK(monthly_salary>=0),phone TEXT,email TEXT,address TEXT,
+ gender TEXT,emergency_contact TEXT,bank_account_last4 TEXT,notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,staff_code)
+);
+CREATE INDEX IF NOT EXISTS staff_members_user_status_idx ON staff_members(user_id,status,department);
+CREATE TABLE IF NOT EXISTS staff_attendance(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_id TEXT NOT NULL REFERENCES staff_members(id) ON DELETE CASCADE,
+ attendance_date TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('present','absent','half_day','paid_leave','unpaid_leave','weekly_off','holiday')),
+ check_in TEXT,check_out TEXT,break_minutes INTEGER NOT NULL DEFAULT 0 CHECK(break_minutes>=0),
+ overtime_minutes INTEGER NOT NULL DEFAULT 0 CHECK(overtime_minutes>=0),notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,staff_id,attendance_date)
+);
+CREATE INDEX IF NOT EXISTS staff_attendance_user_date_idx ON staff_attendance(user_id,attendance_date,staff_id);
+CREATE TABLE IF NOT EXISTS staff_shifts(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_id TEXT NOT NULL REFERENCES staff_members(id) ON DELETE CASCADE,
+ shift_date TEXT NOT NULL,start_time TEXT NOT NULL,end_time TEXT NOT NULL,role TEXT,notes TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(user_id,staff_id,shift_date)
+);
+CREATE TABLE IF NOT EXISTS staff_leave_requests(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_id TEXT NOT NULL REFERENCES staff_members(id) ON DELETE CASCADE,
+ leave_type TEXT NOT NULL,start_date TEXT NOT NULL,end_date TEXT NOT NULL,days REAL NOT NULL CHECK(days>0),
+ status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+ paid INTEGER NOT NULL DEFAULT 0,reason TEXT,approved_by TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS staff_payroll_runs(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_id TEXT NOT NULL REFERENCES staff_members(id) ON DELETE RESTRICT,
+ period TEXT NOT NULL,working_days REAL NOT NULL,payable_days REAL NOT NULL,
+ base_salary REAL NOT NULL,prorated_salary REAL NOT NULL,overtime_pay REAL NOT NULL,
+ incentives REAL NOT NULL,tips REAL NOT NULL,gross_pay REAL NOT NULL,
+ pf_employee REAL NOT NULL DEFAULT 0,esi_employee REAL NOT NULL DEFAULT 0,
+ professional_tax REAL NOT NULL DEFAULT 0,other_deductions REAL NOT NULL DEFAULT 0,
+ advances_recovered REAL NOT NULL DEFAULT 0,net_pay REAL NOT NULL,
+ employer_pf REAL NOT NULL DEFAULT 0,employer_esi REAL NOT NULL DEFAULT 0,
+ status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','approved','paid')),
+ paid_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,staff_id,period)
+);
+CREATE TABLE IF NOT EXISTS staff_advances(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ staff_id TEXT NOT NULL REFERENCES staff_members(id) ON DELETE CASCADE,
+ advance_date TEXT NOT NULL,amount REAL NOT NULL CHECK(amount>0),
+ recovered_amount REAL NOT NULL DEFAULT 0 CHECK(recovered_amount>=0),
+ purpose TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','settled')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+`);
