@@ -1,3 +1,4 @@
+import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
@@ -192,6 +193,17 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Catering Inquiry & Quotation Tracker":
+    case "Bulk Order Costing Calculator":
+    case "Event Catering Checklist":
+    case "Catering Staff Allocation Planner":
+    case "Catering Equipment Checklist":
+    case "Advance Payment & Booking Tracker":
+    case "Catering Menu Customization Sheet":
+    case "Post-event Feedback Tracker":
+    case "Catering Profitability Analyzer":
+    case "Corporate Order Contract Tracker":
+      return runCateringTool(toolName,input);
     case "Bar Inventory Tracker":
     case "Liquor License Compliance Checklist":
     case "Drink Recipe/Costing Card":
