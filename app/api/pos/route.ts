@@ -15,7 +15,7 @@ export async function GET(){
  FROM recipes r JOIN recipe_lines l ON l.recipe_id=r.id JOIN inventory_items i ON i.id=l.item_id
  WHERE r.user_id=? AND r.active=1 ORDER BY r.created_at DESC`).all(user.id);
  const orders=db.prepare(`SELECT o.id,o.order_number as orderNumber,o.channel,o.status,o.payment_status as paymentStatus,o.subtotal,o.created_at as createdAt,
- k.status as kitchenStatus FROM sales_orders o LEFT JOIN kitchen_tickets k ON k.order_id=o.id
+ k.id as ticketId,k.status as kitchenStatus FROM sales_orders o LEFT JOIN kitchen_tickets k ON k.order_id=o.id
  WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id);
  return NextResponse.json({menu,recipes,orders});
 }
