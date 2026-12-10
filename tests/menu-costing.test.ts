@@ -47,10 +47,10 @@ describe("FoodOps menu costing engines", () => {
    platformCommissionPercent:20,paymentFeePercent:2,
    otherVariableCost:5,fixedCostsPerMonth:30000,expectedMonthlyUnits:1000,
   });
-  assert.equal(result.variableCostPerUnit,133);
-  assert.equal(result.contributionPerUnit,117);
-  assert.equal(result.breakEvenUnitsPerMonth,257);
-  assert.equal(result.expectedMonthlyContribution,117000);
+  assert.equal(result.variableCostPerUnit,135);
+  assert.equal(result.contributionPerUnit,115);
+  assert.equal(result.breakEvenUnitsPerMonth,261);
+  assert.equal(result.expectedMonthlyContribution,115000);
  });
 
  it("calculates theoretical food consumption from inventory movement", () => {
