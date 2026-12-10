@@ -29,7 +29,16 @@ describe("POS and recipe engine",()=>{
  it("rejects a sold menu item without a recipe",()=>{
   assert.throws(()=>aggregateRecipeDepletion([{menuItemId:"tea",quantity:1}],[]),/no active recipe/);
  });
- it("validates payment tender and positive amount",()=>{\n  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:50,method:"upi"}).success,true);\n  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:0,method:"cash"}).success,false);\n  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:10,method:"crypto"}).success,false);\n });\n it("requires a reason for an order void",()=>{\n  assert.equal(voidOrderInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",reason:"Customer changed mind"}).success,true);\n  assert.equal(voidOrderInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",reason:"x"}).success,false);\n });\n it("deducts every ingredient in a multi-line recipe",()=>{
+ it("validates payment tender and positive amount",()=>{
+  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:50,method:"upi"}).success,true);
+  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:0,method:"cash"}).success,false);
+  assert.equal(paymentInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",amount:10,method:"crypto"}).success,false);
+ });
+ it("requires a reason for an order void",()=>{
+  assert.equal(voidOrderInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",reason:"Customer changed mind"}).success,true);
+  assert.equal(voidOrderInput.safeParse({orderId:"00000000-0000-4000-8000-000000000001",reason:"x"}).success,false);
+ });
+ it("deducts every ingredient in a multi-line recipe",()=>{
   const depletion=aggregateRecipeDepletion([{menuItemId:"meal",quantity:2}],[ 
    {menuItemId:"meal",yieldQuantity:1,itemId:"rice",quantity:0.2},
    {menuItemId:"meal",yieldQuantity:1,itemId:"dal",quantity:0.1},
