@@ -322,3 +322,25 @@ CREATE TABLE IF NOT EXISTS cash_count_lines(
 );
 
 `);
+
+db.exec(`
+
+CREATE TABLE IF NOT EXISTS gst_transactions(
+ id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ document_type TEXT NOT NULL CHECK(document_type IN ('sale','purchase','credit_note','debit_note')),
+ document_number TEXT NOT NULL,document_date TEXT NOT NULL,financial_year TEXT NOT NULL,tax_period TEXT NOT NULL,
+ party_name TEXT NOT NULL,party_gstin TEXT,place_of_supply_state TEXT NOT NULL,
+ reverse_charge INTEGER NOT NULL DEFAULT 0,export_supply INTEGER NOT NULL DEFAULT 0,
+ taxable_value REAL NOT NULL,cgst_rate REAL NOT NULL,sgst_rate REAL NOT NULL,igst_rate REAL NOT NULL,
+ cgst_amount REAL NOT NULL,sgst_amount REAL NOT NULL,igst_amount REAL NOT NULL,total_tax REAL NOT NULL,grand_total REAL NOT NULL,
+ hsn_sac TEXT NOT NULL,description TEXT NOT NULL,quantity REAL NOT NULL,unit TEXT NOT NULL,
+ itc_eligible INTEGER NOT NULL DEFAULT 0,itc_blocked_reason TEXT,claimed_itc REAL NOT NULL DEFAULT 0,
+ gstr2b_tax REAL,tds_section TEXT,tds_rate REAL,tds_amount REAL,
+ eway_required INTEGER NOT NULL DEFAULT 0,eway_bill_number TEXT,eway_status TEXT,
+ notes TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,document_type,document_number)
+);
+CREATE INDEX IF NOT EXISTS gst_transactions_user_period_idx ON gst_transactions(user_id,tax_period,document_type);
+CREATE INDEX IF NOT EXISTS gst_transactions_user_date_idx ON gst_transactions(user_id,document_date DESC);
+
+`);
