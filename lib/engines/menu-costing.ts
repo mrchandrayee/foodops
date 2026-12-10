@@ -2,6 +2,7 @@ import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
 import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
+import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -218,6 +219,16 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Wine/Liquor Stock Valuation":
     case "Mocktail/Beverage Costing Sheet":
     case "Ice & Consumables Tracker": return runBeverageTool(toolName,input);
+    case "Business Registration Checklist":
+    case "Shop & Establishment License Tracker":
+    case "Insurance Policy Tracker":
+    case "Employee Insurance/ESI Tracker":
+    case "Legal Compliance Calendar":
+    case "Rent Agreement Tracker":
+    case "Vendor Contract Legal Checklist":
+    case "Trademark/Brand Registration Tracker":
+    case "Labour Law Compliance Checklist":
+    case "Dispute/Legal Notice Tracker": return runLegalInsuranceTool(toolName,input);
     case "Daily Business Snapshot Dashboard":
     case "Weekly Performance Dashboard":
     case "Monthly KPI Dashboard":
