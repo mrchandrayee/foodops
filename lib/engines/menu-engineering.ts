@@ -10,7 +10,7 @@ export function calculateCompetitorPricing(input:unknown){
  const roundTo=(v:number)=>Math.ceil(v/d.roundingIncrement)*d.roundingIncrement;
  return {targetPrice:round(roundTo(target)),competitorMedian:round(median),competitorLow:round(low),competitorHigh:round(high),recommendedPrice:round(roundTo(Math.max(target,median))),foodCostAtCompetitorMedian:round(d.unitCost/median*100),warning:target>high?"Target food cost requires a price above the supplied competitor range.":null};
 }
-export const portionControlSchema=z.object({batchIngredientQuantity:z.number().positive(),batchUnit:z.enum(["g","kg","ml","l","each"]),batchYield:z.number().positive(),portionCount:z.number().int().positive(),portionSize:z.number().positive(),portionUnit:z.enum(["g","kg","ml","l","each"]),batchCost:z.number().nonnegative()}).strict();
+export const portionControlSchema=z.object({batchIngredientQuantity:z.number().positive(),batchUnit:z.enum(["g","kg","ml","l","each"]),portionCount:z.number().int().positive(),portionSize:z.number().positive(),portionUnit:z.enum(["g","kg","ml","l","each"]),batchCost:z.number().nonnegative()}).strict();
 export function calculatePortionControl(input:unknown){
  const d=portionControlSchema.parse(input),dim=(u:string)=>u==="g"||u==="kg"?"mass":u==="ml"||u==="l"?"volume":"count",factor=(u:string)=>u==="kg"||u==="l"?1000:1;
  if(dim(d.batchUnit)!==dim(d.portionUnit))throw new Error("Batch and portion units must use the same dimension.");
@@ -20,8 +20,8 @@ export function calculatePortionControl(input:unknown){
 }
 export const menuMatrixSchema=z.object({items:z.array(item).min(2).max(200)}).strict();
 export function calculateMenuMatrix(input:unknown){
- const {items}=menuMatrixSchema.parse(input),avgPopularity=items.reduce((s,x)=>s+x.unitsSold,0)/items.length,avgContribution=items.reduce((s,x)=>s+(x.sellingPrice-x.unitCost),0)/items.length;
- return {averages:{unitsSold:round(avgPopularity),contribution:round(avgContribution)},items:items.map(x=>{const contribution=x.sellingPrice-x.unitCost,highPop=x.unitsSold>=avgPopularity,highMargin=contribution>=avgContribution;return {...x,contribution:round(contribution),foodCostPercent:round(x.unitCost/x.sellingPrice*100),category:highPop?(highMargin?"Star":"Plowhorse"):(highMargin?"Puzzle":"Dog")};})};
+ const {items}=menuMatrixSchema.parse(input),totalUnits=items.reduce((s,x)=>s+x.unitsSold,0),avgPopularity=items.length?totalUnits/items.length:0,popularityThreshold=avgPopularity*0.7,avgContribution=totalUnits?items.reduce((s,x)=>s+(x.sellingPrice-x.unitCost)*x.unitsSold,0)/totalUnits:0;
+ return {averages:{unitsSold:round(avgPopularity),popularityThreshold:round(popularityThreshold),weightedContribution:round(avgContribution)},items:items.map(x=>{const contribution=x.sellingPrice-x.unitCost,highPop=x.unitsSold>=popularityThreshold,highMargin=contribution>=avgContribution;return {...x,contribution:round(contribution),foodCostPercent:round(x.unitCost/x.sellingPrice*100),category:highPop?(highMargin?"Star":"Plowhorse"):(highMargin?"Puzzle":"Dog")};})};
 }
 export const popularitySchema=z.object({items:z.array(z.object({name:z.string().trim().min(1),unitsSold:z.number().int().nonnegative(),availableDays:z.number().positive(),netSales:money}).strict()).min(1).max(200)}).strict();
 export function calculatePopularity(input:unknown){const {items}=popularitySchema.parse(input);const total=items.reduce((s,x)=>s+x.unitsSold,0);return {totalUnits:total,items:items.map(x=>({...x,unitsPerDay:round(x.unitsSold/x.availableDays),salesMixPercent:total?round(x.unitsSold/total*100):0,averageSellingPrice:x.unitsSold?round(x.netSales/x.unitsSold):0})).sort((a,b)=>b.unitsSold-a.unitsSold)};}
