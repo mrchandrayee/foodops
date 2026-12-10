@@ -4,6 +4,7 @@ import {z} from "zod";
 import {db} from "@/lib/db";
 import {getCurrentUser} from "@/lib/auth";
 import {inventoryItemInput,stockMovementInput,applyInventoryMovement,inventoryValuation} from "@/lib/engines/inventory";
+import {allocateFefo} from "@/lib/engines/batches";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
@@ -44,10 +45,30 @@ export async function POST(req:NextRequest){
    if(!row)throw new Error("Inventory item not found.");
    const next=applyInventoryMovement(row.quantity,row.averageCost,d);
    const unitCost=d.type==="receipt"||d.type==="adjustment"?(d.unitCost??row.averageCost):row.averageCost;
+   const batches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,received_date as receivedDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,d.itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;receivedDate:string;remainingQuantity:number;unitCost:number}>;
+   let capacity=row.quantity;
+   const tracked=batches.map(batch=>{const remaining=Math.min(batch.remainingQuantity,Math.max(0,capacity));capacity-=remaining;return {...batch,remainingQuantity:remaining};}).filter(batch=>batch.remainingQuantity>0);
+   const trackedTotal=tracked.reduce((sum,batch)=>sum+batch.remainingQuantity,0);
+   const untracked=Math.max(0,row.quantity-trackedTotal);
+   if(d.type==="receipt"){
+    db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.batchCode??null,d.expiryDate??null,d.quantity,d.quantity,unitCost,d.reference??null);
+   }else if(d.type==="issue"||d.type==="waste"){
+    const allocations=allocateFefo(d.quantity,tracked,untracked,row.averageCost,d.type==="waste"?"9999-12-31":new Date().toISOString().slice(0,10));
+    let quantityAfter=row.quantity;
+    for(const allocation of allocations){
+     quantityAfter=Math.round((quantityAfter-allocation.quantity+Number.EPSILON)*10000)/10000;
+     if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.type,allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.reference??null,allocation.batchCode,allocation.expiryDate,d.notes??(d.type==="waste"?"Stock waste":"Stock issue"));
+    }
+   }else if(d.quantity<row.quantity){
+    const allocations=allocateFefo(row.quantity-d.quantity,tracked,untracked,row.averageCost,"9999-12-31");
+    for(const allocation of allocations)if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
+   }else if(d.quantity>row.quantity){
+    const added=d.quantity-row.quantity;
+    db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.batchCode??null,d.expiryDate??null,added,added,unitCost,d.reference??"STOCK_ADJUSTMENT");
+   }
    db.prepare("UPDATE inventory_items SET current_quantity=?,average_unit_cost=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(next.nextQty,next.nextAverageCost,d.itemId,user.id);
-   db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-    .run(id,user.id,d.itemId,d.type,d.quantity,unitCost,next.nextQty,next.movementValue,d.reference??null,d.batchCode??null,d.expiryDate??null,d.notes??null);
-   if(d.type==="receipt")db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.batchCode??null,d.expiryDate??null,d.quantity,d.quantity,unitCost,d.reference??null);
+   if(d.type==="receipt"||d.type==="adjustment")db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(id,user.id,d.itemId,d.type,d.quantity,unitCost,next.nextQty,next.movementValue,d.reference??null,d.batchCode??null,d.expiryDate??null,d.notes??null);
    return {id,...next};
   });
   return NextResponse.json(result,{status:201});
