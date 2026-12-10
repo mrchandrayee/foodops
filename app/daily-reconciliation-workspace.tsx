@@ -10,10 +10,10 @@ const methodLabel=(s:string)=>({cash:"Cash",upi:"UPI",card:"Card",bank_transfer:
 export default function DailyReconciliationWorkspace({tool}:{tool:Tool}){
  const cashMode=tool.name==="Daily Cash Register Reconciliation";
  const [date,setDate]=useState(today()),[data,setData]=useState<any>({}),[actuals,setActuals]=useState<Record<string,string>>({}),[counts,setCounts]=useState<Record<number,string>>({}),[openingFloat,setOpeningFloat]=useState(""),[closedBy,setClosedBy]=useState(""),[notes,setNotes]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[result,setResult]=useState<any>(null);
- const refresh=useCallback(async()=>{const r=await fetch("/api/finance?from="+date+"&to="+date),d=await r.json();if(!r.ok)throw Error(d.error||"Unable to load reconciliation");setData(d);const saved:Record<string,string>={};for(const x of d.reconciliations||[])saved[x.channel+"|"+x.method]=String(x.actualAmount);setActuals(v=>({...saved,...v}));},[date]);
+ const refresh=useCallback(async()=>{const r=await fetch("/api/finance?from="+date+"&to="+date),d=await r.json();if(!r.ok)throw Error(d.error||"Unable to load reconciliation");setData(d);const saved:Record<string,string>={};for(const x of d.reconciliations||[])saved[x.channel+"|"+x.method]=String(x.actualAmount);setActuals(saved);},[date]);
  useEffect(()=>{void refresh().catch(e=>setError(e.message))},[refresh]);
  const systemRows=data.salesRows||[];
- const lines=systemRows.map((x:any)=>({...x,key:x.channel+"|"+x.method,actualAmount:actuals[x.channel+"|"+x.method]===undefined?String((data.reconciliations||[]).find((r:any)=>r.channel===x.channel&&r.method===x.method)?.actualAmount??x.systemAmount):actuals[x.channel+"|"+x.method]}));
+ const lines=systemRows.map((x:any)=>({...x,key:x.channel+"|"+x.method,actualAmount:actuals[x.channel+"|"+x.method]===undefined?String((data.reconciliations||[]).find((r:any)=>r.channel===x.channel&&r.method===x.method)?.actualAmount??""):actuals[x.channel+"|"+x.method]}));
  const systemTotal=systemRows.reduce((s:number,x:any)=>s+Number(x.systemAmount),0),actualTotal=lines.reduce((s:number,x:any)=>s+(x.actualAmount===""?0:Number(x.actualAmount)),0),variance=actualTotal-systemTotal;
  const cashTotal=useMemo(()=>denominations.reduce((s,d)=>s+d*(Number(counts[d])||0),0),[counts]);
  const cashPieces=denominations.reduce((s,d)=>s+(Number(counts[d])||0),0);
