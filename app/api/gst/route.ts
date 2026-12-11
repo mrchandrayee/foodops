@@ -20,7 +20,6 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"gst",true))return NextResponse.json({error:"Your workspace role does not have write access to gst."},{status:403});
- if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="delete"){const id=String(raw.id||"");const r=db.prepare("DELETE FROM gst_transactions WHERE id=? AND user_id=?").run(id,user.id);return r.changes?NextResponse.json({deleted:true}):fail("GST document not found.",404);}
  const p=gstTransactionInput.safeParse(raw?.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid GST document.");
