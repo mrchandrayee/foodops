@@ -235,6 +235,9 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Trademark/Brand Registration Tracker":
     case "Labour Law Compliance Checklist":
     case "Dispute/Legal Notice Tracker": return runLegalInsuranceTool(toolName,input);
+    case "Music/PPL & Novex License Tracker":
+    case "Signage & Outdoor Ad License Tracker":
+    case "Miscellaneous Local Body Compliance Checklist": return runLegalInsuranceTool(toolName,input);
     case "Annual Growth Plan":
     case "Quarterly OKR Tracker":
     case "Revenue Target Planner":
