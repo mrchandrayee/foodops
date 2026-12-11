@@ -38,7 +38,6 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"finance",true))return NextResponse.json({error:"Your workspace role does not have write access to finance."},{status:403});
- if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
 
  if(raw?.action==="sales-reconcile"){
