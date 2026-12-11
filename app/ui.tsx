@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {Activity,ArrowDownToLine,ArrowRight,Boxes,Calculator,CheckCircle2,ChefHat,ChevronRight,ClipboardList,Download,FileSpreadsheet,LayoutDashboard,LogOut,Plus,Search,ShieldCheck,Store,Trash2,X} from "lucide-react";
-import ToolWorkspace from "@/app/tool-workspace";\nimport WorkspacePanel from "@/app/workspace-panel";
+import ToolWorkspace from "@/app/tool-workspace";
+import WorkspacePanel from "@/app/workspace-panel";
 import InventoryWorkspace from "@/app/inventory-workspace";
 import ProcurementWorkspace from "@/app/procurement-workspace";
 import VendorWorkspace from "@/app/vendor-workspace";
