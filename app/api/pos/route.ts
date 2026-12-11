@@ -10,7 +10,7 @@ const fail=(message:string,status=400)=>NextResponse.json({error:message},{statu
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"pos",false))return NextResponse.json({error:"Your workspace role does not have read access to pos."},{status:403});
- const menu=db.prepare("SELECT id,sku,name,description,price,active,created_at as createdAt FROM menu_items WHERE user_id=? ORDER BY name").all(user.id);
+ const menu=db.prepare("SELECT id,sku,name,description,price,active,created_at as createdAt FROM menu_items WHERE user_id=? AND outlet_id=? ORDER BY name").all(user.id,user.outletId);
  const recipes=db.prepare(`SELECT r.id,r.menu_item_id as menuItemId,r.version,r.yield_quantity as yieldQuantity,r.instructions,
  l.item_id as itemId,i.name as ingredientName,i.unit,l.quantity
  FROM recipes r JOIN recipe_lines l ON l.recipe_id=r.id JOIN inventory_items i ON i.id=l.item_id
@@ -21,10 +21,10 @@ export async function GET(){
  ROUND(COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0)-COALESCE((SELECT SUM(r.amount) FROM sales_refunds r WHERE r.order_id=o.id AND r.user_id=o.user_id AND r.status='processed'),0),2) as netPaid,
  ROUND(o.subtotal-COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0),2) as balance,
  k.id as ticketId,k.status as kitchenStatus FROM sales_orders o LEFT JOIN kitchen_tickets k ON k.order_id=o.id
- WHERE o.user_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id);
- const payments=db.prepare("SELECT p.id,p.order_id as orderId,o.order_number as orderNumber,p.amount,p.method,p.reference,p.status,p.created_at as createdAt FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? ORDER BY p.created_at DESC LIMIT 100").all(user.id);
- const auditEvents=db.prepare("SELECT a.id,a.order_id as orderId,o.order_number as orderNumber,a.event_type as eventType,a.reason,a.metadata,a.created_at as createdAt FROM pos_audit_events a JOIN sales_orders o ON o.id=a.order_id WHERE a.user_id=? ORDER BY a.created_at DESC LIMIT 100").all(user.id);
- const refunds=db.prepare("SELECT r.id,r.order_id as orderId,o.order_number as orderNumber,r.amount,r.method,r.reference,r.reason,r.status,r.created_at as createdAt FROM sales_refunds r JOIN sales_orders o ON o.id=r.order_id WHERE r.user_id=? ORDER BY r.created_at DESC LIMIT 100").all(user.id);
+ WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.created_at DESC LIMIT 100`).all(user.id,user.outletId);
+ const payments=db.prepare("SELECT p.id,p.order_id as orderId,o.order_number as orderNumber,p.amount,p.method,p.reference,p.status,p.created_at as createdAt FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.outlet_id=? ORDER BY p.created_at DESC LIMIT 100").all(user.id,user.outletId);
+ const auditEvents=db.prepare("SELECT a.id,a.order_id as orderId,o.order_number as orderNumber,a.event_type as eventType,a.reason,a.metadata,a.created_at as createdAt FROM pos_audit_events a JOIN sales_orders o ON o.id=a.order_id WHERE a.user_id=? AND a.outlet_id=? ORDER BY a.created_at DESC LIMIT 100").all(user.id,user.outletId);
+ const refunds=db.prepare("SELECT r.id,r.order_id as orderId,o.order_number as orderNumber,r.amount,r.method,r.reference,r.reason,r.status,r.created_at as createdAt FROM sales_refunds r JOIN sales_orders o ON o.id=r.order_id WHERE r.user_id=? AND r.outlet_id=? ORDER BY r.created_at DESC LIMIT 100").all(user.id,user.outletId);
  return NextResponse.json({menu,recipes,orders,payments,refunds,auditEvents});
 }
 
@@ -35,18 +35,18 @@ export async function POST(req:NextRequest){
  if(raw?.action==="menu-item"){
   const p=menuItemInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid menu item");
   const d=p.data,id=randomUUID();
-  try{db.prepare("INSERT INTO menu_items(id,user_id,sku,name,description,price) VALUES(?,?,?,?,?,?)").run(id,user.id,d.sku,d.name,d.description??null,d.price);return NextResponse.json({id},{status:201});}
+  try{db.prepare("INSERT INTO menu_items(id,user_id,outlet_id,sku,name,description,price) VALUES(?,?,?,?,?,?,?)").run(id,user.id,user.outletId,d.sku,d.name,d.description??null,d.price);return NextResponse.json({id},{status:201});}
   catch(e){return fail(e instanceof Error&&e.message.includes("UNIQUE")?"Menu SKU already exists.":"Could not create menu item.",409);}
  }
  if(raw?.action==="recipe"){
   const p=recipeInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid recipe");
   const d=p.data,id=randomUUID();
   try{db.transaction(()=>{
-   if(!db.prepare("SELECT id FROM menu_items WHERE id=? AND user_id=?").get(d.menuItemId,user.id))throw new Error("Menu item not found.");
-   for(const line of d.lines)if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(line.itemId,user.id))throw new Error("Ingredient not found in this workspace.");
-   const versionRow=db.prepare("SELECT COALESCE(MAX(version),0)+1 as version FROM recipes WHERE user_id=? AND menu_item_id=?").get(user.id,d.menuItemId) as {version:number};
-   db.prepare("UPDATE recipes SET active=0 WHERE user_id=? AND menu_item_id=?").run(user.id,d.menuItemId);
-   db.prepare("INSERT INTO recipes(id,user_id,menu_item_id,version,yield_quantity,instructions) VALUES(?,?,?,?,?,?)").run(id,user.id,d.menuItemId,versionRow.version,d.yieldQuantity,d.instructions??null);
+   if(!db.prepare("SELECT id FROM menu_items WHERE id=? AND user_id=? AND outlet_id=?").get(d.menuItemId,user.id,user.outletId))throw new Error("Menu item not found.");
+   for(const line of d.lines)if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(line.itemId,user.id,user.outletId))throw new Error("Ingredient not found in this workspace.");
+   const versionRow=db.prepare("SELECT COALESCE(MAX(version),0)+1 as version FROM recipes WHERE user_id=? AND outlet_id=? AND menu_item_id=?").get(user.id,user.outletId,d.menuItemId) as {version:number};
+   db.prepare("UPDATE recipes SET active=0 WHERE user_id=? AND outlet_id=? AND menu_item_id=?").run(user.id,user.outletId,d.menuItemId);
+   db.prepare("INSERT INTO recipes(id,user_id,outlet_id,menu_item_id,version,yield_quantity,instructions) VALUES(?,?,?,?,?,?,?)").run(id,user.id,user.outletId,d.menuItemId,versionRow.version,d.yieldQuantity,d.instructions??null);
    const insert=db.prepare("INSERT INTO recipe_lines(id,recipe_id,item_id,quantity) VALUES(?,?,?,?)");
    for(const line of d.lines)insert.run(randomUUID(),id,line.itemId,line.quantity);
   })();return NextResponse.json({id},{status:201});}
@@ -57,26 +57,26 @@ export async function POST(req:NextRequest){
   const d=p.data,id=randomUUID(),ticketId=randomUUID();
   try{
    const result=db.transaction(()=>{
-    const menu=[...new Set(d.lines.map(x=>x.menuItemId))].map(menuItemId=>db.prepare("SELECT id,name,price FROM menu_items WHERE id=? AND user_id=? AND active=1").get(menuItemId,user.id) as any).filter(Boolean);
+    const menu=[...new Set(d.lines.map(x=>x.menuItemId))].map(menuItemId=>db.prepare("SELECT id,name,price FROM menu_items WHERE id=? AND user_id=? AND outlet_id=? AND active=1").get(menuItemId,user.id,user.outletId) as any).filter(Boolean);
     if(menu.length!==new Set(d.lines.map(x=>x.menuItemId)).size)throw new Error("One or more menu items are inactive or unavailable.");
     const orderLines=calculateOrderLines(d.lines,menu);
     const recipeRows=db.prepare(`SELECT r.menu_item_id as menuItemId,r.yield_quantity as yieldQuantity,l.item_id as itemId,l.quantity
       FROM recipes r JOIN recipe_lines l ON l.recipe_id=r.id JOIN menu_items m ON m.id=r.menu_item_id
-      WHERE r.user_id=? AND r.active=1 AND m.active=1`).all(user.id) as any[];
+      WHERE r.user_id=? AND r.outlet_id=? AND m.outlet_id=? AND r.active=1 AND m.active=1`).all(user.id,user.outletId,user.outletId) as any[];
     const depletion=aggregateRecipeDepletion(d.lines,recipeRows);
     const stockRows=depletion.map(x=>{
-      const row=db.prepare("SELECT current_quantity as quantity,average_unit_cost as averageCost FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,user.id) as any;
+      const row=db.prepare("SELECT current_quantity as quantity,average_unit_cost as averageCost FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,user.id,user.outletId) as any;
       if(!row)throw new Error("Recipe ingredient not found.");
       if(x.quantity>row.quantity+1e-8)throw new Error("Insufficient ingredient stock. Order not confirmed.");
       return {...x,row};
     });
     const subtotal=orderLines.reduce((s,x)=>s+x.lineTotal,0);
-    db.prepare("INSERT INTO sales_orders(id,user_id,order_number,channel,status,payment_status,subtotal,notes) VALUES(?,?,?,?,'confirmed','pending',?,?)").run(id,user.id,d.orderNumber,d.channel,subtotal,d.notes??null);
+    db.prepare("INSERT INTO sales_orders(id,user_id,outlet_id,order_number,channel,status,payment_status,subtotal,notes) VALUES(?,?,?,?,?,'confirmed','pending',?,?)").run(id,user.id,user.outletId,d.orderNumber,d.channel,subtotal,d.notes??null);
     const insertLine=db.prepare("INSERT INTO sales_order_lines(id,order_id,menu_item_id,item_name,quantity,unit_price,line_total) VALUES(?,?,?,?,?,?,?)");
     for(const line of orderLines)insertLine.run(randomUUID(),id,line.menuItemId,line.itemName,line.quantity,line.unitPrice,line.lineTotal);
     db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?,?,?)").run(randomUUID(),user.id,id,"order_confirmed",JSON.stringify({channel:d.channel,lines:orderLines.length,subtotal}));
     for(const {itemId,quantity,row} of stockRows){
-      const rawBatches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,received_date as receivedDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;receivedDate:string;remainingQuantity:number;unitCost:number}>;
+      const rawBatches=db.prepare("SELECT id,batch_code as batchCode,expiry_date as expiryDate,received_date as receivedDate,remaining_quantity as remainingQuantity,unit_cost as unitCost FROM inventory_batches WHERE user_id=? AND outlet_id=? AND item_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date,id").all(user.id,user.outletId,itemId) as Array<{id:string;batchCode:string|null;expiryDate:string|null;receivedDate:string;remainingQuantity:number;unitCost:number}>;
       let trackedCapacity=row.quantity;
       const batches=rawBatches.map(batch=>{const usable=Math.min(batch.remainingQuantity,Math.max(0,trackedCapacity));trackedCapacity-=usable;return {...batch,remainingQuantity:usable};}).filter(batch=>batch.remainingQuantity>0);
       const trackedTotal=batches.reduce((sum,batch)=>sum+batch.remainingQuantity,0);
@@ -85,11 +85,11 @@ export async function POST(req:NextRequest){
       let quantityAfter=row.quantity;
       for(const allocation of allocations){
        quantityAfter=Math.round((quantityAfter-allocation.quantity+Number.EPSILON)*10000)/10000;
-       if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
+       if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=? AND outlet_id=?").run(allocation.quantity,allocation.batchId,user.id,user.outletId);
        db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"issue",allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.orderNumber,allocation.batchCode,allocation.expiryDate,allocation.batchId?"POS recipe consumption (FEFO)":"POS recipe consumption (legacy unbatched stock)");
        db.prepare("INSERT INTO sales_order_stock_allocations(id,user_id,order_id,item_id,batch_id,quantity,unit_cost) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,id,itemId,allocation.batchId,allocation.quantity,allocation.unitCost);
       }
-      db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(quantityAfter,itemId,user.id);
+      db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(quantityAfter,itemId,user.id,user.outletId);
     }
     db.prepare("INSERT INTO kitchen_tickets(id,order_id,status) VALUES(?,?,'queued')").run(ticketId,id);
     return {id,ticketId,orderNumber:d.orderNumber,subtotal,status:"confirmed",kitchenStatus:"queued",depleted:depletion};
