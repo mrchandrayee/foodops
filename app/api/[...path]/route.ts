@@ -1,11 +1,11 @@
 import {NextRequest,NextResponse} from "next/server";
-import {randomUUID} from "node:crypto";import bcrypt from "bcryptjs";import {z} from "zod";
+import {randomUUID,createHash} from "node:crypto";import bcrypt from "bcryptjs";import {z} from "zod";
 import {db} from "@/lib/db";import {allTools,modules} from "@/lib/catalog";import {createSession,destroySession,getCurrentUser} from "@/lib/auth";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 async function body(req:NextRequest){try{return await req.json()}catch{return null}}
 const reg=z.object({name:z.string().min(2).max(80),email:z.email(),password:z.string().min(10).max(128)});
-const login=z.object({email:z.email(),password:z.string().min(1).max(128)});
+const login=z.object({email:z.email(),password:z.string().min(1).max(128)});\nconst slugify=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"business";\nconst audit=(org:string,actor:string,action:string,type:string,id?:string,metadata:unknown={})=>db.prepare("INSERT INTO workspace_audit_logs(id,organization_id,actor_user_id,action,resource_type,resource_id,metadata_json) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),org,actor,action,type,id||null,JSON.stringify(metadata));\nconst canManage=(u:any)=>u&&["owner","admin"].includes(u.role);
 export async function GET(req:NextRequest){
  const p=req.nextUrl.pathname;
  if(p.endsWith("/api/health"))return NextResponse.json({ok:true,database:"sqlite",catalogTools:allTools.length});
