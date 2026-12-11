@@ -17,7 +17,8 @@ export async function GET(){
  return NextResponse.json({suppliers,orders,lines});
 }
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="supplier"){
   const parsed=supplierInput.safeParse(raw.data);if(!parsed.success)return fail(parsed.error.issues[0]?.message||"Invalid supplier");
