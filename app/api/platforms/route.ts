@@ -1,12 +1,13 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {platformOrderInput,payoutBatchInput,calculatePlatformPayout} from "@/lib/engines/platforms";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"platforms",false))return NextResponse.json({error:"Your workspace role does not have read access to platforms."},{status:403});
  const orders=db.prepare("SELECT id,order_date as orderDate,platform,external_order_id as externalOrderId,brand,outlet,gross_order_value as grossOrderValue,restaurant_discount as restaurantDiscount,platform_discount as platformDiscount,commission_rate as commissionRate,commission_amount as commissionAmount,commission_gst as commissionGst,payment_fee as paymentFee,other_fees as otherFees,ad_deduction as adDeduction,refund_deduction as refundDeduction,tds,tcs,expected_payout as expectedPayout,actual_payout as actualPayout,settlement_date as settlementDate,status,notes FROM platform_order_entries WHERE user_id=? ORDER BY order_date DESC,created_at DESC LIMIT 500").all(user.id);
  const batches=db.prepare("SELECT id,platform,period_start as periodStart,period_end as periodEnd,gross_sales as grossSales,expected_payout as expectedPayout,actual_payout as actualPayout,bank_reference as bankReference,bank_credit_date as bankCreditDate,notes,status,ROUND(actual_payout-expected_payout,2) as variance FROM platform_payout_batches WHERE user_id=? ORDER BY period_end DESC LIMIT 100").all(user.id);
  const summary=db.prepare("SELECT COUNT(*) as totalOrders,COALESCE(SUM(gross_order_value),0) as grossSales,COALESCE(SUM(commission_amount),0) as commission,COALESCE(SUM(expected_payout),0) as expectedPayout,COALESCE(SUM(actual_payout),0) as actualPayout,COALESCE(SUM(CASE WHEN status='unsettled' THEN 1 ELSE 0 END),0) as unsettledOrders FROM platform_order_entries WHERE user_id=?").get(user.id);
@@ -14,6 +15,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"platforms",true))return NextResponse.json({error:"Your workspace role does not have write access to platforms."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="order"){
