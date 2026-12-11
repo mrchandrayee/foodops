@@ -2,11 +2,12 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {z} from "zod";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 export const runtime="nodejs";
 const bad=(m:string,s=400)=>NextResponse.json({error:m},{status:s});
 export async function POST(req:NextRequest){
  const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
+ if(!canAccessArea(u,"procurement",true))return NextResponse.json({error:"Your workspace role does not have write access to procurement."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let body:any;try{body=await req.json()}catch{return bad("Invalid JSON");}
  const a=body.action,d=body.data||{},id=()=>randomUUID();
@@ -69,6 +70,7 @@ export async function POST(req:NextRequest){
 }
 export async function GET(){
  const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
+ if(!canAccessArea(u,"procurement",false))return NextResponse.json({error:"Your workspace role does not have read access to procurement."},{status:403});
  const q=(sql:string)=>db.prepare(sql).all(u.id);
  return NextResponse.json({
  requisitions:q("SELECT * FROM procurement_requisitions WHERE user_id=? ORDER BY created_at DESC"),
