@@ -130,7 +130,7 @@ export async function POST(req:NextRequest){
     const total=Math.round((paid.amount+d.amount+Number.EPSILON)*100)/100;
     const paymentStatus=total>=order.subtotal-0.001?"paid":"partial";
     db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(paymentStatus,d.orderId,user.id,user.outletId);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"payment_captured",JSON.stringify({paymentId,amount:d.amount,method:d.method,balanceAfter:Math.max(0,order.subtotal-total)}));
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,outlet_id,order_id,event_type,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"payment_captured",JSON.stringify({paymentId,amount:d.amount,method:d.method,balanceAfter:Math.max(0,order.subtotal-total)}));
     return {paymentId,paymentStatus,paid:total,balance:Math.max(0,order.subtotal-total)};
    })();return NextResponse.json(result,{status:201});
   }catch(e){return fail(e instanceof Error?e.message:"Could not capture payment.",409);}
@@ -153,7 +153,7 @@ export async function POST(req:NextRequest){
     const newRefunded=Math.round((refunded.amount+d.amount+Number.EPSILON)*100)/100;
     const paymentStatus=newRefunded>=captured.amount-0.001?"refunded":"partially_refunded";
     db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(paymentStatus,d.orderId,user.id,user.outletId);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"refund_processed",d.reason,JSON.stringify({refundId,amount:d.amount,method:d.method,remainingRefundable:Math.max(0,captured.amount-newRefunded)}));
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,outlet_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"refund_processed",d.reason,JSON.stringify({refundId,amount:d.amount,method:d.method,remainingRefundable:Math.max(0,captured.amount-newRefunded)}));
     return {refundId,paymentStatus,refunded:newRefunded,remainingRefundable:Math.max(0,captured.amount-newRefunded)};
    })();return NextResponse.json(result,{status:201});
   }catch(e){return fail(e instanceof Error?e.message:"Could not process refund.",409);}
@@ -187,7 +187,7 @@ export async function POST(req:NextRequest){
     }
     db.prepare("UPDATE sales_orders SET status='voided',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(d.orderId,user.id,user.outletId);
     if(ticket)db.prepare("UPDATE kitchen_tickets SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND order_id IN (SELECT id FROM sales_orders WHERE user_id=? AND outlet_id=?)").run(ticket.id,user.id,user.outletId);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"order_voided",d.reason,JSON.stringify({restoredIngredientItems:byItem.size,restoredAllocations:allocations.length}));
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,outlet_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"order_voided",d.reason,JSON.stringify({restoredIngredientItems:byItem.size,restoredAllocations:allocations.length}));
     return {orderId:d.orderId,status:"voided",restoredIngredientItems:byItem.size,reason:d.reason};
    })();return NextResponse.json(result);
   }catch(e){return fail(e instanceof Error?e.message:"Could not void order.",409);}
