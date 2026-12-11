@@ -1,13 +1,14 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {supplierInput,purchaseOrderInput,goodsReceiptInput,calculatePurchaseOrderTotal} from "@/lib/engines/procurement";
 import {applyInventoryMovement,stockMovementInput} from "@/lib/engines/inventory";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"procurement",false))return NextResponse.json({error:"Your workspace role does not have read access to procurement."},{status:403});
  const suppliers=db.prepare("SELECT id,code,name,contact_name as contactName,phone,email,gst_number as gstNumber,payment_terms_days as paymentTermsDays,category,address,city,state,lead_time_days as leadTimeDays,rating,active,created_at as createdAt FROM suppliers WHERE user_id=? ORDER BY name").all(user.id);
  const orders=db.prepare(`SELECT p.id,p.po_number as poNumber,p.status,p.order_date as orderDate,p.expected_date as expectedDate,p.subtotal,p.notes,s.name as supplierName,
  (SELECT COUNT(*) FROM purchase_order_lines l WHERE l.po_id=p.id) as lineCount,
@@ -18,6 +19,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"procurement",true))return NextResponse.json({error:"Your workspace role does not have write access to procurement."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="supplier"){
