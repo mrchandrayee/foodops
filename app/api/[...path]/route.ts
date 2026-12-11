@@ -116,7 +116,7 @@ export async function POST(req:NextRequest){
   audit(user.organizationId,user.memberId,"member.invited","invitation",id,{email,role:v.data.role});
   let emailSent=false;
   if(process.env.RESEND_API_KEY&&process.env.EMAIL_FROM){
-   const base=(process.env.APP_URL||req.nextUrl.origin).replace(/\\/$/,"");
+   const base=(process.env.APP_URL||req.nextUrl.origin).replace(/\/+$/,"");
    const inviteUrl=base+"/invite?token="+encodeURIComponent(token);
    try{
     const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[email],subject:"You're invited to join "+user.organizationName+" on FoodOps",html:`<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:28px;color:#1f2937"><h2>Join ${user.organizationName} on FoodOps</h2><p>You have been invited as <b>${v.data.role}</b>.</p><p><a href="${inviteUrl}" style="display:inline-block;background:#1f2937;color:white;padding:12px 18px;border-radius:8px;text-decoration:none">Accept invitation</a></p><p>This invitation expires in 7 days. If you were not expecting it, you can ignore this email.</p></div>`})});
