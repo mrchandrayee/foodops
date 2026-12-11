@@ -17,7 +17,8 @@ export async function GET(req:NextRequest){
  return NextResponse.json({from,to,transactions:clean,gstr1,gstr3b,tdsSummary:{deducted:tds,count:clean.filter(x=>x.tdsAmount>0).length},itcSummary:{eligible:clean.filter(x=>x.documentType==="purchase"&&x.itcEligible).reduce((s,x)=>s+x.totalTax,0),claimed:clean.reduce((s,x)=>s+x.claimedItc,0),pending:clean.filter(x=>x.documentType==="purchase"&&x.itcEligible).reduce((s,x)=>s+Math.max(0,x.totalTax-x.claimedItc),0),gstr2bMismatch:clean.filter(x=>x.documentType==="purchase"&&x.gstr2bTax!==null&&Math.abs(x.gstr2bTax-x.totalTax)>0.01).length}});
 }
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="delete"){const id=String(raw.id||"");const r=db.prepare("DELETE FROM gst_transactions WHERE id=? AND user_id=?").run(id,user.id);return r.changes?NextResponse.json({deleted:true}):fail("GST document not found.",404);}
  const p=gstTransactionInput.safeParse(raw?.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid GST document.");
