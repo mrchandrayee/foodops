@@ -14,6 +14,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="profile"){
   const p=taxProfileInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid tax profile.");
