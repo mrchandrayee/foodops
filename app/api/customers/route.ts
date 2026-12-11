@@ -30,7 +30,6 @@ export async function GET(){
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"customers",true))return NextResponse.json({error:"Your workspace role does not have write access to customers."},{status:403});
- if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let body:any;try{body=await req.json()}catch{return fail("Invalid JSON body")}
  const a=str(body.action),d=body.data||{},uid=user.id,id=randomUUID();
  try{
@@ -76,7 +75,6 @@ export async function POST(req:NextRequest){
 export async function PATCH(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"customers",true))return NextResponse.json({error:"Your workspace role does not have write access to customers."},{status:403});
- if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let b:any;try{b=await req.json()}catch{return fail("Invalid JSON body")}
  const id=str(b.id),status=str(b.status),uid=user.id;
  if(b.type==="complaint"){
