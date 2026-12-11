@@ -8,6 +8,7 @@ import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
 import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
 import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
 import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
+import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -255,6 +256,11 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Crisis Communication Plan":
     case "Insurance Claim Tracker":
     case "Recovery Action Plan": return runEmergencyTool(toolName,input);
+    case "New Recipe Trial Tracker":
+    case "Taste Test Feedback Sheet":
+    case "Ingredient Sourcing Feasibility Checker":
+    case "R&D Cost vs ROI Calculator":
+      return runRecipeRAndDTool(toolName,input);
     case "Crockery/Cutlery Breakage Tracker":
     case "Smallware Replacement Cost Log":
     case "Equipment Depreciation Schedule":
