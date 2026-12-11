@@ -35,7 +35,7 @@ export async function GET(req:NextRequest){
  return NextResponse.json({from,to,expenses,cashbook,closings,salesRows,reconciliations,denominationRows,summary:{orders:revenue.orders,netSales, cashCollected:payments.cashCollected,digitalCollected:payments.digitalCollected,refunds:refunds.totalRefunds,cogs:cogs.cogs,grossProfit,expenses:expenseTotal,operatingResult,foodCostPercent:netSales>0?cogs.cogs/netSales*100:0,cashbookIn:cashIn,cashbookOut:cashOut,bankDeposits,bankWithdrawals}});
 }
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
 
  if(raw?.action==="sales-reconcile"){
