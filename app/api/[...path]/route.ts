@@ -51,6 +51,30 @@ export async function POST(req:NextRequest){
   });
   tx();await createSession(user,orgId);const current=await getCurrentUser();return NextResponse.json({user:current?{id:current.memberId,name:current.name,email:current.email,role:current.role}:user},{status:201});
  }
+ if(p.endsWith("/api/workspace/invitations/accept")&&!await getCurrentUser()){
+  const v=z.object({token:z.string().min(20),name:z.string().min(2).max(80),password:z.string().min(10).max(128)}).safeParse(d);
+  if(!v.success)return fail(v.error.issues[0]?.message||"Name, password and invitation token are required");
+  if(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32)return fail("Server setup incomplete. Please contact the administrator.",500);
+  const hash=createHash("sha256").update(v.data.token).digest("hex");
+  const invite=db.prepare("SELECT * FROM workspace_invitations WHERE token_hash=? AND accepted_at IS NULL AND expires_at>?").get(hash,Math.floor(Date.now()/1000)) as any;
+  if(!invite)return fail("Invitation is invalid or expired",404);
+  const email=String(invite.email).toLowerCase();
+  let account=db.prepare("SELECT id,name,email,disabled FROM users WHERE email=?").get(email) as any;
+  if(account?.disabled)return fail("This account is disabled. Contact the workspace owner.",403);
+  if(!account){
+   const id=randomUUID();
+   const tx=db.transaction(()=>{
+    db.prepare("INSERT INTO users(id,name,email,password_hash,role) VALUES(?,?,?,?,?)").run(id,v.data.name,email,bcrypt.hashSync(v.data.password,12),"member");
+    db.prepare("INSERT INTO organization_members(id,organization_id,user_id,role,status) VALUES(?,?,?,?,?)").run(randomUUID(),invite.organization_id,id,invite.role,"active");
+    db.prepare("UPDATE workspace_invitations SET accepted_at=CURRENT_TIMESTAMP WHERE id=?").run(invite.id);
+    audit(invite.organization_id,id,"invitation.accepted","invitation",invite.id,{role:invite.role});
+   });tx();account={id,name:v.data.name,email};
+  }else{
+   return fail("An account already exists for this email. Sign in first, then accept the invitation.",409);
+  }
+  await createSession({id:account.id,name:account.name,email:account.email,role:invite.role},invite.organization_id);
+  return NextResponse.json({ok:true,organizationId:invite.organization_id},{status:201});
+ }
  if(p.endsWith("/api/auth/login")){
   const v=login.safeParse(d);if(!v.success)return fail("Enter a valid email and password");
   const row=db.prepare("SELECT id,name,email,password_hash passwordHash,role,disabled FROM users WHERE email=?").get(v.data.email.toLowerCase()) as any;
