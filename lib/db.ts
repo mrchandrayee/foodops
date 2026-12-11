@@ -534,7 +534,7 @@ const OUTLET_SCOPED_TABLES = [
 ] as const;
 for (const table of OUTLET_SCOPED_TABLES) {
  const columns=db.prepare(`PRAGMA table_info(${table})`).all() as Array<{name:string}>;
- if(!columns.length)continue;
+ if(!columns.length || !columns.some(column=>column.name==="user_id"))continue;
  if(!columns.some(column=>column.name==="outlet_id"))db.exec(`ALTER TABLE ${table} ADD COLUMN outlet_id TEXT REFERENCES outlets(id)`);
  db.prepare(`UPDATE ${table} SET outlet_id=(SELECT o.id FROM organization_members m JOIN outlets o ON o.organization_id=m.organization_id WHERE m.user_id=${table}.user_id AND m.role='owner' ORDER BY o.created_at LIMIT 1) WHERE outlet_id IS NULL`).run();
  db.exec(`CREATE INDEX IF NOT EXISTS ${table}_outlet_user_idx ON ${table}(user_id,outlet_id)`);
