@@ -49,13 +49,13 @@ export async function POST(req:NextRequest){
    db.prepare("INSERT INTO outlets(id,organization_id,name,code) VALUES(?,?,?,?)").run(outletId,orgId,"Main Outlet","MAIN");
    audit(orgId,user.id,"workspace.created","organization",orgId,{name:name+" Business"});
   });
-  tx();await createSession(user,orgId);return NextResponse.json({user},{status:201});
+  tx();await createSession(user,orgId);const current=await getCurrentUser();return NextResponse.json({user:current?{id:current.memberId,name:current.name,email:current.email,role:current.role}:user},{status:201});
  }
  if(p.endsWith("/api/auth/login")){
   const v=login.safeParse(d);if(!v.success)return fail("Enter a valid email and password");
   const row=db.prepare("SELECT id,name,email,password_hash passwordHash,role,disabled FROM users WHERE email=?").get(v.data.email.toLowerCase()) as any;
   if(!row||row.disabled||!(await bcrypt.compare(v.data.password,row.passwordHash)))return fail("Incorrect email or password",401);
-  const user={id:row.id,name:row.name,email:row.email,role:row.role};await createSession(user);return NextResponse.json({user});
+  const user={id:row.id,name:row.name,email:row.email,role:row.role};await createSession(user);const current=await getCurrentUser();return NextResponse.json({user:current?{id:current.memberId,name:current.name,email:current.email,role:current.role}:user});
  }
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(p.endsWith("/api/workspace/outlets")){
