@@ -6,7 +6,8 @@ import {getCurrentUser} from "@/lib/auth";
 export const runtime="nodejs";
 const bad=(m:string,s=400)=>NextResponse.json({error:m},{status:s});
 export async function POST(req:NextRequest){
- const u=await getCurrentUser();if(!u)return bad("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let body:any;try{body=await req.json()}catch{return bad("Invalid JSON");}
  const a=body.action,d=body.data||{},id=()=>randomUUID();
  const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=?").get(key,u.id);
