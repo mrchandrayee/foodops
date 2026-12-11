@@ -35,7 +35,8 @@ export async function GET(req:NextRequest){
 const itemAction=z.object({action:z.literal("item"),data:inventoryItemInput});
 const movementAction=z.object({action:z.literal("movement"),data:stockMovementInput});
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:unknown;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  const item=itemAction.safeParse(raw);
  if(item.success){
