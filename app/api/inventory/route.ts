@@ -13,7 +13,7 @@ export async function GET(req:NextRequest){
  if(!canAccessArea(user,"inventory",false))return NextResponse.json({error:"Your workspace role does not have read access to inventory."},{status:403});
  const items=db.prepare("SELECT id,sku,name,category,unit,reorder_level as reorderLevel,current_quantity as currentQuantity,average_unit_cost as averageUnitCost,created_at as createdAt,updated_at as updatedAt FROM inventory_items WHERE user_id=? ORDER BY name").all(user.id) as any[];
  const movements=db.prepare("SELECT m.id,m.item_id as itemId,i.name as itemName,m.movement_type as type,m.quantity,m.unit_cost as unitCost,m.quantity_after as quantityAfter,m.value,m.reference,m.batch_code as batchCode,m.expiry_date as expiryDate,m.notes,m.created_at as createdAt FROM inventory_movements m JOIN inventory_items i ON i.id=m.item_id WHERE m.user_id=? ORDER BY m.created_at DESC LIMIT 200").all(user.id);
- const batches=db.prepare("SELECT b.id,b.item_id as itemId,i.name as itemName,i.unit,b.batch_code as batchCode,b.received_date as receivedDate,b.expiry_date as expiryDate,b.received_quantity as receivedQuantity,b.remaining_quantity as remainingQuantity,b.unit_cost as unitCost,b.source_reference as sourceReference FROM inventory_batches b JOIN inventory_items i ON i.id=b.item_id WHERE b.user_id=? AND b.remaining_quantity>0 ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_date").all(user.id) as any[];
+ const batches=db.prepare("SELECT b.id,b.item_id as itemId,i.name as itemName,i.unit,b.batch_code as batchCode,b.received_date as receivedDate,b.expiry_date as expiryDate,b.received_quantity as receivedQuantity,b.remaining_quantity as remainingQuantity,b.unit_cost as unitCost,b.source_reference as sourceReference FROM inventory_batches b JOIN inventory_items i ON i.id=b.item_id WHERE b.user_id=? AND b.remaining_quantity>0 ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_date").all(user.id,user.outletId) as any[];
  const today=new Date().toISOString().slice(0,10),expiryLimit=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
  const summary={itemCount:items.length,totalStockValue:items.reduce((s,i)=>s+inventoryValuation(i.currentQuantity,i.averageUnitCost).stockValue,0),lowStock:items.filter(i=>i.currentQuantity<=i.reorderLevel).length,expiringBatches:batches.filter(b=>b.expiryDate&&b.expiryDate>=today&&b.expiryDate<=expiryLimit).length,expiredBatchQuantity:batches.filter(b=>b.expiryDate&&b.expiryDate<today).reduce((s,b)=>s+b.remainingQuantity,0),trackedBatchQuantity:batches.reduce((s,b)=>s+b.remainingQuantity,0)};
  const from=req.nextUrl.searchParams.get("from")||new Date(Date.now()-30*86400000).toISOString().slice(0,10),to=req.nextUrl.searchParams.get("to")||today;
@@ -48,7 +48,7 @@ export async function POST(req:NextRequest){
      .run(id,user.id,d.sku,d.name,d.category,d.unit,d.reorderLevel,d.openingQuantity,d.openingUnitCost);
     if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?)")
      .run(randomUUID(),user.id,id,"receipt",d.openingQuantity,d.openingUnitCost,d.openingQuantity,d.openingQuantity*d.openingUnitCost,"OPENING","Opening stock balance");
-    if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,received_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,date('now'),?,?,?,?)").run(randomUUID(),user.id,id,d.openingQuantity,d.openingQuantity,d.openingUnitCost,"OPENING");
+    if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,received_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?)").run(randomUUID(),user.id,id,d.openingQuantity,d.openingQuantity,d.openingUnitCost,"OPENING");
    });create();
    return NextResponse.json({id},{status:201});
   }catch(e){return fail(e instanceof Error&&e.message.includes("UNIQUE")?"SKU already exists in your workspace.":"Could not create inventory item.",409);}
@@ -69,14 +69,14 @@ export async function POST(req:NextRequest){
    const trackedTotal=tracked.reduce((sum,batch)=>sum+batch.remainingQuantity,0);
    const untracked=Math.max(0,row.quantity-trackedTotal);
    if(d.type==="receipt"){
-    db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.batchCode??null,d.expiryDate??null,d.quantity,d.quantity,unitCost,d.reference??null);
+    db.prepare("INSERT INTO inventory_batches(id,user_id,outlet_id,item_id,batch_code,received_date,expiry_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,?,date('now'),?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.itemId,d.batchCode??null,d.expiryDate??null,d.quantity,d.quantity,unitCost,d.reference??null);
    }else if(d.type==="issue"||d.type==="waste"){
     const allocations=allocateFefo(d.quantity,tracked,untracked,row.averageCost,d.type==="waste"?"9999-12-31":new Date().toISOString().slice(0,10));
     let quantityAfter=row.quantity;
     for(const allocation of allocations){
      quantityAfter=Math.round((quantityAfter-allocation.quantity+Number.EPSILON)*10000)/10000;
-     if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=?").run(allocation.quantity,allocation.batchId,user.id);
-     db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.type,allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.reference??null,allocation.batchCode,allocation.expiryDate,d.notes??(d.type==="waste"?"Stock waste":"Stock issue"));
+     if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=? AND outlet_id=?").run(allocation.quantity,allocation.batchId,user.id,user.outletId);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,outlet_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,expiry_date,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,d.itemId,d.type,allocation.quantity,allocation.unitCost,quantityAfter,allocation.quantity*allocation.unitCost,d.reference??null,allocation.batchCode,allocation.expiryDate,d.notes??(d.type==="waste"?"Stock waste":"Stock issue"));
     }
    }else if(d.quantity<row.quantity){
     const allocations=allocateFefo(row.quantity-d.quantity,tracked,untracked,row.averageCost,"9999-12-31");
