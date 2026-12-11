@@ -26,7 +26,7 @@ export async function GET(req:NextRequest){
  for(const x of refundRows){const k=x.channel+"|"+x.method;const row=salesMap.get(k)||{channel:x.channel,method:x.method,systemAmount:0,refunds:0};row.refunds=Number(x.amount);salesMap.set(k,row);}
  const salesRows=[...salesMap.values()].map(x=>({...x,systemAmount:Math.round((x.systemAmount-x.refunds+Number.EPSILON)*100)/100}));
  const reconciliations=db.prepare("SELECT id,business_date as businessDate,channel,method,system_amount as systemAmount,actual_amount as actualAmount,variance,reference,notes,recorded_by as recordedBy FROM sales_reconciliations WHERE user_id=? AND outlet_id=? AND business_date BETWEEN ? AND ? ORDER BY business_date DESC,channel,method").all(user.id,user.outletId,from,to);
- const denominationRows=db.prepare("SELECT c.business_date as businessDate,l.denomination,l.piece_count as count,l.line_total as lineTotal FROM cash_count_lines l JOIN daily_cash_closings c ON c.id=l.closing_id WHERE c.user_id=? AND c.outlet_id=? AND c.business_date BETWEEN ? AND ? ORDER BY c.business_date DESC,l.denomination DESC").all(user.id,from,to);
+ const denominationRows=db.prepare("SELECT c.business_date as businessDate,l.denomination,l.piece_count as count,l.line_total as lineTotal FROM cash_count_lines l JOIN daily_cash_closings c ON c.id=l.closing_id WHERE c.user_id=? AND c.outlet_id=? AND c.business_date BETWEEN ? AND ? ORDER BY c.business_date DESC,l.denomination DESC").all(user.id,user.outletId,from,to);
  const expenseTotal=(expenses as any[]).reduce((s,x)=>s+x.amount,0);
  const cashIn=(cashbook as any[]).filter(x=>x.entryType==="cash_in").reduce((s,x)=>s+x.amount,0);
  const cashOut=(cashbook as any[]).filter(x=>x.entryType==="cash_out").reduce((s,x)=>s+x.amount,0)+(expenses as any[]).filter(x=>x.paymentMethod==="cash").reduce((s,x)=>s+x.amount,0);
@@ -63,7 +63,7 @@ export async function POST(req:NextRequest){
   const result=db.transaction(()=>{
    const existing=db.prepare("SELECT id FROM daily_cash_closings WHERE user_id=? AND outlet_id=? AND business_date=?") .get(user.id,user.outletId,d.businessDate);
    if(existing)throw new Error("This business date is already closed. Reopen through an audited correction workflow.");
-   const sales=db.prepare("SELECT COALESCE(SUM(p.amount),0) as amount FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.outlet_id=? AND o.outlet_id=? AND p.method='cash' AND p.status='captured' AND date(p.created_at)=? AND o.status<>'voided'")   .get(user.id,user.outletId,d.businessDate) as any;
+   const sales=db.prepare("SELECT COALESCE(SUM(p.amount),0) as amount FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.outlet_id=? AND o.outlet_id=? AND p.method='cash' AND p.status='captured' AND date(p.created_at)=? AND o.status<>'voided'")     .get(user.id,user.outletId,d.businessDate) as any;
    const refunds=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_refunds WHERE user_id=? AND outlet_id=? AND method='cash' AND status='processed' AND date(created_at)=?").get(user.id,user.outletId,user.outletId,d.businessDate) as any;
    const entries=db.prepare("SELECT entry_type as type,COALESCE(SUM(amount),0) as amount FROM cashbook_entries WHERE user_id=? AND outlet_id=? AND entry_date=? GROUP BY entry_type").all(user.id,user.outletId,d.businessDate) as Array<{type:string;amount:number}>;
    const total=(type:string)=>entries.find(x=>x.type===type)?.amount||0;
