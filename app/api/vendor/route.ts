@@ -10,22 +10,22 @@ export async function POST(req:NextRequest){
  if(!canAccessArea(u,"procurement",true))return NextResponse.json({error:"Your workspace role does not have write access to procurement."},{status:403});
  let body:any;try{body=await req.json()}catch{return bad("Invalid JSON");}
  const a=body.action,d=body.data||{},id=()=>randomUUID();
- const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=?").get(key,u.id);
- const add=(table:string,cols:string[],vals:any[])=>{const x=id();db.prepare("INSERT INTO "+table+"(id,user_id,"+cols.join(",")+") VALUES(?,?,"+cols.map(()=>"?").join(",")+")").run(x,u.id,...vals);return x;};
+ const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=? AND outlet_id=?").get(key,u.id,u.outletId);
+ const add=(table:string,cols:string[],vals:any[])=>{const x=id();db.prepare("INSERT INTO "+table+"(id,user_id,outlet_id,"+cols.join(",")+") VALUES(?,?,?,"+cols.map(()=>"?").join(",")+")") .run(x,u.id,u.outletId,...vals);return x;};
  const supplier=z.string().uuid(),date=z.string().date();
  if(a==="quote"){
   const p=z.object({supplierId:supplier,itemId:z.string().uuid(),quoteDate:date,validUntil:date.optional(),unitPrice:z.number().nonnegative(),minimumOrderQty:z.number().positive().default(1),deliveryDays:z.number().nonnegative().default(0),qualityScore:z.number().min(0).max(5).default(3),paymentTermsDays:z.number().int().min(0).max(365).default(0),freightCost:z.number().nonnegative().default(0),notes:z.string().max(500).optional()}).safeParse(d);
-  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Vendor/item not found",404);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Vendor/item not found",404);
   return NextResponse.json({id:add("vendor_quotes",["supplier_id","item_id","quote_date","valid_until","unit_price","minimum_order_qty","delivery_days","quality_score","payment_terms_days","freight_cost","notes"],[x.supplierId,x.itemId,x.quoteDate,x.validUntil||null,x.unitPrice,x.minimumOrderQty,x.deliveryDays,x.qualityScore,x.paymentTermsDays,x.freightCost,x.notes||null])},{status:201});
  }
  if(a==="requisition"){
   const p=z.object({requestNumber:z.string().min(1),requestedBy:z.string().min(1),department:z.string().min(1),neededBy:date,businessJustification:z.string().min(5),priority:z.enum(["low","normal","high","urgent"]).default("normal"),lines:z.array(z.object({itemId:z.string().uuid(),quantity:z.number().positive(),estimatedUnitCost:z.number().nonnegative()})).min(1)}).safeParse(d);
   if(!p.success)return bad(p.error.issues[0].message);const x=p.data,total=x.lines.reduce((s,l)=>s+l.quantity*l.estimatedUnitCost,0),rid=id();
-  try{db.transaction(()=>{for(const l of x.lines)if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(l.itemId,u.id))throw Error("Item not found");db.prepare("INSERT INTO procurement_requisitions(id,user_id,request_number,requested_by,department,needed_by,business_justification,priority,estimated_total) VALUES(?,?,?,?,?,?,?,?,?)").run(rid,u.id,x.requestNumber,x.requestedBy,x.department,x.neededBy,x.businessJustification,x.priority,total);for(const l of x.lines)db.prepare("INSERT INTO procurement_requisition_lines(id,requisition_id,item_id,quantity,estimated_unit_cost) VALUES(?,?,?,?,?)").run(id(),rid,l.itemId,l.quantity,l.estimatedUnitCost)})();return NextResponse.json({id:rid,total,status:"pending"},{status:201})}catch(e){return bad(e instanceof Error?e.message:"Requisition failed",409)}
+  try{db.transaction(()=>{for(const l of x.lines)if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(l.itemId,u.id,u.outletId))throw Error("Item not found");db.prepare("INSERT INTO procurement_requisitions(id,user_id,outlet_id,request_number,requested_by,department,needed_by,business_justification,priority,estimated_total) VALUES(?,?,?,?,?,?,?,?,?,?)").run(rid,u.id,u.outletId,x.requestNumber,x.requestedBy,x.department,x.neededBy,x.businessJustification,x.priority,total);for(const l of x.lines)db.prepare("INSERT INTO procurement_requisition_lines(id,requisition_id,item_id,quantity,estimated_unit_cost) VALUES(?,?,?,?,?)").run(id(),rid,l.itemId,l.quantity,l.estimatedUnitCost)})();return NextResponse.json({id:rid,total,status:"pending"},{status:201})}catch(e){return bad(e instanceof Error?e.message:"Requisition failed",409)}
  }
  if(a==="requisition-decision"){
   const status=d.status;if(!["approved","rejected"].includes(status)||!own("procurement_requisitions",d.id))return bad("Invalid requisition",404);
-  const r=db.prepare("UPDATE procurement_requisitions SET status=?,approved_by=?,approved_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='pending'").run(status,String(d.approvedBy||u.id),d.id,u.id);return r.changes?NextResponse.json({ok:true,status}):bad("Already processed",409);
+  const r=db.prepare("UPDATE procurement_requisitions SET status=?,approved_by=?,approved_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=? AND status='pending'").run(status,String(d.approvedBy||u.id),d.id,u.id,u.outletId);return r.changes?NextResponse.json({ok:true,status}):bad("Already processed",409);
  }
  if(a==="negotiation"){
   const p=z.object({supplierId:supplier,itemId:z.string().uuid().optional(),negotiationDate:date,round:z.number().int().min(1).default(1),quotedPrice:z.number().nonnegative(),targetPrice:z.number().nonnegative().optional(),agreedPrice:z.number().nonnegative().optional(),discountPercent:z.number().min(0).max(100).default(0),terms:z.string().max(500).optional(),nextAction:z.string().max(300).optional(),status:z.enum(["open","agreed","rejected","on_hold"]).default("open")}).safeParse(d);
@@ -39,7 +39,7 @@ export async function POST(req:NextRequest){
  }
  if(a==="payment"){
   const amount=Number(d.amount);if(!own("vendor_payables",String(d.id))||!Number.isFinite(amount)||amount<=0)return bad("Invalid payment");
-  try{const out=db.transaction(()=>{const p=db.prepare("SELECT amount,paid_amount FROM vendor_payables WHERE id=? AND user_id=?").get(d.id,u.id) as any;if(amount>p.amount-p.paid_amount+1e-8)throw Error("Payment exceeds outstanding balance");const paid=p.paid_amount+amount;db.prepare("UPDATE vendor_payables SET paid_amount=?,status=? WHERE id=? AND user_id=?").run(paid,paid>=p.amount-1e-8?"paid":"part_paid",d.id,u.id);return {paidAmount:paid,outstanding:p.amount-paid}})();return NextResponse.json(out)}catch(e){return bad(e instanceof Error?e.message:"Payment failed",409)}
+  try{const out=db.transaction(()=>{const p=db.prepare("SELECT amount,paid_amount FROM vendor_payables WHERE id=? AND user_id=? AND outlet_id=?").get(d.id,u.id,u.outletId) as any;if(amount>p.amount-p.paid_amount+1e-8)throw Error("Payment exceeds outstanding balance");const paid=p.paid_amount+amount;db.prepare("UPDATE vendor_payables SET paid_amount=?,status=? WHERE id=? AND user_id=? AND outlet_id=?").run(paid,paid>=p.amount-1e-8?"paid":"part_paid",d.id,u.id,u.outletId);return {paidAmount:paid,outstanding:p.amount-paid}})();return NextResponse.json(out)}catch(e){return bad(e instanceof Error?e.message:"Payment failed",409)}
  }
  if(a==="scorecard"){
   const p=z.object({supplierId:supplier,periodStart:date,periodEnd:date,priceScore:z.number().min(0).max(100),qualityScore:z.number().min(0).max(100),deliveryScore:z.number().min(0).max(100),serviceScore:z.number().min(0).max(100),complianceScore:z.number().min(0).max(100),weights:z.object({price:z.number().nonnegative(),quality:z.number().nonnegative(),delivery:z.number().nonnegative(),service:z.number().nonnegative(),compliance:z.number().nonnegative()}),comments:z.string().max(1000).optional()}).safeParse(d);
@@ -54,7 +54,7 @@ export async function POST(req:NextRequest){
  }
  if(a==="alternate"){
   const p=z.object({itemId:z.string().uuid(),primarySupplierId:supplier,alternateSupplierId:supplier,priority:z.number().int().min(1).default(1),notes:z.string().optional()}).safeParse(d);
-  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(x.primarySupplierId===x.alternateSupplierId||!own("suppliers",x.primarySupplierId)||!own("suppliers",x.alternateSupplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Invalid alternate vendor mapping");
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(x.primarySupplierId===x.alternateSupplierId||!own("suppliers",x.primarySupplierId)||!own("suppliers",x.alternateSupplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Invalid alternate vendor mapping");
   return NextResponse.json({id:add("vendor_alternates",["item_id","primary_supplier_id","alternate_supplier_id","priority","notes"],[x.itemId,x.primarySupplierId,x.alternateSupplierId,x.priority,x.notes||null])},{status:201});
  }
  if(a==="market-price"){
@@ -70,9 +70,9 @@ export async function POST(req:NextRequest){
 export async function GET(){
  const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
  if(!canAccessArea(u,"procurement",false))return NextResponse.json({error:"Your workspace role does not have read access to procurement."},{status:403});
- const q=(sql:string)=>db.prepare(sql).all(u.id);
+ const q=(sql:string)=>db.prepare(sql) .all(u.id,u.outletId);
  return NextResponse.json({
- requisitions:q("SELECT * FROM procurement_requisitions WHERE user_id=? ORDER BY created_at DESC"),
+ requisitions:q("SELECT * FROM procurement_requisitions WHERE user_id=? AND outlet_id=? ORDER BY created_at DESC"),
  quotes:db.prepare("SELECT q.*,s.name supplierName,i.name itemName FROM vendor_quotes q JOIN suppliers s ON s.id=q.supplier_id JOIN inventory_items i ON i.id=q.item_id WHERE q.user_id=? ORDER BY q.quote_date DESC").all(u.id),
  negotiations:db.prepare("SELECT n.*,s.name supplierName,i.name itemName FROM vendor_negotiations n JOIN suppliers s ON s.id=n.supplier_id LEFT JOIN inventory_items i ON i.id=n.item_id WHERE n.user_id=? ORDER BY n.negotiation_date DESC").all(u.id),
  payables:db.prepare("SELECT p.*,s.name supplierName FROM vendor_payables p JOIN suppliers s ON s.id=p.supplier_id WHERE p.user_id=? ORDER BY p.due_date").all(u.id),
