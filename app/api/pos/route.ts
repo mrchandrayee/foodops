@@ -14,7 +14,7 @@ export async function GET(){
  const recipes=db.prepare(`SELECT r.id,r.menu_item_id as menuItemId,r.version,r.yield_quantity as yieldQuantity,r.instructions,
  l.item_id as itemId,i.name as ingredientName,i.unit,l.quantity
  FROM recipes r JOIN recipe_lines l ON l.recipe_id=r.id JOIN inventory_items i ON i.id=l.item_id
- WHERE r.user_id=? AND r.outlet_id=? AND i.outlet_id=? AND r.active=1 ORDER BY r.created_at DESC`).all(user.id);
+ WHERE r.user_id=? AND r.outlet_id=? AND i.outlet_id=? AND r.active=1 ORDER BY r.created_at DESC`).all(user.id,user.outletId,user.outletId);
  const orders=db.prepare(`SELECT o.id,o.order_number as orderNumber,o.channel,o.status,o.payment_status as paymentStatus,o.subtotal,o.created_at as createdAt,
  COALESCE((SELECT SUM(p.amount) FROM sales_payments p WHERE p.order_id=o.id AND p.user_id=o.user_id AND p.status='captured'),0) as paidAmount,
  COALESCE((SELECT SUM(r.amount) FROM sales_refunds r WHERE r.order_id=o.id AND r.user_id=o.user_id AND r.status='processed'),0) as refundedAmount,
@@ -163,7 +163,7 @@ export async function POST(req:NextRequest){
   const d=p.data;
   try{
    const result=db.transaction(()=>{
-    const order=db.prepare("SELECT id,order_number as orderNumber,status,payment_status as paymentStatus FROM sales_orders WHERE id=? AND user_id=?").get(d.orderId,user.id) as any;
+    const order=db.prepare("SELECT id,order_number as orderNumber,status,payment_status as paymentStatus FROM sales_orders WHERE id=? AND user_id=? AND outlet_id=?").get(d.orderId,user.id,user.outletId) as any;
     if(!order)throw new Error("Order not found.");
     if(order.paymentStatus!=="pending")throw new Error("A paid or partially paid order cannot be voided. Use the refund workflow.");
     if(!["confirmed"].includes(order.status))throw new Error("Only unserved confirmed orders can be voided.");
