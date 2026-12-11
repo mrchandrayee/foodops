@@ -2,12 +2,13 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {z} from "zod";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {expenseInput,cashbookInput,cashClosingInput,calculateCashExpected,calculateCashVariance} from "@/lib/engines/finance";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"finance",false))return NextResponse.json({error:"Your workspace role does not have read access to finance."},{status:403});
  const from=req.nextUrl.searchParams.get("from")||new Date().toISOString().slice(0,8)+"01";
  const to=req.nextUrl.searchParams.get("to")||new Date().toISOString().slice(0,10);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return fail("Invalid report date range.");
@@ -36,6 +37,7 @@ export async function GET(req:NextRequest){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"finance",true))return NextResponse.json({error:"Your workspace role does not have write access to finance."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
 
