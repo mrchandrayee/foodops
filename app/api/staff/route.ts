@@ -20,7 +20,6 @@ export async function GET(req:NextRequest){
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
  if(!canAccessArea(user,"staff",true))return NextResponse.json({error:"Your workspace role does not have write access to staff."},{status:403});
- if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="staff"){
   const p=staffInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid staff details");
