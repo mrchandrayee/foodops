@@ -64,7 +64,7 @@ The Compose configuration stores SQLite data in a persistent Docker named volume
 |---|---|
 | `SESSION_SECRET` | Required strong signing secret; use a random value of 32+ characters |
 | `DATABASE_PATH` | SQLite file path; defaults to `./storage/foodops.sqlite` |
-| `ALLOW_SIGNUPS` | Set `false` to disable public account registration |
+| `ALLOW_SIGNUPS` | Set `false` to disable public account registration |\n| `RESEND_API_KEY` | Optional Resend API key for sending workspace invitation emails |\n| `EMAIL_FROM` | Verified sender address used by Resend (for example `FoodOps <noreply@example.com>`) |\n| `APP_URL` | Public application URL used to build invitation links (for example `https://foodops.example.com`) |
 
 Never commit `.env`, `.env.local`, database files, credentials, API tokens or private keys.
 
