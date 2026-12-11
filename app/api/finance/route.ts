@@ -63,8 +63,8 @@ export async function POST(req:NextRequest){
   const result=db.transaction(()=>{
    const existing=db.prepare("SELECT id FROM daily_cash_closings WHERE user_id=? AND outlet_id=? AND business_date=?") .get(user.id,user.outletId,d.businessDate);
    if(existing)throw new Error("This business date is already closed. Reopen through an audited correction workflow.");
-   const sales=db.prepare("SELECT COALESCE(SUM(p.amount),0) as amount FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.outlet_id=? AND o.outlet_id=? AND p.method='cash' AND p.status='captured' AND date(p.created_at)=? AND o.status<>'voided'")     .get(user.id,user.outletId,d.businessDate) as any;
-   const refunds=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_refunds WHERE user_id=? AND outlet_id=? AND method='cash' AND status='processed' AND date(created_at)=?").get(user.id,user.outletId,user.outletId,d.businessDate) as any;
+   const sales=db.prepare("SELECT COALESCE(SUM(p.amount),0) as amount FROM sales_payments p JOIN sales_orders o ON o.id=p.order_id WHERE p.user_id=? AND p.outlet_id=? AND o.outlet_id=? AND p.method='cash' AND p.status='captured' AND date(p.created_at)=? AND o.status<>'voided'")     .get(user.id,user.outletId,user.outletId,d.businessDate) as any;
+   const refunds=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_refunds WHERE user_id=? AND outlet_id=? AND method='cash' AND status='processed' AND date(created_at)=?").get(user.id,user.outletId,d.businessDate) as any;
    const entries=db.prepare("SELECT entry_type as type,COALESCE(SUM(amount),0) as amount FROM cashbook_entries WHERE user_id=? AND outlet_id=? AND entry_date=? GROUP BY entry_type").all(user.id,user.outletId,d.businessDate) as Array<{type:string;amount:number}>;
    const total=(type:string)=>entries.find(x=>x.type===type)?.amount||0;
    const expected=calculateCashExpected({openingFloat:d.openingFloat,cashSales:sales.amount,cashIn:total("cash_in"),cashOut:total("cash_out"),cashRefunds:refunds.amount,bankDeposits:total("bank_deposit"),bankWithdrawals:total("bank_withdrawal")});
