@@ -16,7 +16,7 @@ export async function GET(){
  const visits=db.prepare("SELECT v.*,c.full_name customerName FROM crm_visits v JOIN crm_customers c ON c.id=v.customer_id WHERE v.user_id=? AND v.outlet_id=? ORDER BY v.visit_date DESC LIMIT 500").all(uid,user.outletId);
  const feedback=db.prepare("SELECT f.*,c.full_name customerName FROM crm_feedback f LEFT JOIN crm_customers c ON c.id=f.customer_id WHERE f.user_id=? AND f.outlet_id=? ORDER BY f.feedback_date DESC LIMIT 500").all(uid,user.outletId);
  const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid,user.outletId);
- const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid);
+ const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid,user.outletId);
  const loyalty=db.prepare("SELECT l.*,c.full_name customerName FROM crm_loyalty_ledger l JOIN crm_customers c ON c.id=l.customer_id WHERE l.user_id=? AND l.outlet_id=? ORDER BY l.created_at DESC LIMIT 500").all(uid);
  const spend=db.prepare("SELECT * FROM crm_marketing_spend WHERE user_id=? AND outlet_id=? ORDER BY period DESC").all(uid);
  const totalSpend=(customers as any[]).reduce((s,c)=>s+Number(c.totalSpend||0),0);
@@ -84,7 +84,7 @@ export async function PATCH(req:NextRequest){
  }
  if(b.type==="feedback"){
   if(!["open","in_progress","closed"].includes(status))return fail("Invalid feedback status");
-  const result=db.prepare("UPDATE crm_feedback SET status=?,action_taken=?,owner=?,response_text=?,resolved_at=CASE WHEN ?='closed' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=? AND user_id=? AND outlet_id=?").run(status,str(b.actionTaken)||null,str(b.owner)||null,str(b.responseText)||null,status,id,uid);
+  const result=db.prepare("UPDATE crm_feedback SET status=?,action_taken=?,owner=?,response_text=?,resolved_at=CASE WHEN ?='closed' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=? AND user_id=? AND outlet_id=?").run(status,str(b.actionTaken)||null,str(b.owner)||null,str(b.responseText)||null,status,id,uid,user.outletId);
   return result.changes?NextResponse.json({ok:true}):fail("Feedback not found",404);
  }
  if(b.type==="offer"){
