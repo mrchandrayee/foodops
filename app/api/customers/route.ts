@@ -24,7 +24,7 @@ export async function GET(){
  const npsRows=(feedback as any[]).filter(f=>f.nps_score!==null);
  const promoters=npsRows.filter(f=>f.nps_score>=9).length, detractors=npsRows.filter(f=>f.nps_score<=6).length;
  const totalMarketing=(spend as any[]).reduce((s,x)=>s+x.spend,0),newCustomers=(spend as any[]).reduce((s,x)=>s+x.new_customers,0);
- const visitsByMonth=db.prepare("SELECT substr(visit_date,1,7) month,COUNT(*) visits,SUM(order_value) revenue FROM crm_visits WHERE user_id=? AND outlet_id=? GROUP BY substr(visit_date,1,7) ORDER BY month DESC LIMIT 12").all(uid);
+ const visitsByMonth=db.prepare("SELECT substr(visit_date,1,7) month,COUNT(*) visits,SUM(order_value) revenue FROM crm_visits WHERE user_id=? AND outlet_id=? GROUP BY substr(visit_date,1,7) ORDER BY month DESC LIMIT 12").all(uid,user.outletId);
  return NextResponse.json({customers,visits,feedback,complaints,offers,loyalty,spend,visitsByMonth,summary:{totalCustomers:(customers as any[]).length,totalVisits:(visits as any[]).length,totalSpend,averageRating:Number(avgRating.toFixed(2)),loyaltyMembers:(customers as any[]).filter(c=>c.loyaltyPoints>0).length,repeatCustomers:(customers as any[]).filter(c=>c.totalVisits>1).length,repeatRate:(customers as any[]).length?((customers as any[]).filter(c=>c.totalVisits>1).length/(customers as any[]).length)*100:0,openComplaints:(complaints as any[]).filter(c=>c.status==="open"||c.status==="in_progress").length,nps:npsRows.length?Math.round((promoters-detractors)/npsRows.length*100):0,cac:newCustomers?totalMarketing/newCustomers:0,clv:(customers as any[]).length?totalSpend/(customers as any[]).length:0}});
 }
 export async function POST(req:NextRequest){
