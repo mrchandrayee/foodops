@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {z} from "zod";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {inventoryItemInput,stockMovementInput,applyInventoryMovement,inventoryValuation} from "@/lib/engines/inventory";
 import {allocateFefo} from "@/lib/engines/batches";
 import {calculateConsumption,calculateFifoValuation,calculateStockAging,classifyInventoryABC,calculateStockVariance,calculateReorderPlan} from "@/lib/engines/inventory-reports";
@@ -10,6 +10,7 @@ export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"inventory",false))return NextResponse.json({error:"Your workspace role does not have read access to inventory."},{status:403});
  const items=db.prepare("SELECT id,sku,name,category,unit,reorder_level as reorderLevel,current_quantity as currentQuantity,average_unit_cost as averageUnitCost,created_at as createdAt,updated_at as updatedAt FROM inventory_items WHERE user_id=? ORDER BY name").all(user.id) as any[];
  const movements=db.prepare("SELECT m.id,m.item_id as itemId,i.name as itemName,m.movement_type as type,m.quantity,m.unit_cost as unitCost,m.quantity_after as quantityAfter,m.value,m.reference,m.batch_code as batchCode,m.expiry_date as expiryDate,m.notes,m.created_at as createdAt FROM inventory_movements m JOIN inventory_items i ON i.id=m.item_id WHERE m.user_id=? ORDER BY m.created_at DESC LIMIT 200").all(user.id);
  const batches=db.prepare("SELECT b.id,b.item_id as itemId,i.name as itemName,i.unit,b.batch_code as batchCode,b.received_date as receivedDate,b.expiry_date as expiryDate,b.received_quantity as receivedQuantity,b.remaining_quantity as remainingQuantity,b.unit_cost as unitCost,b.source_reference as sourceReference FROM inventory_batches b JOIN inventory_items i ON i.id=b.item_id WHERE b.user_id=? AND b.remaining_quantity>0 ORDER BY CASE WHEN b.expiry_date IS NULL THEN 1 ELSE 0 END,b.expiry_date,b.received_date").all(user.id) as any[];
@@ -36,6 +37,7 @@ const itemAction=z.object({action:z.literal("item"),data:inventoryItemInput});
 const movementAction=z.object({action:z.literal("movement"),data:stockMovementInput});
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"inventory",true))return NextResponse.json({error:"Your workspace role does not have write access to inventory."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:unknown;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  const item=itemAction.safeParse(raw);
