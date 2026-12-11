@@ -27,7 +27,8 @@ export async function GET(){
  return NextResponse.json({customers,visits,feedback,complaints,offers,loyalty,spend,visitsByMonth,summary:{totalCustomers:(customers as any[]).length,totalVisits:(visits as any[]).length,totalSpend,averageRating:Number(avgRating.toFixed(2)),loyaltyMembers:(customers as any[]).filter(c=>c.loyaltyPoints>0).length,repeatCustomers:(customers as any[]).filter(c=>c.totalVisits>1).length,repeatRate:(customers as any[]).length?((customers as any[]).filter(c=>c.totalVisits>1).length/(customers as any[]).length)*100:0,openComplaints:(complaints as any[]).filter(c=>c.status==="open"||c.status==="in_progress").length,nps:npsRows.length?Math.round((promoters-detractors)/npsRows.length*100):0,cac:newCustomers?totalMarketing/newCustomers:0,clv:(customers as any[]).length?totalSpend/(customers as any[]).length:0}});
 }
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let body:any;try{body=await req.json()}catch{return fail("Invalid JSON body")}
  const a=str(body.action),d=body.data||{},uid=user.id,id=randomUUID();
  try{
@@ -71,7 +72,8 @@ export async function POST(req:NextRequest){
  }catch(e:any){if(String(e?.message||"").includes("UNIQUE"))return fail("Customer code or phone already exists in this workspace",409);return fail("Could not save CRM record",500)}
 }
 export async function PATCH(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let b:any;try{b=await req.json()}catch{return fail("Invalid JSON body")}
  const id=str(b.id),status=str(b.status),uid=user.id;
  if(b.type==="complaint"){
