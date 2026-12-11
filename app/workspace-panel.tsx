@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import {Building2,Users,MapPin,Plus,Copy,RefreshCw,ShieldCheck,X} from "lucide-react";
 type WorkspaceData={organization:{id:string;name:string};current:{role:string};memberships:{id:string;name:string;role:string}[];outlets:{id:string;name:string;code:string;city?:string;status:string}[];members:{membershipId:string;userId:string;name:string;email:string;role:string;status:string}[];invitations:{id:string;email:string;role:string;expiresAt:number}[]};
 export default function WorkspacePanel(){
- const [open,setOpen]=useState(false),[data,setData]=useState<WorkspaceData|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[invite,setInvite]=useState({email:"",role:"staff"}),[outlet,setOutlet]=useState({name:"",code:"",city:""}),[token,setToken]=useState(""),[newToken,setNewToken]=useState("");
+ const [open,setOpen]=useState(false),[data,setData]=useState<WorkspaceData|null>(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[invite,setInvite]=useState({email:"",role:"staff"}),[outlet,setOutlet]=useState({name:"",code:"",city:""}),[token,setToken]=useState(""),[newToken,setNewToken]=useState(""),[emailSent,setEmailSent]=useState(false);
  async function api(url:string,body?:unknown){const r=await fetch(url,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d}
  async function load(){try{setData(await api("/api/workspace"));setError("")}catch(e:any){setError(e.message)}}
  useEffect(()=>{if(open)load()},[open]);
