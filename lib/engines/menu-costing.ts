@@ -238,6 +238,9 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Music/PPL & Novex License Tracker":
     case "Signage & Outdoor Ad License Tracker":
     case "Miscellaneous Local Body Compliance Checklist": return runLegalInsuranceTool(toolName,input);
+    case "Month-by-Month Cash Burn Rate Tracker (Month 1-6)":
+    case "Break-even Countdown Dashboard":
+    case "Early-stage Funding/Investor Tracker": return runGrowthStrategyTool(toolName,input);
     case "Annual Growth Plan":
     case "Quarterly OKR Tracker":
     case "Revenue Target Planner":
