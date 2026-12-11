@@ -14,8 +14,8 @@ export async function GET(){
  const uid=user.id;
  const customers=db.prepare("SELECT c.*,COALESCE(v.visits,0) totalVisits,COALESCE(v.spend,0) totalSpend,v.lastVisit,COALESCE(l.points,0) loyaltyPoints FROM crm_customers c LEFT JOIN (SELECT customer_id,COUNT(*) visits,SUM(order_value) spend,MAX(visit_date) lastVisit FROM crm_visits WHERE user_id=? AND outlet_id=? GROUP BY customer_id) v ON v.customer_id=c.id LEFT JOIN (SELECT customer_id,SUM(points_delta) points FROM crm_loyalty_ledger WHERE user_id=? AND outlet_id=? GROUP BY customer_id) l ON l.customer_id=c.id WHERE c.user_id=? AND c.outlet_id=? ORDER BY c.created_at DESC").all(uid,user.outletId,uid,user.outletId,uid,user.outletId);
  const visits=db.prepare("SELECT v.*,c.full_name customerName FROM crm_visits v JOIN crm_customers c ON c.id=v.customer_id WHERE v.user_id=? AND v.outlet_id=? ORDER BY v.visit_date DESC LIMIT 500").all(uid,user.outletId);
- const feedback=db.prepare("SELECT f.*,c.full_name customerName FROM crm_feedback f LEFT JOIN crm_customers c ON c.id=f.customer_id WHERE f.user_id=? AND f.outlet_id=? ORDER BY f.feedback_date DESC LIMIT 500").all(uid);
- const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid);
+ const feedback=db.prepare("SELECT f.*,c.full_name customerName FROM crm_feedback f LEFT JOIN crm_customers c ON c.id=f.customer_id WHERE f.user_id=? AND f.outlet_id=? ORDER BY f.feedback_date DESC LIMIT 500").all(uid,user.outletId);
+ const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid,user.outletId);
  const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid);
  const loyalty=db.prepare("SELECT l.*,c.full_name customerName FROM crm_loyalty_ledger l JOIN crm_customers c ON c.id=l.customer_id WHERE l.user_id=? AND l.outlet_id=? ORDER BY l.created_at DESC LIMIT 500").all(uid);
  const spend=db.prepare("SELECT * FROM crm_marketing_spend WHERE user_id=? AND outlet_id=? ORDER BY period DESC").all(uid);
@@ -57,7 +57,7 @@ export async function POST(req:NextRequest){
    return NextResponse.json({id},{status:201});
   }
   if(a==="loyalty"){
-   const customerId=str(d.customerId),points=Math.trunc(num(d.pointsDelta));if(!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=?").get(customerId,uid)||!points||!str(d.reason))return fail("Choose a customer and enter non-zero points with a reason");
+   const customerId=str(d.customerId),points=Math.trunc(num(d.pointsDelta));if(!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=? AND outlet_id=?").get(customerId,uid,user.outletId)||!points||!str(d.reason))return fail("Choose a customer and enter non-zero points with a reason");
    const balance=(db.prepare("SELECT COALESCE(SUM(points_delta),0) n FROM crm_loyalty_ledger WHERE user_id=? AND outlet_id=? AND customer_id=?").get(uid,user.outletId,customerId) as any).n;if(balance+points<0)return fail("Points redemption exceeds the available balance");
    db.prepare("INSERT INTO crm_loyalty_ledger(id,user_id,outlet_id,customer_id,points_delta,reason,reference) VALUES(?,?,?,?,?,?,?)").run(id,uid,user.outletId,customerId,points,str(d.reason),str(d.reference)||null);return NextResponse.json({id},{status:201});
   }
