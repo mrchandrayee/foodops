@@ -516,3 +516,26 @@ for(const u of legacyUsers){
  insertMember.run("mem_"+u.id,orgId,u.id,"owner");
  insertOutlet.run("out_"+u.id,orgId,"Main Outlet","MAIN");
 }
+
+
+// Outlet ownership for operational data. Existing records are assigned to each
+// account's Main Outlet; subsequent API writes must always supply the session outlet.
+const OUTLET_SCOPED_TABLES = [
+ "records","inventory_items","inventory_movements","inventory_batches",
+ "menu_items","recipes","sales_orders","sales_order_stock_allocations","sales_payments",
+ "sales_refunds","finance_expenses","cashbook_entries","daily_cash_closings",
+ "food_safety_logs","food_safety_corrective_actions","food_safety_checklist_templates",
+ "food_safety_checklist_runs","tax_invoices","pos_audit_events","suppliers","purchase_orders",
+ "goods_receipts","procurement_requisitions","vendor_quotes","vendor_negotiations",
+ "vendor_payables","vendor_scorecards","purchase_returns","vendor_contracts","vendor_alternates",
+ "market_prices","sales_reconciliations","gst_transactions","staff_members","staff_attendance",
+ "staff_shifts","staff_leave_requests","staff_payroll_runs","staff_advances","fssai_licenses",
+ "fssai_documents","platform_order_entries","platform_payout_batches"
+] as const;
+for (const table of OUTLET_SCOPED_TABLES) {
+ const columns=db.prepare(`PRAGMA table_info(${table})`).all() as Array<{name:string}>;
+ if(!columns.length)continue;
+ if(!columns.some(column=>column.name==="outlet_id"))db.exec(`ALTER TABLE ${table} ADD COLUMN outlet_id TEXT REFERENCES outlets(id)`);
+ db.prepare(`UPDATE ${table} SET outlet_id=(SELECT o.id FROM organization_members m JOIN outlets o ON o.organization_id=m.organization_id WHERE m.user_id=${table}.user_id AND m.role='owner' ORDER BY o.created_at LIMIT 1) WHERE outlet_id IS NULL`).run();
+ db.exec(`CREATE INDEX IF NOT EXISTS ${table}_outlet_user_idx ON ${table}(user_id,outlet_id)`);
+}
