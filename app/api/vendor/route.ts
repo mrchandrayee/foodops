@@ -59,7 +59,7 @@ export async function POST(req:NextRequest){
  }
  if(a==="market-price"){
   const p=z.object({itemId:z.string().uuid(),sourceName:z.string().min(1),marketType:z.enum(["local","wholesale","online","mandi"]),observedDate:date,unitPrice:z.number().nonnegative(),marketLocation:z.string().optional(),notes:z.string().optional()}).safeParse(d);
-  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=?").get(x.itemId,u.id))return bad("Item not found",404);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Item not found",404);
   return NextResponse.json({id:add("market_prices",["item_id","source_name","market_type","observed_date","unit_price","market_location","notes"],[x.itemId,x.sourceName,x.marketType,x.observedDate,x.unitPrice,x.marketLocation||null,x.notes||null])},{status:201});
  }
  if(a==="bulk-savings"){
@@ -70,16 +70,16 @@ export async function POST(req:NextRequest){
 export async function GET(){
  const u=await getCurrentUser();if(!u)return bad("Authentication required",401);
  if(!canAccessArea(u,"procurement",false))return NextResponse.json({error:"Your workspace role does not have read access to procurement."},{status:403});
- const q=(sql:string)=>db.prepare(sql) .all(u.id,u.outletId);
+ const q=(sql:string)=>db.prepare(sql.replace("WHERE user_id=?","WHERE user_id=? AND outlet_id=?")).all(u.id,u.outletId);
  return NextResponse.json({
  requisitions:q("SELECT * FROM procurement_requisitions WHERE user_id=? AND outlet_id=? ORDER BY created_at DESC"),
- quotes:db.prepare("SELECT q.*,s.name supplierName,i.name itemName FROM vendor_quotes q JOIN suppliers s ON s.id=q.supplier_id JOIN inventory_items i ON i.id=q.item_id WHERE q.user_id=? ORDER BY q.quote_date DESC").all(u.id),
- negotiations:db.prepare("SELECT n.*,s.name supplierName,i.name itemName FROM vendor_negotiations n JOIN suppliers s ON s.id=n.supplier_id LEFT JOIN inventory_items i ON i.id=n.item_id WHERE n.user_id=? ORDER BY n.negotiation_date DESC").all(u.id),
- payables:db.prepare("SELECT p.*,s.name supplierName FROM vendor_payables p JOIN suppliers s ON s.id=p.supplier_id WHERE p.user_id=? ORDER BY p.due_date").all(u.id),
- scorecards:db.prepare("SELECT v.*,s.name supplierName FROM vendor_scorecards v JOIN suppliers s ON s.id=v.supplier_id WHERE v.user_id=? ORDER BY v.period_end DESC").all(u.id),
- contracts:db.prepare("SELECT c.*,s.name supplierName FROM vendor_contracts c JOIN suppliers s ON s.id=c.supplier_id WHERE c.user_id=? ORDER BY c.end_date").all(u.id),
- returns:db.prepare("SELECT r.*,s.name supplierName FROM purchase_returns r JOIN suppliers s ON s.id=r.supplier_id WHERE r.user_id=? ORDER BY r.return_date DESC").all(u.id),
- alternates:db.prepare("SELECT a.*,i.name itemName,p.name primaryVendor,x.name alternateVendor FROM vendor_alternates a JOIN inventory_items i ON i.id=a.item_id JOIN suppliers p ON p.id=a.primary_supplier_id JOIN suppliers x ON x.id=a.alternate_supplier_id WHERE a.user_id=? ORDER BY i.name,a.priority").all(u.id),
- marketPrices:db.prepare("SELECT m.*,i.name itemName FROM market_prices m JOIN inventory_items i ON i.id=m.item_id WHERE m.user_id=? ORDER BY m.observed_date DESC").all(u.id)
+ quotes:db.prepare("SELECT q.*,s.name supplierName,i.name itemName FROM vendor_quotes q JOIN suppliers s ON s.id=q.supplier_id JOIN inventory_items i ON i.id=q.item_id WHERE q.user_id=? AND q.outlet_id=? ORDER BY q.quote_date DESC").all(u.id,u.outletId),
+ negotiations:db.prepare("SELECT n.*,s.name supplierName,i.name itemName FROM vendor_negotiations n JOIN suppliers s ON s.id=n.supplier_id LEFT JOIN inventory_items i ON i.id=n.item_id WHERE n.user_id=? AND n.outlet_id=? ORDER BY n.negotiation_date DESC").all(u.id,u.outletId),
+ payables:db.prepare("SELECT p.*,s.name supplierName FROM vendor_payables p JOIN suppliers s ON s.id=p.supplier_id WHERE p.user_id=? AND p.outlet_id=? ORDER BY p.due_date").all(u.id,u.outletId),
+ scorecards:db.prepare("SELECT v.*,s.name supplierName FROM vendor_scorecards v JOIN suppliers s ON s.id=v.supplier_id WHERE v.user_id=? AND v.outlet_id=? ORDER BY v.period_end DESC").all(u.id,u.outletId),
+ contracts:db.prepare("SELECT c.*,s.name supplierName FROM vendor_contracts c JOIN suppliers s ON s.id=c.supplier_id WHERE c.user_id=? AND c.outlet_id=? ORDER BY c.end_date").all(u.id,u.outletId),
+ returns:db.prepare("SELECT r.*,s.name supplierName FROM purchase_returns r JOIN suppliers s ON s.id=r.supplier_id WHERE r.user_id=? AND r.outlet_id=? ORDER BY r.return_date DESC").all(u.id,u.outletId),
+ alternates:db.prepare("SELECT a.*,i.name itemName,p.name primaryVendor,x.name alternateVendor FROM vendor_alternates a JOIN inventory_items i ON i.id=a.item_id JOIN suppliers p ON p.id=a.primary_supplier_id JOIN suppliers x ON x.id=a.alternate_supplier_id WHERE a.user_id=? AND a.outlet_id=? ORDER BY i.name,a.priority").all(u.id,u.outletId),
+ marketPrices:db.prepare("SELECT m.*,i.name itemName FROM market_prices m JOIN inventory_items i ON i.id=m.item_id WHERE m.user_id=? AND m.outlet_id=? ORDER BY m.observed_date DESC").all(u.id,u.outletId)
  });
 }
