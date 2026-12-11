@@ -1,7 +1,7 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {menuItemInput,recipeInput,posOrderInput,paymentInput,refundInput,voidOrderInput,calculateOrderLines,aggregateRecipeDepletion} from "@/lib/engines/pos";
 import {allocateFefo} from "@/lib/engines/batches";
 export const runtime="nodejs";
@@ -9,6 +9,7 @@ const fail=(message:string,status=400)=>NextResponse.json({error:message},{statu
 
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"pos",false))return NextResponse.json({error:"Your workspace role does not have read access to pos."},{status:403});
  const menu=db.prepare("SELECT id,sku,name,description,price,active,created_at as createdAt FROM menu_items WHERE user_id=? ORDER BY name").all(user.id);
  const recipes=db.prepare(`SELECT r.id,r.menu_item_id as menuItemId,r.version,r.yield_quantity as yieldQuantity,r.instructions,
  l.item_id as itemId,i.name as ingredientName,i.unit,l.quantity
@@ -29,6 +30,7 @@ export async function GET(){
 
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"pos",true))return NextResponse.json({error:"Your workspace role does not have write access to pos."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="menu-item"){
