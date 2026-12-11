@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import "@/lib/customer-db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 export const runtime="nodejs";
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
 const num=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
@@ -10,6 +10,7 @@ const str=(v:unknown)=>String(v??"").trim();
 const isoDate=(v:unknown)=>/^\d{4}-\d{2}-\d{2}/.test(str(v));
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"customers",false))return NextResponse.json({error:"Your workspace role does not have read access to customers."},{status:403});
  const uid=user.id;
  const customers=db.prepare("SELECT c.*,COALESCE(v.visits,0) totalVisits,COALESCE(v.spend,0) totalSpend,v.lastVisit,COALESCE(l.points,0) loyaltyPoints FROM crm_customers c LEFT JOIN (SELECT customer_id,COUNT(*) visits,SUM(order_value) spend,MAX(visit_date) lastVisit FROM crm_visits WHERE user_id=? GROUP BY customer_id) v ON v.customer_id=c.id LEFT JOIN (SELECT customer_id,SUM(points_delta) points FROM crm_loyalty_ledger WHERE user_id=? GROUP BY customer_id) l ON l.customer_id=c.id WHERE c.user_id=? ORDER BY c.created_at DESC").all(uid,uid,uid);
  const visits=db.prepare("SELECT v.*,c.full_name customerName FROM crm_visits v JOIN crm_customers c ON c.id=v.customer_id WHERE v.user_id=? ORDER BY v.visit_date DESC LIMIT 500").all(uid);
@@ -28,6 +29,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"customers",true))return NextResponse.json({error:"Your workspace role does not have write access to customers."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let body:any;try{body=await req.json()}catch{return fail("Invalid JSON body")}
  const a=str(body.action),d=body.data||{},uid=user.id,id=randomUUID();
@@ -73,6 +75,7 @@ export async function POST(req:NextRequest){
 }
 export async function PATCH(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"customers",true))return NextResponse.json({error:"Your workspace role does not have write access to customers."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let b:any;try{b=await req.json()}catch{return fail("Invalid JSON body")}
  const id=str(b.id),status=str(b.status),uid=user.id;
