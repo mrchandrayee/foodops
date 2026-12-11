@@ -38,3 +38,19 @@ export async function getCurrentUser():Promise<User|null>{
  }catch{return null;}
 }
 export async function destroySession(){const token=(await cookies()).get(COOKIE)?.value;if(token){try{const {payload}=await jwtVerify(token,getSessionSecret());db.prepare("DELETE FROM sessions WHERE id=?").run(String(payload.sid));}catch{}}(await cookies()).delete(COOKIE);}
+
+
+export type WorkspaceArea="inventory"|"pos"|"staff"|"finance"|"procurement"|"customers"|"foodSafety"|"gst"|"platforms"|"tax";
+const ROLE_ACCESS:Record<string,{read:WorkspaceArea[];write:WorkspaceArea[]}> = {
+ owner:{read:["inventory","pos","staff","finance","procurement","customers","foodSafety","gst","platforms","tax"],write:["inventory","pos","staff","finance","procurement","customers","foodSafety","gst","platforms","tax"]},
+ admin:{read:["inventory","pos","staff","finance","procurement","customers","foodSafety","gst","platforms","tax"],write:["inventory","pos","staff","finance","procurement","customers","foodSafety","gst","platforms","tax"]},
+ manager:{read:["inventory","pos","staff","procurement","customers","foodSafety"],write:["inventory","pos","staff","procurement","customers","foodSafety"]},
+ accountant:{read:["finance","gst","platforms","tax"],write:["finance","gst","platforms","tax"]},
+ inventory_manager:{read:["inventory","procurement"],write:["inventory","procurement"]},
+ staff:{read:["pos","customers","foodSafety"],write:["pos","foodSafety"]},
+ viewer:{read:["inventory","pos","staff","finance","procurement","customers","foodSafety","gst","platforms","tax"],write:[]}
+};
+export function canAccessArea(user:Pick<User,"role">,area:WorkspaceArea,write=false){
+ const policy=ROLE_ACCESS[user.role]||ROLE_ACCESS.viewer;
+ return (write?policy.write:policy.read).includes(area);
+}
