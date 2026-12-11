@@ -18,7 +18,7 @@ export async function GET(){
  const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id AND c.user_id=x.user_id AND c.outlet_id=x.outlet_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid,user.outletId);
  const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id AND c.user_id=o.user_id AND c.outlet_id=o.outlet_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid,user.outletId);
  const loyalty=db.prepare("SELECT l.*,c.full_name customerName FROM crm_loyalty_ledger l JOIN crm_customers c ON c.id=l.customer_id AND c.user_id=l.user_id AND c.outlet_id=l.outlet_id WHERE l.user_id=? AND l.outlet_id=? ORDER BY l.created_at DESC LIMIT 500").all(uid,user.outletId);
- const spend=db.prepare("SELECT * FROM crm_marketing_spend WHERE user_id=? AND outlet_id=? ORDER BY period DESC").all(uid);
+ const spend=db.prepare("SELECT * FROM crm_marketing_spend WHERE user_id=? AND outlet_id=? ORDER BY period DESC").all(uid,user.outletId);
  const totalSpend=(customers as any[]).reduce((s,c)=>s+Number(c.totalSpend||0),0);
  const avgRating=(feedback as any[]).length?(feedback as any[]).reduce((s,f)=>s+f.rating,0)/(feedback as any[]).length:0;
  const npsRows=(feedback as any[]).filter(f=>f.nps_score!==null);
