@@ -13,11 +13,11 @@ export async function GET(){
  if(!canAccessArea(user,"customers",false))return NextResponse.json({error:"Your workspace role does not have read access to customers."},{status:403});
  const uid=user.id;
  const customers=db.prepare("SELECT c.*,COALESCE(v.visits,0) totalVisits,COALESCE(v.spend,0) totalSpend,v.lastVisit,COALESCE(l.points,0) loyaltyPoints FROM crm_customers c LEFT JOIN (SELECT customer_id,COUNT(*) visits,SUM(order_value) spend,MAX(visit_date) lastVisit FROM crm_visits WHERE user_id=? AND outlet_id=? GROUP BY customer_id) v ON v.customer_id=c.id LEFT JOIN (SELECT customer_id,SUM(points_delta) points FROM crm_loyalty_ledger WHERE user_id=? AND outlet_id=? GROUP BY customer_id) l ON l.customer_id=c.id WHERE c.user_id=? AND c.outlet_id=? ORDER BY c.created_at DESC").all(uid,user.outletId,uid,user.outletId,uid,user.outletId);
- const visits=db.prepare("SELECT v.*,c.full_name customerName FROM crm_visits v JOIN crm_customers c ON c.id=v.customer_id WHERE v.user_id=? AND v.outlet_id=? ORDER BY v.visit_date DESC LIMIT 500").all(uid,user.outletId);
- const feedback=db.prepare("SELECT f.*,c.full_name customerName FROM crm_feedback f LEFT JOIN crm_customers c ON c.id=f.customer_id WHERE f.user_id=? AND f.outlet_id=? ORDER BY f.feedback_date DESC LIMIT 500").all(uid,user.outletId);
- const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid,user.outletId);
- const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid,user.outletId);
- const loyalty=db.prepare("SELECT l.*,c.full_name customerName FROM crm_loyalty_ledger l JOIN crm_customers c ON c.id=l.customer_id WHERE l.user_id=? AND l.outlet_id=? ORDER BY l.created_at DESC LIMIT 500").all(uid,user.outletId);
+ const visits=db.prepare("SELECT v.*,c.full_name customerName FROM crm_visits v JOIN crm_customers c ON c.id=v.customer_id AND c.user_id=v.user_id AND c.outlet_id=v.outlet_id WHERE v.user_id=? AND v.outlet_id=? ORDER BY v.visit_date DESC LIMIT 500").all(uid,user.outletId);
+ const feedback=db.prepare("SELECT f.*,c.full_name customerName FROM crm_feedback f LEFT JOIN crm_customers c ON c.id=f.customer_id AND c.user_id=f.user_id AND c.outlet_id=f.outlet_id WHERE f.user_id=? AND f.outlet_id=? ORDER BY f.feedback_date DESC LIMIT 500").all(uid,user.outletId);
+ const complaints=db.prepare("SELECT x.*,c.full_name customerName FROM crm_complaints x LEFT JOIN crm_customers c ON c.id=x.customer_id AND c.user_id=x.user_id AND c.outlet_id=x.outlet_id WHERE x.user_id=? AND x.outlet_id=? ORDER BY x.logged_at DESC LIMIT 500").all(uid,user.outletId);
+ const offers=db.prepare("SELECT o.*,c.full_name customerName FROM crm_offers o JOIN crm_customers c ON c.id=o.customer_id AND c.user_id=o.user_id AND c.outlet_id=o.outlet_id WHERE o.user_id=? AND o.outlet_id=? ORDER BY o.sent_at DESC LIMIT 500").all(uid,user.outletId);
+ const loyalty=db.prepare("SELECT l.*,c.full_name customerName FROM crm_loyalty_ledger l JOIN crm_customers c ON c.id=l.customer_id AND c.user_id=l.user_id AND c.outlet_id=l.outlet_id WHERE l.user_id=? AND l.outlet_id=? ORDER BY l.created_at DESC LIMIT 500").all(uid,user.outletId);
  const spend=db.prepare("SELECT * FROM crm_marketing_spend WHERE user_id=? AND outlet_id=? ORDER BY period DESC").all(uid);
  const totalSpend=(customers as any[]).reduce((s,c)=>s+Number(c.totalSpend||0),0);
  const avgRating=(feedback as any[]).length?(feedback as any[]).reduce((s,f)=>s+f.rating,0)/(feedback as any[]).length:0;
@@ -47,12 +47,12 @@ export async function POST(req:NextRequest){
    return NextResponse.json({id},{status:201});
   }
   if(a==="feedback"){
-   const rating=num(d.rating),nps=d.npsScore===""||d.npsScore==null?null:num(d.npsScore);if(rating<1||rating>5||!str(d.comment))return fail("Feedback requires a comment and 1–5 rating");if(nps!==null&&(nps<0||nps>10))return fail("NPS score must be 0–10");
+   const rating=num(d.rating),nps=d.npsScore===""||d.npsScore==null?null:num(d.npsScore);if(d.customerId&&!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=? AND outlet_id=?").get(str(d.customerId),uid,user.outletId))return fail("Select a valid customer");if(rating<1||rating>5||!str(d.comment))return fail("Feedback requires a comment and 1–5 rating");if(nps!==null&&(nps<0||nps>10))return fail("NPS score must be 0–10");
    db.prepare("INSERT INTO crm_feedback(id,user_id,outlet_id,customer_id,feedback_date,source,rating,nps_score,comment,owner) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id,uid,user.outletId,str(d.customerId)||null,isoDate(d.feedbackDate)?str(d.feedbackDate):new Date().toISOString().slice(0,10),str(d.source)||"In-store",rating,nps,str(d.comment),str(d.owner)||null);
    return NextResponse.json({id},{status:201});
   }
   if(a==="complaint"){
-   if(str(d.description).length<5||!str(d.owner)||!isoDate(d.dueDate))return fail("Complaint description, owner and due date are required");
+   if(d.customerId&&!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=? AND outlet_id=?").get(str(d.customerId),uid,user.outletId))return fail("Select a valid customer");if(str(d.description).length<5||!str(d.owner)||!isoDate(d.dueDate))return fail("Complaint description, owner and due date are required");
    db.prepare("INSERT INTO crm_complaints(id,user_id,outlet_id,customer_id,logged_at,category,severity,description,owner,due_date) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id,uid,user.outletId,str(d.customerId)||null,isoDate(d.loggedAt)?str(d.loggedAt):new Date().toISOString().slice(0,10),str(d.category)||"Service",str(d.severity)||"medium",str(d.description),str(d.owner),str(d.dueDate));
    return NextResponse.json({id},{status:201});
   }
