@@ -1,13 +1,14 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {safetyLogInput,correctiveActionInput,actionUpdateInput,checklistTemplateInput,checklistRunInput,checklistPassed} from "@/lib/engines/food-safety";
 import {fssaiLicenseInput,fssaiDocumentInput,fssaiLicenseStatus,FSSAI_APPLICATION_DOCUMENTS} from "@/lib/engines/fssai";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"foodSafety",false))return NextResponse.json({error:"Your workspace role does not have read access to foodSafety."},{status:403});
  const logs=db.prepare("SELECT id,log_type as logType,subject,observed_at as observedAt,reading_value as readingValue,reading_unit as readingUnit,result,notes,recorded_by as recordedBy,created_at as createdAt FROM food_safety_logs WHERE user_id=? ORDER BY observed_at DESC LIMIT 200").all(user.id);
  const actions=db.prepare("SELECT a.id,a.log_id as logId,l.subject,a.action,a.owner,a.due_at as dueAt,a.status,a.resolution,a.closed_at as closedAt FROM food_safety_corrective_actions a JOIN food_safety_logs l ON l.id=a.log_id WHERE a.user_id=? ORDER BY CASE WHEN a.status='closed' THEN 1 ELSE 0 END,a.due_at LIMIT 200").all(user.id);
  const templates=db.prepare("SELECT id,name,frequency,items_json as itemsJson,active FROM food_safety_checklist_templates WHERE user_id=? ORDER BY name").all(user.id).map((x:any)=>({...x,items:JSON.parse(x.itemsJson)}));
@@ -19,6 +20,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"foodSafety",true))return NextResponse.json({error:"Your workspace role does not have write access to foodSafety."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="create-license"){
