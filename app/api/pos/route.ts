@@ -108,7 +108,7 @@ export async function POST(req:NextRequest){
     if(allowed[ticket.status]!==next)throw new Error("Invalid kitchen transition.");
     const timeColumn=next==="preparing"?"started_at":next==="ready"?"ready_at":"completed_at";
     db.prepare(`UPDATE kitchen_tickets SET status=?,${timeColumn}=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(next,id);
-    if(next==="served")db.prepare("UPDATE sales_orders SET status='served',updated_at=CURRENT_TIMESTAMP WHERE id=?").run(ticket.orderId);
+    if(next==="served")db.prepare("UPDATE sales_orders SET status='served',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(ticket.orderId,user.id,user.outletId);
     return {id,status:next};
    })();return NextResponse.json(result);
   }catch(e){return fail(e instanceof Error?e.message:"Could not update kitchen ticket.",409);}
@@ -140,10 +140,10 @@ export async function POST(req:NextRequest){
   const d=p.data;
   try{
    const result=db.transaction(()=>{
-    const order=db.prepare("SELECT id,order_number as orderNumber,subtotal,status FROM sales_orders WHERE id=? AND user_id=?").get(d.orderId,user.id) as any;
+    const order=db.prepare("SELECT id,order_number as orderNumber,subtotal,status FROM sales_orders WHERE id=? AND user_id=? AND outlet_id=?").get(d.orderId,user.id,user.outletId) as any;
     if(!order)throw new Error("Order not found.");
     if(order.status==="voided")throw new Error("A voided order cannot be refunded.");
-    const captured=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_payments WHERE order_id=? AND user_id=? AND status='captured'").get(d.orderId,user.id) as {amount:number};
+    const captured=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_payments WHERE order_id=? AND user_id=? AND outlet_id=? AND status='captured'").get(d.orderId,user.id,user.outletId) as {amount:number};
     const refunded=db.prepare("SELECT COALESCE(SUM(amount),0) as amount FROM sales_refunds WHERE order_id=? AND user_id=? AND outlet_id=? AND status='processed'").get(d.orderId,user.id,user.outletId) as {amount:number};
     const refundable=Math.round((captured.amount-refunded.amount+Number.EPSILON)*100)/100;
     if(refundable<=0)throw new Error("No captured payment remains available for refund.");
@@ -152,8 +152,8 @@ export async function POST(req:NextRequest){
     db.prepare("INSERT INTO sales_refunds(id,user_id,outlet_id,order_id,amount,method,reference,reason,status) VALUES(?,?,?,?,?,?,?,?,'processed')").run(refundId,user.id,user.outletId,d.orderId,d.amount,d.method,d.reference??null,d.reason);
     const newRefunded=Math.round((refunded.amount+d.amount+Number.EPSILON)*100)/100;
     const paymentStatus=newRefunded>=captured.amount-0.001?"refunded":"partially_refunded";
-    db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?").run(paymentStatus,d.orderId,user.id);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"refund_processed",d.reason,JSON.stringify({refundId,amount:d.amount,method:d.method,remainingRefundable:Math.max(0,captured.amount-newRefunded)}));
+    db.prepare("UPDATE sales_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(paymentStatus,d.orderId,user.id,user.outletId);
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"refund_processed",d.reason,JSON.stringify({refundId,amount:d.amount,method:d.method,remainingRefundable:Math.max(0,captured.amount-newRefunded)}));
     return {refundId,paymentStatus,refunded:newRefunded,remainingRefundable:Math.max(0,captured.amount-newRefunded)};
    })();return NextResponse.json(result,{status:201});
   }catch(e){return fail(e instanceof Error?e.message:"Could not process refund.",409);}
@@ -167,7 +167,7 @@ export async function POST(req:NextRequest){
     if(!order)throw new Error("Order not found.");
     if(order.paymentStatus!=="pending")throw new Error("A paid or partially paid order cannot be voided. Use the refund workflow.");
     if(!["confirmed"].includes(order.status))throw new Error("Only unserved confirmed orders can be voided.");
-    const ticket=db.prepare("SELECT id,status FROM kitchen_tickets WHERE order_id=?").get(d.orderId) as any;
+    const ticket=db.prepare("SELECT id,status FROM kitchen_tickets k JOIN sales_orders o ON o.id=k.order_id WHERE k.order_id=? AND o.user_id=? AND o.outlet_id=?").get(d.orderId,user.id,user.outletId) as any;
     if(ticket&&ticket.status==="served")throw new Error("Served orders cannot be voided.");
     const allocations=db.prepare("SELECT id,item_id as itemId,batch_id as batchId,quantity,unit_cost as unitCost FROM sales_order_stock_allocations WHERE order_id=? AND user_id=? AND outlet_id=? AND reversed_at IS NULL").all(d.orderId,user.id,user.outletId) as Array<{id:string;itemId:string;batchId:string|null;quantity:number;unitCost:number}>;
     const byItem=new Map<string,{quantity:number;value:number}>();
@@ -175,7 +175,7 @@ export async function POST(req:NextRequest){
      const current=byItem.get(allocation.itemId)||{quantity:0,value:0};
      current.quantity+=allocation.quantity;current.value+=allocation.quantity*allocation.unitCost;byItem.set(allocation.itemId,current);
      if(allocation.batchId)db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity+? WHERE id=? AND user_id=? AND outlet_id=?").run(allocation.quantity,allocation.batchId,user.id,user.outletId);
-     db.prepare("UPDATE sales_order_stock_allocations SET reversed_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND reversed_at IS NULL").run(allocation.id,user.id);
+     db.prepare("UPDATE sales_order_stock_allocations SET reversed_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=? AND reversed_at IS NULL").run(allocation.id,user.id,user.outletId);
     }
     for(const [itemId,restore] of byItem){
      const stock=db.prepare("SELECT current_quantity as quantity,average_unit_cost as averageCost FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(itemId,user.id,user.outletId) as any;
@@ -183,10 +183,10 @@ export async function POST(req:NextRequest){
      const nextQty=stock.quantity+restore.quantity;
      const nextCost=nextQty>0?((stock.quantity*stock.averageCost)+restore.value)/nextQty:0;
      db.prepare("UPDATE inventory_items SET current_quantity=?,average_unit_cost=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(nextQty,nextCost,itemId,user.id,user.outletId);
-     db.prepare("INSERT INTO inventory_movements(id,user_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,itemId,"void_reversal",restore.quantity,restore.quantity?restore.value/restore.quantity:0,nextQty,restore.value,order.orderNumber,"POS void stock reversal: "+d.reason);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,outlet_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,itemId,"void_reversal",restore.quantity,restore.quantity?restore.value/restore.quantity:0,nextQty,restore.value,order.orderNumber,"POS void stock reversal: "+d.reason);
     }
     db.prepare("UPDATE sales_orders SET status='voided',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(d.orderId,user.id,user.outletId);
-    if(ticket)db.prepare("UPDATE kitchen_tickets SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=?").run(ticket.id);
+    if(ticket)db.prepare("UPDATE kitchen_tickets SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=? AND order_id IN (SELECT id FROM sales_orders WHERE user_id=? AND outlet_id=?)").run(ticket.id,user.id,user.outletId);
     db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,reason,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"order_voided",d.reason,JSON.stringify({restoredIngredientItems:byItem.size,restoredAllocations:allocations.length}));
     return {orderId:d.orderId,status:"voided",restoredIngredientItems:byItem.size,reason:d.reason};
    })();return NextResponse.json(result);
