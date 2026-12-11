@@ -52,7 +52,7 @@ export async function POST(req:NextRequest){
     const insert=db.prepare("INSERT INTO tax_invoice_lines(id,invoice_id,description,quantity,unit_price,taxable_value) VALUES(?,?,?,?,?,?)");
     for(const line of lines){const lineTaxable=profile.taxInclusive?line.lineTotal/(1+profile.taxRate/100):line.lineTotal;insert.run(randomUUID(),id,line.description,line.quantity,line.unitPrice,Math.round((lineTaxable+Number.EPSILON)*100)/100);}
     if(Math.abs(calculation.grandTotal-order.subtotal)>0.009)db.prepare("UPDATE sales_orders SET subtotal=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(calculation.grandTotal,d.orderId,user.id,user.outletId);
-    db.prepare("INSERT INTO pos_audit_events(id,user_id,order_id,event_type,metadata) VALUES(?,?,?,?,?)").run(randomUUID(),user.id,d.orderId,"tax_document_issued",JSON.stringify({invoiceId:id,documentNumber:number,documentType:docType,grandTotal:calculation.grandTotal}));
+    db.prepare("INSERT INTO pos_audit_events(id,user_id,outlet_id,order_id,event_type,metadata) VALUES(?,?,?,?,?,?)").run(randomUUID(),user.id,user.outletId,d.orderId,"tax_document_issued",JSON.stringify({invoiceId:id,documentNumber:number,documentType:docType,grandTotal:calculation.grandTotal}));
     return {id,documentNumber:number,documentType:docType,...calculation};
    })();
    return NextResponse.json(result,{status:201});
