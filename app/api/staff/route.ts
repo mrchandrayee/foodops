@@ -1,12 +1,13 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {staffInput,attendanceInput,payrollInput,calculateAttendanceSummary,calculatePayroll} from "@/lib/engines/staff";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"staff",false))return NextResponse.json({error:"Your workspace role does not have read access to staff."},{status:403});
  const month=req.nextUrl.searchParams.get("month")||new Date().toISOString().slice(0,7);
  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))return fail("Invalid attendance month.");
  const staff=db.prepare("SELECT id,staff_code as staffCode,name,department,designation,joining_date as joiningDate,employment_type as employmentType,status,monthly_salary as monthlySalary,phone,email,address,gender,emergency_contact as emergencyContact,notes FROM staff_members WHERE user_id=? ORDER BY status,department,name").all(user.id);
@@ -18,6 +19,7 @@ export async function GET(req:NextRequest){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"staff",true))return NextResponse.json({error:"Your workspace role does not have write access to staff."},{status:403});
  if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="staff"){
