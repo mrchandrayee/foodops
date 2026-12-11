@@ -66,6 +66,7 @@ export async function POST(req:NextRequest){
    const tx=db.transaction(()=>{
     db.prepare("INSERT INTO users(id,name,email,password_hash,role) VALUES(?,?,?,?,?)").run(id,v.data.name,email,bcrypt.hashSync(v.data.password,12),"member");
     db.prepare("INSERT INTO organization_members(id,organization_id,user_id,role,status) VALUES(?,?,?,?,?)").run(randomUUID(),invite.organization_id,id,invite.role,"active");
+    db.prepare("INSERT OR IGNORE INTO outlet_members(outlet_id,member_id) SELECT o.id,m.id FROM outlets o JOIN organization_members m ON m.organization_id=o.organization_id WHERE o.organization_id=? AND m.user_id=?").run(invite.organization_id,id);
     db.prepare("UPDATE workspace_invitations SET accepted_at=CURRENT_TIMESTAMP WHERE id=?").run(invite.id);
     audit(invite.organization_id,id,"invitation.accepted","invitation",invite.id,{role:invite.role});
    });tx();account={id,name:v.data.name,email};
@@ -96,10 +97,16 @@ export async function POST(req:NextRequest){
   if(invite.email.toLowerCase()!==user.email.toLowerCase())return fail("Sign in using the invited email address",403);
   const tx=db.transaction(()=>{
    db.prepare("INSERT OR IGNORE INTO organization_members(id,organization_id,user_id,role,status) VALUES(?,?,?,?,?)").run(randomUUID(),invite.organization_id,user.memberId,invite.role,"active");
+   db.prepare("INSERT OR IGNORE INTO outlet_members(outlet_id,member_id) SELECT o.id,m.id FROM outlets o JOIN organization_members m ON m.organization_id=o.organization_id WHERE o.organization_id=? AND m.user_id=?").run(invite.organization_id,user.memberId);
    db.prepare("UPDATE workspace_invitations SET accepted_at=CURRENT_TIMESTAMP WHERE id=?").run(invite.id);
    audit(invite.organization_id,user.memberId,"invitation.accepted","invitation",invite.id,{role:invite.role});
   });tx();await createSession({id:user.memberId,name:user.name,email:user.email,role:invite.role},invite.organization_id);
   return NextResponse.json({ok:true,organizationId:invite.organization_id});
+ }
+ if(p.endsWith("/api/workspace/outlets/switch")){
+  const v=z.object({outletId:z.string().uuid()}).safeParse(d);if(!v.success)return fail("Invalid outlet");
+  try{await createSession({id:user.memberId,name:user.name,email:user.email,role:user.role},user.organizationId,v.data.outletId);return NextResponse.json({ok:true,outletId:v.data.outletId});}
+  catch{return fail("Outlet access denied",403);}
  }
  if(p.endsWith("/api/workspace/switch")){
   const v=z.object({organizationId:z.string().uuid()}).safeParse(d);if(!v.success)return fail("Invalid workspace");
