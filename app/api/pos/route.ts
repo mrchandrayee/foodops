@@ -107,7 +107,7 @@ export async function POST(req:NextRequest){
     const allowed:Record<string,string>={queued:"preparing",preparing:"ready",ready:"served"};
     if(allowed[ticket.status]!==next)throw new Error("Invalid kitchen transition.");
     const timeColumn=next==="preparing"?"started_at":next==="ready"?"ready_at":"completed_at";
-    db.prepare(`UPDATE kitchen_tickets SET status=?,${timeColumn}=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(next,id);
+    db.prepare(`UPDATE kitchen_tickets SET status=?,${timeColumn}=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND order_id IN (SELECT id FROM sales_orders WHERE user_id=? AND outlet_id=?)`).run(next,id,user.id,user.outletId);
     if(next==="served")db.prepare("UPDATE sales_orders SET status='served',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(ticket.orderId,user.id,user.outletId);
     return {id,status:next};
    })();return NextResponse.json(result);
