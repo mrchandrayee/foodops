@@ -18,7 +18,7 @@ export async function GET(){
  return NextResponse.json({licenses,documents,applicationDocuments:FSSAI_APPLICATION_DOCUMENTS,logs,actions,templates,runs,summary:{openActions:actions.filter((x:any)=>x.status!=="closed").length,failedLogs:logs.filter((x:any)=>x.result==="fail").length,overdueActions:actions.filter((x:any)=>x.status!=="closed"&&x.dueAt<today).length}});
 }
 export async function POST(req:NextRequest){
- const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ const user=await getCurrentUser();if(!user)return fail("Authentication required",401);\n if(user.role==="viewer"||u?.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="create-license"){
   const p=fssaiLicenseInput.safeParse(raw.data);if(!p.success)return fail(p.error.issues[0]?.message||"Invalid licence record.");
