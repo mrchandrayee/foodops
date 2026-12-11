@@ -1,12 +1,13 @@
 import {NextRequest,NextResponse} from "next/server";
 import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
-import {getCurrentUser} from "@/lib/auth";
+import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {taxProfileInput,invoiceInput,calculateTaxInvoice,financialYear,nextInvoiceNumber} from "@/lib/engines/tax";
 export const runtime="nodejs";
 const fail=(message:string,status=400)=>NextResponse.json({error:message},{status});
 export async function GET(){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"tax",false))return NextResponse.json({error:"Your workspace role does not have read access to tax."},{status:403});
  const profile=db.prepare("SELECT legal_name as legalName,address,gstin,state_code as stateCode,registration_type as registrationType,default_tax_rate as defaultTaxRate,tax_inclusive as taxInclusive,updated_at as updatedAt FROM tax_profiles WHERE user_id=?").get(user.id);
  const invoiceRows=db.prepare("SELECT id,order_id as orderId,document_number as documentNumber,financial_year as financialYear,document_type as documentType,supplier_snapshot as supplierSnapshot,recipient_snapshot as recipientSnapshot,place_of_supply_state as placeOfSupplyState,taxable_value as taxableValue,cgst_rate as cgstRate,sgst_rate as sgstRate,igst_rate as igstRate,cgst_amount as cgstAmount,sgst_amount as sgstAmount,igst_amount as igstAmount,total_tax as totalTax,grand_total as grandTotal,created_at as createdAt FROM tax_invoices WHERE user_id=? ORDER BY created_at DESC LIMIT 100").all(user.id) as any[];
  const invoices=invoiceRows.map(invoice=>({...invoice,supplierSnapshot:JSON.parse(invoice.supplierSnapshot),recipientSnapshot:JSON.parse(invoice.recipientSnapshot),lines:db.prepare("SELECT description,quantity,unit_price as unitPrice,taxable_value as taxableValue FROM tax_invoice_lines WHERE invoice_id=? ORDER BY rowid").all(invoice.id)}));
@@ -14,6 +15,7 @@ export async function GET(){
 }
 export async function POST(req:NextRequest){
  const user=await getCurrentUser();if(!user)return fail("Authentication required",401);
+ if(!canAccessArea(user,"tax",true))return NextResponse.json({error:"Your workspace role does not have write access to tax."},{status:403});
  if(user.role==="viewer")return NextResponse.json({error:"Read-only workspace role cannot modify business data"},{status:403});
  let raw:any;try{raw=await req.json()}catch{return fail("Invalid JSON body");}
  if(raw?.action==="profile"){
