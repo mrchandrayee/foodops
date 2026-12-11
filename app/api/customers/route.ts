@@ -62,7 +62,7 @@ export async function POST(req:NextRequest){
    db.prepare("INSERT INTO crm_loyalty_ledger(id,user_id,outlet_id,customer_id,points_delta,reason,reference) VALUES(?,?,?,?,?,?,?)").run(id,uid,user.outletId,customerId,points,str(d.reason),str(d.reference)||null);return NextResponse.json({id},{status:201});
   }
   if(a==="offer"){
-   const customerId=str(d.customerId);if(!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=?").get(customerId,uid)||!str(d.offerCode))return fail("Choose a customer and enter an offer code");
+   const customerId=str(d.customerId);if(!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=? AND outlet_id=?").get(customerId,uid,user.outletId)||!str(d.offerCode))return fail("Choose a customer and enter an offer code");
    db.prepare("INSERT INTO crm_offers(id,user_id,outlet_id,customer_id,offer_type,offer_code,offer_value,sent_at,status,notes) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id,uid,user.outletId,customerId,str(d.offerType)||"birthday",str(d.offerCode),num(d.offerValue),isoDate(d.sentAt)?str(d.sentAt):new Date().toISOString().slice(0,10),str(d.status)||"sent",str(d.notes)||null);return NextResponse.json({id},{status:201});
   }
   if(a==="marketing-spend"){
