@@ -48,7 +48,7 @@ export async function POST(req:NextRequest){
      .run(id,user.id,user.outletId,d.sku,d.name,d.category,d.unit,d.reorderLevel,d.openingQuantity,d.openingUnitCost);
     if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_movements(id,user_id,outlet_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
      .run(randomUUID(),user.id,user.outletId,id,"receipt",d.openingQuantity,d.openingUnitCost,d.openingQuantity,d.openingQuantity*d.openingUnitCost,"OPENING","Opening stock balance");
-    if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_batches(id,user_id,item_id,received_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?)").run(randomUUID(),user.id,user.outletId,id,d.openingQuantity,d.openingQuantity,d.openingUnitCost,"OPENING");
+    if(d.openingQuantity>0)db.prepare("INSERT INTO inventory_batches(id,user_id,outlet_id,item_id,received_date,received_quantity,remaining_quantity,unit_cost,source_reference) VALUES(?,?,?,?,date('now'),?,?,?,?)").run(randomUUID(),user.id,user.outletId,id,d.openingQuantity,d.openingQuantity,d.openingUnitCost,"OPENING");
    });create();
    return NextResponse.json({id},{status:201});
   }catch(e){return fail(e instanceof Error&&e.message.includes("UNIQUE")?"SKU already exists in your workspace.":"Could not create inventory item.",409);}
