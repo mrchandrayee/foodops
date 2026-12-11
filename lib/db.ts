@@ -530,7 +530,7 @@ const OUTLET_SCOPED_TABLES = [
  "vendor_payables","vendor_scorecards","purchase_returns","vendor_contracts","vendor_alternates",
  "market_prices","sales_reconciliations","gst_transactions","staff_members","staff_attendance",
  "staff_shifts","staff_leave_requests","staff_payroll_runs","staff_advances","fssai_licenses",
- "fssai_documents","platform_order_entries","platform_payout_batches"
+ "fssai_documents","crm_customers","crm_visits","crm_feedback","crm_complaints","crm_offers","crm_loyalty_ledger","crm_marketing_spend","platform_order_entries","platform_payout_batches"
 ] as const;
 for (const table of OUTLET_SCOPED_TABLES) {
  const columns=db.prepare(`PRAGMA table_info(${table})`).all() as Array<{name:string}>;
