@@ -123,7 +123,7 @@ export async function POST(req:NextRequest){
     emailSent=response.ok;
    }catch{emailSent=false;}
   }
-  return NextResponse.json({id,email,role,token:emailSent?undefined:token,emailSent,expiresAt:expires},{status:201});
+  return NextResponse.json({id,email,role:v.data.role,token:emailSent?undefined:token,emailSent,expiresAt:expires},{status:201});
  }
  if(p.endsWith("/api/workspace/members")){
   if(!canManage(user))return fail("Only business owners and admins can manage members",403);
