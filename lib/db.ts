@@ -459,3 +459,60 @@ CREATE TABLE IF NOT EXISTS platform_payout_batches(
 CREATE INDEX IF NOT EXISTS platform_payouts_user_period_idx ON platform_payout_batches(user_id,period_end DESC);
 
 `);
+
+
+// Multi-tenant workspace foundation. Existing user_id values remain the tenant data key,
+// preserving all legacy records while allowing authorized members to share the owner's data.
+db.exec(`
+CREATE TABLE IF NOT EXISTS organizations(
+ id TEXT PRIMARY KEY,name TEXT NOT NULL,slug TEXT NOT NULL UNIQUE,owner_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS organization_members(
+ id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,role TEXT NOT NULL DEFAULT 'staff',
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','invited','suspended')),
+ permissions_json TEXT NOT NULL DEFAULT '{}',joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(organization_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS org_members_user_idx ON organization_members(user_id,status);
+CREATE TABLE IF NOT EXISTS outlets(
+ id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ name TEXT NOT NULL,code TEXT NOT NULL,address TEXT,city TEXT,state TEXT,pincode TEXT,
+ status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','inactive')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(organization_id,code)
+);
+CREATE TABLE IF NOT EXISTS outlet_members(
+ outlet_id TEXT NOT NULL REFERENCES outlets(id) ON DELETE CASCADE,
+ member_id TEXT NOT NULL REFERENCES organization_members(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(outlet_id,member_id)
+);
+CREATE TABLE IF NOT EXISTS workspace_invitations(
+ id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ email TEXT NOT NULL,role TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,
+ invited_by TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL,
+ accepted_at TEXT,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS workspace_invites_org_idx ON workspace_invitations(organization_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS workspace_audit_logs(
+ id TEXT PRIMARY KEY,organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ actor_user_id TEXT NOT NULL REFERENCES users(id),action TEXT NOT NULL,resource_type TEXT NOT NULL,
+ resource_id TEXT,metadata_json TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS workspace_audit_org_idx ON workspace_audit_logs(organization_id,created_at DESC);
+`);
+
+// Backfill every existing account into its own private organization and default outlet.
+const legacyUsers=db.prepare("SELECT id,name FROM users WHERE NOT EXISTS (SELECT 1 FROM organization_members m WHERE m.user_id=users.id)").all() as {id:string;name:string}[];
+const insertOrg=db.prepare("INSERT OR IGNORE INTO organizations(id,name,slug,owner_user_id) VALUES(?,?,?,?)");
+const insertMember=db.prepare("INSERT OR IGNORE INTO organization_members(id,organization_id,user_id,role,status) VALUES(?,?,?,?, 'active')");
+const insertOutlet=db.prepare("INSERT OR IGNORE INTO outlets(id,organization_id,name,code) VALUES(?,?,?,?)");
+for(const u of legacyUsers){
+ const orgId="org_"+u.id;
+ const slug=("biz-"+u.id).toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,60);
+ insertOrg.run(orgId,u.name+" Business",slug,u.id);
+ insertMember.run("mem_"+u.id,orgId,u.id,"owner");
+ insertOutlet.run("out_"+u.id,orgId,"Main Outlet","MAIN");
+}
