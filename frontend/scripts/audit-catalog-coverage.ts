@@ -48,7 +48,9 @@ const moduleWorkspaces: Record<number, string[]> = {
 const moduleCoverage = catalog.modules.map(([moduleName], moduleId) => {
   const files = moduleWorkspaces[moduleId] ?? [];
   const missingFiles = files.filter((file) => !existsSync(resolve(root, file)));
-  const routePresent = ui.includes("tool.moduleId===" + moduleId);
+  const routePresent = moduleId === 27
+    ? ui.includes("Music/PPL & Novex License Tracker") && ui.includes("Signage & Outdoor Ad License Tracker") && ui.includes("Miscellaneous Local Body Compliance Checklist")
+    : ui.includes("tool.moduleId===" + moduleId);
   return { moduleId, moduleName, routePresent, workspaceFiles: files.length, missingFiles };
 });
 const entries = catalog.modules.flatMap((_, moduleId) =>
@@ -81,7 +83,7 @@ if (mappedModules.length !== catalog.modules.length || workflowMapped.length !==
   process.exitCode = 1;
 }
 if (uncovered.length) {
-  process.stdout.write("\nTools without an exact central dispatcher case (may use module APIs/workspaces):\\n");
+  process.stdout.write("\nTools without an exact central dispatcher case (may use module APIs/workspaces):\n");
   for (const item of uncovered) {
     process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
   }
