@@ -26,9 +26,10 @@ test("inventory manager cannot access POS or finance", () => {
   assert.equal(canAccessArea({role:"inventory_manager"},"pos",false),false);
 });
 
-test("staff and viewer retain read-only boundaries", () => {
+test("staff is limited to POS and food safety while viewer is read-only", () => {
   assert.equal(canAccessArea({role:"staff"},"pos",false),true);
-  assert.equal(canAccessArea({role:"staff"},"pos",true),false);
+  assert.equal(canAccessArea({role:"staff"},"pos",true),true);
+  assert.equal(canAccessArea({role:"staff"},"inventory",false),false);
   assert.equal(canAccessArea({role:"viewer"},"finance",false),true);
   assert.equal(canAccessArea({role:"viewer"},"finance",true),false);
 });
