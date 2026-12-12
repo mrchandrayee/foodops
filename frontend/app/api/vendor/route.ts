@@ -86,7 +86,7 @@ export async function POST(req:NextRequest){
  }
  if(a==="alternate"){
   const p=z.object({itemId:z.string().uuid(),primarySupplierId:supplier,alternateSupplierId:supplier,priority:z.number().int().min(1).default(1),notes:z.string().optional()}).safeParse(d);
-  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;try{validateAlternateVendorMapping(x)}catch(e){return bad(e instanceof Error?e.message:"Invalid alternate vendor mapping")}if(!own("suppliers",x.primarySupplierId)||!own("suppliers",x.alternateSupplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Invalid alternate vendor mapping");
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;try{validateAlternateVendorMapping({itemId:x.itemId,primarySupplierId:x.primarySupplierId,alternateSupplierId:x.alternateSupplierId,priority:x.priority})}catch(e){return bad(e instanceof Error?e.message:"Invalid alternate vendor mapping")}if(!own("suppliers",x.primarySupplierId)||!own("suppliers",x.alternateSupplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Invalid alternate vendor mapping");
   return NextResponse.json({id:add("vendor_alternates",["item_id","primary_supplier_id","alternate_supplier_id","priority","notes"],[x.itemId,x.primarySupplierId,x.alternateSupplierId,x.priority,x.notes||null])},{status:201});
  }
  if(a==="market-price"){
