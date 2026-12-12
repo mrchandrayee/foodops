@@ -149,19 +149,19 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| FSSAI License Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| FSSAI License Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | Daily Hygiene Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Temperature Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Cleaning Schedule | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Pest Control Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Handler Health Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Food Handler Health Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | Water Quality Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Food Safety Audit | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Allergen Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Allergen Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | Oil Quality Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Recall Plan | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Incident Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| FSSAI Renewal Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Food Recall Plan | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
+| Incident Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
+| FSSAI Renewal Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | Compliance Master Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 
 ### 7. Cloud Kitchen & Platforms
