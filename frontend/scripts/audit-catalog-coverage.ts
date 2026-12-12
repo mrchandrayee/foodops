@@ -13,7 +13,7 @@ function collectFiles(directory: string) {
   for (const entry of readdirSync(absolute)) {
     const file = resolve(absolute, entry);
     if (statSync(file).isDirectory()) collectFiles(file.replace(root + "/", ""));
-    else if (/\\.(ts|tsx)$/.test(entry) && !entry.endsWith(".d.ts")) sourceFiles.push(file);
+    else if (/\.(ts|tsx)$/.test(entry) && !entry.endsWith(".d.ts")) sourceFiles.push(file);
   }
 }
 collectFiles("app");
@@ -26,8 +26,6 @@ const dispatched = new Set(
   [...dispatcher.matchAll(/case\s+"([^"]+)"/g)].map((match) => match[1]),
 );
 
-// Dedicated module workspaces may call their own authenticated API or perform
-// domain calculations locally instead of using the central calculation switch.
 const moduleWorkspaces: Record<number, string[]> = {
   0: ["app/menu-engineering-workspace.tsx", "app/menu-pricing-workspace.tsx", "app/tool-workspace.tsx"],
   1: ["app/inventory-workspace.tsx"],
@@ -63,7 +61,9 @@ const moduleCoverage = catalog.modules.map(([moduleName], moduleId) => {
   const files = moduleWorkspaces[moduleId] ?? [];
   const missingFiles = files.filter((file) => !existsSync(resolve(root, file)));
   const routePresent = moduleId === 27
-    ? ui.includes("Music/PPL & Novex License Tracker") && ui.includes("Signage & Outdoor Ad License Tracker") && ui.includes("Miscellaneous Local Body Compliance Checklist")
+    ? ui.includes("Music/PPL & Novex License Tracker") &&
+      ui.includes("Signage & Outdoor Ad License Tracker") &&
+      ui.includes("Miscellaneous Local Body Compliance Checklist")
     : ui.includes("tool.moduleId===" + moduleId);
   return { moduleId, moduleName, routePresent, workspaceFiles: files.length, missingFiles };
 });
@@ -78,15 +78,20 @@ const entries = catalog.modules.flatMap((_, moduleId) =>
 const covered = entries.filter((entry) => entry.hasExactDispatcherCase);
 const uncovered = entries.filter((entry) => !entry.hasExactDispatcherCase);
 const toolEvidence = entries.map((entry) => {
-  const matches = [...sourceText.entries()].filter(([, content]) => content.includes(entry.toolName));
+  const matches = [...sourceText.entries()].filter(([, source]) => source.includes(entry.toolName));
   const codeMatches = matches.filter(([file]) => !file.includes("/tests/"));
   const testMatches = matches.filter(([file]) => file.includes("/tests/"));
-  return { ...entry, codeFiles: codeMatches.map(([file]) => file.replace(root + "/", "")), testFiles: testMatches.map(([file]) => file.replace(root + "/", "")) };
+  return {
+    ...entry,
+    codeFiles: codeMatches.map(([file]) => file.replace(root + "/", "")),
+    testFiles: testMatches.map(([file]) => file.replace(root + "/", "")),
+  };
 });
 const noCodeEvidence = toolEvidence.filter((entry) => entry.codeFiles.length === 0);
 const noTestEvidence = toolEvidence.filter((entry) => entry.testFiles.length === 0);
-
-const mappedModules = moduleCoverage.filter((module) => module.routePresent && module.workspaceFiles > 0 && module.missingFiles.length === 0);
+const mappedModules = moduleCoverage.filter((module) =>
+  module.routePresent && module.workspaceFiles > 0 && module.missingFiles.length === 0,
+);
 const workflowMapped = entries.filter((entry) => {
   const module = moduleCoverage[entry.moduleId];
   return module.routePresent && module.workspaceFiles > 0 && module.missingFiles.length === 0;
@@ -97,15 +102,31 @@ const summary = {
   exactCentralDispatcherMatches: covered.length,
   toolsUsingDedicatedModuleWorkspacesOrAPIs: uncovered.length,
   modulesWithWorkspaceAndUIRoute: mappedModules.length,
-  toolsMappedToModuleWorkspace: workflowMapped.length,\n  toolsWithToolSpecificSourceReference: entries.length - noCodeEvidence.length,\n  toolsWithNamedTestReference: entries.length - noTestEvidence.length,
-  warning: "This is a static route/file audit only. It does not prove each tool's domain logic, tenant authorization, persistence correctness, tests, CI or staging acceptance.",
+  toolsMappedToModuleWorkspace: workflowMapped.length,
+  toolsWithToolSpecificSourceReference: entries.length - noCodeEvidence.length,
+  toolsWithNamedTestReference: entries.length - noTestEvidence.length,
+  warning: "Static source references and route/file checks do not prove domain correctness, tenant authorization, persistence, edge cases or end-to-end acceptance.",
 };
 process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-if (mappedModules.length !== catalog.modules.length || workflowMapped.length !== entries.length || noCodeEvidence.length > 0) {
-  process.stderr.write("One or more catalogue modules lack a mapped workspace or UI route.\n");
+if (mappedModules.length !== catalog.modules.length ||
+    workflowMapped.length !== entries.length ||
+    noCodeEvidence.length > 0) {
+  process.stderr.write("One or more catalogue tools lack a mapped workspace, UI route or source reference.\n");
   process.exitCode = 1;
 }
-if (noCodeEvidence.length) {\n  process.stdout.write("\\nTools without a tool-specific source reference:\\n");\n  for (const item of noCodeEvidence) process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\\n");\n}\nif (noTestEvidence.length) {\n  process.stdout.write("\\nTools without a named test reference (acceptance tests still required):\\n");\n  for (const item of noTestEvidence) process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\\n");\n}\nif (uncovered.length) {
+if (noCodeEvidence.length) {
+  process.stdout.write("\nTools without a tool-specific source reference:\n");
+  for (const item of noCodeEvidence) {
+    process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
+  }
+}
+if (noTestEvidence.length) {
+  process.stdout.write("\nTools without a named test reference (acceptance tests still required):\n");
+  for (const item of noTestEvidence) {
+    process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
+  }
+}
+if (uncovered.length) {
   process.stdout.write("\nTools without an exact central dispatcher case (may use module APIs/workspaces):\n");
   for (const item of uncovered) {
     process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
