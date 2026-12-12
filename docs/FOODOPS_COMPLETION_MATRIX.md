@@ -367,16 +367,16 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| POS Readiness Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| POS Device Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Software Subscription Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Integration Credentials Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Printer & Network Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| API Integration Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Data Backup Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cybersecurity Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| POS Downtime Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| IT Asset Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| POS Readiness Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| POS Device Register | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Software Subscription Register | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Integration Credentials Register | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Printer & Network Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| API Integration Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Data Backup Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Cybersecurity Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| POS Downtime Log | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| IT Asset Register | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 
 ### 19. Legal & Insurance
 
