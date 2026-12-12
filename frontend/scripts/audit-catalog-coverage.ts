@@ -110,8 +110,9 @@ const summary = {
 process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
 if (mappedModules.length !== catalog.modules.length ||
     workflowMapped.length !== entries.length ||
-    noCodeEvidence.length > 0) {
-  process.stderr.write("One or more catalogue tools lack a mapped workspace, UI route or source reference.\n");
+    noCodeEvidence.length > 0 ||
+    noTestEvidence.length > 0) {
+  process.stderr.write("One or more catalogue tools lack a mapped workspace, UI route, source reference or named test reference.\n");
   process.exitCode = 1;
 }
 if (noCodeEvidence.length) {
