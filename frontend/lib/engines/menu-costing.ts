@@ -12,6 +12,7 @@ import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
 import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy, calculatePlatformProfitability, calculatePackagingCost, calculateMenuListingChecklist, calculatePayoutCycle, calculateKitchenBrandComparison, calculateDarkStorePerformance, calculateAggregatorDisputes } from "@/lib/engines/platforms";
 import {runWasteTool} from "@/lib/engines/waste-sustainability";
+import {runFoodSafetyCatalogTool} from "@/lib/engines/food-safety";
 import {runMarketingTool} from "@/lib/engines/marketing-promotions";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -205,6 +206,12 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "FSSAI License Register":
+    case "Food Handler Health Register":
+    case "Allergen Register":
+    case "Food Recall Plan":
+    case "Incident Register":
+    case "FSSAI Renewal Tracker": return runFoodSafetyCatalogTool(toolName,input);
     case "Virtual Brand Register":
     case "Brand Menu Matrix":
     case "Shared Kitchen Allocation":
