@@ -445,11 +445,11 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Virtual Brand Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Brand Menu Matrix | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Shared Kitchen Allocation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Brand-wise Sales | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Brand Profitability | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Virtual Brand Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, virtual brand workspace, authenticated save flow and unit tests added; CI pending |
+| Brand Menu Matrix | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, virtual brand workspace, authenticated save flow and unit tests added; CI pending |
+| Shared Kitchen Allocation | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, virtual brand workspace, authenticated save flow and unit tests added; CI pending |
+| Brand-wise Sales | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, virtual brand workspace, authenticated save flow and unit tests added; CI pending |
+| Brand Profitability | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, virtual brand workspace, authenticated save flow and unit tests added; CI pending |
 
 ### 24. Tiffin & Subscription Business
 
