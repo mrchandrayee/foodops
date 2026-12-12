@@ -3,6 +3,8 @@ import {randomUUID} from "node:crypto";
 import {z} from "zod";
 import {db} from "@/lib/db";
 import {getCurrentUser,canAccessArea} from "@/lib/auth";
+import {purchaseReturnInput,calculatePurchaseReturnTotal} from "@/lib/engines/procurement";
+import {applyInventoryMovement,stockMovementInput} from "@/lib/engines/inventory";
 export const runtime="nodejs";
 const bad=(m:string,s=400)=>NextResponse.json({error:m},{status:s});
 export async function POST(req:NextRequest){
@@ -13,6 +15,37 @@ export async function POST(req:NextRequest){
  const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=? AND outlet_id=?").get(key,u.id,u.outletId);
  const add=(table:string,cols:string[],vals:any[])=>{const x=id();db.prepare("INSERT INTO "+table+"(id,user_id,outlet_id,"+cols.join(",")+") VALUES(?,?,?,"+cols.map(()=>"?").join(",")+")") .run(x,u.id,u.outletId,...vals);return x;};
  const supplier=z.string().uuid(),date=z.string().date();
+ if(a==="return"){
+  const p=purchaseReturnInput.safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;
+  if(!own("suppliers",x.supplierId))return bad("Vendor not found",404);
+  if(x.poId){const po=db.prepare("SELECT id,supplier_id FROM purchase_orders WHERE id=? AND user_id=? AND outlet_id=?").get(x.poId,u.id,u.outletId) as any;if(!po||po.supplier_id!==x.supplierId)return bad("Purchase order does not belong to the selected vendor",404);}
+  const rid=id();
+  try{
+   const result=db.transaction(()=>{
+    const availableByItem=new Map<string,number>();const prepared=x.lines.map(line=>{const item=db.prepare("SELECT id,current_quantity,average_unit_cost FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(line.itemId,u.id,u.outletId) as any;if(!item)throw Error("Inventory item not found in this outlet.");const available=availableByItem.get(line.itemId)??item.current_quantity;if(line.quantity>available+1e-8)throw Error("Return quantity exceeds available stock for item "+line.itemId+".");availableByItem.set(line.itemId,available-line.quantity);if(x.poId){const received=Number((db.prepare("SELECT COALESCE(SUM(received_qty),0) qty FROM purchase_order_lines WHERE po_id=? AND item_id=?").get(x.poId,line.itemId) as any).qty);const alreadyReturned=Number((db.prepare("SELECT COALESCE(SUM(l.quantity),0) qty FROM purchase_return_lines l JOIN purchase_returns r ON r.id=l.return_id WHERE r.po_id=? AND r.user_id=? AND r.outlet_id=? AND l.item_id=?").get(x.poId,u.id,u.outletId,line.itemId) as any).qty);const sameReturn=x.lines.filter(x=>x.itemId===line.itemId).reduce((sum,x)=>sum+x.quantity,0);if(received<=0||sameReturn+alreadyReturned>received+1e-8)throw Error("Return quantity exceeds the received quantity for this purchase order item.");}return {line,item,unitCost:line.unitCost??item.average_unit_cost,availableQty:available};});
+    const expectedCredit=calculatePurchaseReturnTotal(prepared.map(row=>({quantity:row.line.quantity,unitCost:row.unitCost})));
+    db.prepare("INSERT INTO purchase_returns(id,user_id,outlet_id,supplier_id,po_id,return_number,return_date,status,reason,credit_amount,notes) VALUES(?,?,?,?,?,?,?,'open',?,?,?)").run(rid,u.id,u.outletId,x.supplierId,x.poId??null,x.returnNumber,x.returnDate,x.reason,expectedCredit,x.notes??null);
+    for(const {line,item,unitCost,availableQty} of prepared){
+     const movement=stockMovementInput.parse({itemId:line.itemId,type:"issue",quantity:line.quantity,unitCost,reference:x.returnNumber,notes:"Vendor return: "+x.reason});
+     const next=applyInventoryMovement(availableQty,item.average_unit_cost,movement);
+     db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(next.nextQty,line.itemId,u.id,u.outletId);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,outlet_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(id(),u.id,u.outletId,line.itemId,"issue",line.quantity,unitCost,next.nextQty,next.movementValue,x.returnNumber,line.batchCode??null,"Vendor return: "+x.reason);
+     db.prepare("INSERT INTO purchase_return_lines(id,return_id,item_id,quantity,unit_cost,line_total) VALUES(?,?,?,?,?,?)").run(id(),rid,line.itemId,line.quantity,unitCost,line.quantity*unitCost);
+     let remaining=line.quantity;
+     const batches=db.prepare("SELECT id,remaining_quantity FROM inventory_batches WHERE item_id=? AND user_id=? AND outlet_id=? AND remaining_quantity>0 AND (? IS NULL OR batch_code=?) ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date").all(line.itemId,u.id,u.outletId,line.batchCode??null,line.batchCode??null) as Array<{id:string;remaining_quantity:number}>;
+     if(line.batchCode&&batches.reduce((sum,b)=>sum+b.remaining_quantity,0)+1e-8<line.quantity)throw Error("Selected batch does not have enough remaining stock.");for(const batch of batches){if(remaining<=1e-8)break;const used=Math.min(remaining,batch.remaining_quantity);db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=? AND outlet_id=?").run(used,batch.id,u.id,u.outletId);remaining-=used;}
+    }
+    return {id:rid,expectedCredit:Math.round(expectedCredit*100)/100,lineCount:prepared.length,status:"open"};
+   })();
+   return NextResponse.json(result,{status:201});
+  }catch(e){return bad(e instanceof Error?e.message:"Could not post vendor return",409)}
+ }
+ if(a==="return-credit"){
+  const returnId=String(body.id||""),amount=Number(d.creditAmount),creditReference=String(d.creditReference||"").trim();
+  if(!own("purchase_returns",returnId)||!Number.isFinite(amount)||amount<0||creditReference.length>100)return bad("Invalid vendor return credit");
+  try{const result=db.transaction(()=>{const row=db.prepare("SELECT status FROM purchase_returns WHERE id=? AND user_id=? AND outlet_id=?").get(returnId,u.id,u.outletId) as any;if(row.status==="rejected"||row.status==="credited")throw Error("Return is already closed.");const expected=Number((db.prepare("SELECT COALESCE(SUM(line_total),0) amount FROM purchase_return_lines WHERE return_id=?").get(returnId) as any).amount);if(amount>expected+0.01)throw Error("Confirmed credit cannot exceed the expected return value.");const status=amount>=expected-0.01?"credited":"part_credited";db.prepare("UPDATE purchase_returns SET credit_amount=?,status=?,notes=CASE WHEN ?<>'' THEN COALESCE(notes,'') || ? ELSE notes END WHERE id=? AND user_id=? AND outlet_id=?").run(amount,status,creditReference,creditReference?"\nCredit note reference: "+creditReference:"",returnId,u.id,u.outletId);return {status,creditAmount:amount,outstandingCredit:Math.max(0,expected-amount)};})();return NextResponse.json(result)}catch(e){return bad(e instanceof Error?e.message:"Could not record vendor credit",409)}
+ }
  if(a==="quote"){
   const p=z.object({supplierId:supplier,itemId:z.string().uuid(),quoteDate:date,validUntil:date.optional(),unitPrice:z.number().nonnegative(),minimumOrderQty:z.number().positive().default(1),deliveryDays:z.number().nonnegative().default(0),qualityScore:z.number().min(0).max(5).default(3),paymentTermsDays:z.number().int().min(0).max(365).default(0),freightCost:z.number().nonnegative().default(0),notes:z.string().max(500).optional()}).safeParse(d);
   if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Vendor/item not found",404);

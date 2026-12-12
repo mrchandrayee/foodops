@@ -1,6 +1,6 @@
 import {z} from "zod";
 const text=z.string().trim().min(1).max(500),money=z.number().finite().nonnegative(),round=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
-export function runRecipeRAndDTool(name:string,input:unknown){
+export function runRecipeRAndDTool(name:string,input:unknown):any{
 switch(name){
 case "New Recipe Trial Tracker":{
 const d=z.object({trials:z.array(z.object({trialId:text,recipeName:text,trialNumber:z.number().int().positive(),trialDate:z.string().date(),chef:text,ingredientCostPerServing:money,tasteScore:z.number().min(1).max(5),verdict:z.enum(["Approved","Rework","Rejected"]),notes:z.string().max(2000).optional(),recipeVersion:z.string().optional()})).min(1).max(2000)}).parse(input);

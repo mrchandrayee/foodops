@@ -66,3 +66,59 @@ export function runLegalInsuranceTool(name:string,input:unknown){
  default:throw new Error("No verified Legal & Insurance workflow exists for this tool.");
  }
 }
+
+export function runLegalCatalogTool(name:string,input:unknown):any{
+ const doc=z.object({document:z.string().trim().min(1),category:z.string().trim().min(1),authority:z.string().trim().min(1),reference:z.string().trim().max(160).default(""),issueDate:z.string().date().optional(),expiryDate:z.string().date(),owner:z.string().trim().min(1),status:z.enum(["Active","Pending","Submitted","Renewal Applied","Expired","Cancelled"]),warningDays:z.number().int().nonnegative().max(365).default(30)});
+ switch(name){
+ case "Legal Document Register":{
+  const d=z.object({documents:z.array(doc).min(1).max(1000)}).strict().parse(input),items=d.documents.map(x=>({...x,...expiry(x.expiryDate,x.warningDays),effectiveStatus:daysUntil(x.expiryDate)<0?"Expired":daysUntil(x.expiryDate)<=x.warningDays?"Expiring Soon":x.status}));
+  return {documentCount:items.length,expired:items.filter(x=>x.effectiveStatus==="Expired").length,expiringSoon:items.filter(x=>x.effectiveStatus==="Expiring Soon").length,pending:items.filter(x=>x.status==="Pending"||x.status==="Submitted").length,documents:items};
+ }
+ case "Agreement Renewal Tracker":{
+  const d=z.object({agreements:z.array(z.object({agreement:z.string().trim().min(1),counterparty:z.string().trim().min(1),startDate:z.string().date(),expiryDate:z.string().date(),noticeDays:z.number().int().nonnegative().max(730),autoRenew:z.boolean(),owner:z.string().trim().min(1),status:z.enum(["Active","Under Review","Renewal Negotiation","Terminated"])}).strict()).min(1).max(1000)}).strict().parse(input);
+  const rows=d.agreements.map(x=>{const days=daysUntil(x.expiryDate),noticeDeadline=new Date(Date.parse(x.expiryDate+"T00:00:00Z")-x.noticeDays*86400000).toISOString().slice(0,10);return {...x,daysToExpiry:days,noticeDeadline,noticeWindowOpen:days<=x.noticeDays&&days>=0,renewalActionRequired:days<0||days<=x.noticeDays&&!x.autoRenew,statusFlag:days<0?"Expired":days<=x.noticeDays?"Notice window":"In force"};});
+  return {agreements:rows,totalAgreements:rows.length,noticeWindowOpen:rows.filter(x=>x.noticeWindowOpen).length,expired:rows.filter(x=>x.daysToExpiry<0).length,actionRequired:rows.filter(x=>x.renewalActionRequired).map(x=>x.agreement)};
+ }
+ case "Insurance Policy Register":{
+  const d=z.object({policies:z.array(z.object({policyName:z.string().trim().min(1),insurer:z.string().trim().min(1),policyNumber:z.string().trim().min(1),coverageType:z.string().trim().min(1),sumInsured:n,premium:n,premiumFrequency:z.enum(["Monthly","Quarterly","Annual","One-time"]),startDate:z.string().date(),expiryDate:z.string().date(),owner:z.string().trim().min(1),claimsCount:z.number().int().nonnegative(),claimsAmount:n,status:z.enum(["Active","Pending","Lapsed","Cancelled"])}).strict()).min(1).max(500)}).strict().parse(input);
+  const rows=d.policies.map(x=>({...x,...expiry(x.expiryDate),annualizedPremium:round(x.premium*(x.premiumFrequency==="Monthly"?12:x.premiumFrequency==="Quarterly"?4:1)),effectiveStatus:x.status==="Cancelled"||x.status==="Pending"?x.status:daysUntil(x.expiryDate)<0?"Lapsed":daysUntil(x.expiryDate)<=30?"Renewal Due":"Active"}));
+  return {policies:rows,policyCount:rows.length,totalSumInsured:round(rows.reduce((s,x)=>s+x.sumInsured,0)),annualizedPremium:round(rows.reduce((s,x)=>s+x.annualizedPremium,0)),renewalsDue:rows.filter(x=>x.effectiveStatus==="Renewal Due"||x.effectiveStatus==="Lapsed").map(x=>x.policyName),totalClaimsAmount:round(rows.reduce((s,x)=>s+x.claimsAmount,0))};
+ }
+ case "License Renewal Calendar":{
+  const d=z.object({licenses:z.array(z.object({license:z.string().trim().min(1),authority:z.string().trim().min(1),licenseNumber:z.string().trim().min(1),issueDate:z.string().date(),expiryDate:z.string().date(),renewalLeadDays:z.number().int().nonnegative().max(365),fee:n,owner:z.string().trim().min(1),applicationStatus:z.enum(["Not Started","Preparing","Submitted","Approved"])}).strict()).min(1).max(1000)}).strict().parse(input);
+  const rows=d.licenses.map(x=>({...x,...expiry(x.expiryDate,x.renewalLeadDays),renewalStartDate:new Date(Date.parse(x.expiryDate+"T00:00:00Z")-x.renewalLeadDays*86400000).toISOString().slice(0,10),actionRequired:x.applicationStatus!=="Approved"&&daysUntil(x.expiryDate)<=x.renewalLeadDays}));
+  return {licenses:rows,licenseCount:rows.length,expired:rows.filter(x=>x.daysRemaining<0).length,renewalActions:rows.filter(x=>x.actionRequired).length,totalRenewalBudget:round(rows.filter(x=>x.actionRequired).reduce((s,x)=>s+x.fee,0))};
+ }
+ case "Contract Checklist":{
+  const d=z.object({contract:z.string().trim().min(1),counterparty:z.string().trim().min(1),items:z.array(z.object({clause:z.string().trim().min(1),critical:z.boolean(),status:z.enum(["Reviewed","Accepted","Pending","Not Applicable"]),owner:z.string().default(""),notes:z.string().max(1000).default("")}).strict()).min(1).max(300)}).strict().parse(input);
+  const applicable=d.items.filter(x=>x.status!=="Not Applicable"),done=applicable.filter(x=>x.status==="Reviewed"||x.status==="Accepted"),open=applicable.filter(x=>x.status==="Pending");
+  return {contract:d.contract,counterparty:d.counterparty,clausesReviewed:done.length,applicableClauses:applicable.length,completionPercent:applicable.length?round(done.length/applicable.length*100):null,criticalOpenClauses:open.filter(x=>x.critical).map(x=>x.clause),openActions:open.map(x=>({clause:x.clause,owner:x.owner,notes:x.notes})),readyForLegalReview:open.length===0};
+ }
+ case "Dispute Register":{
+  const d=z.object({disputes:z.array(z.object({caseId:z.string().trim().min(1),counterparty:z.string().trim().min(1),category:z.string().trim().min(1),raisedDate:z.string().date(),amountInDispute:n,status:z.enum(["Open","Under Review","Negotiation","Resolved","Closed"]),owner:z.string().trim().min(1),nextAction:z.string().max(1000).default(""),resolutionDate:z.string().date().optional(),recoveredAmount:n.default(0)}).strict()).min(1).max(1000)}).strict().parse(input);
+  const rows=d.disputes.map(x=>{if(x.recoveredAmount>x.amountInDispute)throw new Error("Recovered amount cannot exceed amount in dispute.");if(x.resolutionDate&&x.resolutionDate<x.raisedDate)throw new Error("Resolution date cannot precede raised date.");return {...x,ageDays:daysUntil(x.raisedDate)*-1,outstandingAmount:round(x.amountInDispute-x.recoveredAmount)};});
+  return {disputes:rows,caseCount:rows.length,openCases:rows.filter(x=>!["Resolved","Closed"].includes(x.status)).length,totalAmountInDispute:round(rows.reduce((s,x)=>s+x.amountInDispute,0)),recoveredAmount:round(rows.reduce((s,x)=>s+x.recoveredAmount,0)),outstandingAmount:round(rows.reduce((s,x)=>s+x.outstandingAmount,0)),casesOver30Days:rows.filter(x=>!["Resolved","Closed"].includes(x.status)&&x.ageDays>30).map(x=>x.caseId)};
+ }
+ case "Legal Expense Tracker":{
+  const d=z.object({expenses:z.array(z.object({date:z.string().date(),matter:z.string().trim().min(1),category:z.enum(["Legal fees","Filing fee","Consulting","Settlement","Travel","Other"]),provider:z.string().trim().min(1),amount:n,tax:n.default(0),paid:z.boolean(),reference:z.string().max(120).default("")}).strict()).min(1).max(2000)}).strict().parse(input);
+  const rows=d.expenses.map(x=>({...x,total:round(x.amount+x.tax)}));
+  return {expenses:rows,expenseCount:rows.length,totalLegalSpend:round(rows.reduce((s,x)=>s+x.total,0)),paidAmount:round(rows.filter(x=>x.paid).reduce((s,x)=>s+x.total,0)),unpaidAmount:round(rows.filter(x=>!x.paid).reduce((s,x)=>s+x.total,0)),byCategory:[...new Set(rows.map(x=>x.category))].map(category=>({category,amount:round(rows.filter(x=>x.category===category).reduce((s,x)=>s+x.total,0))}))};
+ }
+ case "IP & Trademark Register":{
+  const d=z.object({assets:z.array(z.object({asset:z.string().trim().min(1),type:z.enum(["Trademark","Copyright","Patent","Design","Domain","Other"]),jurisdiction:z.string().trim().min(1),applicationNumber:z.string().trim().min(1),filingDate:z.string().date(),registrationDate:z.string().date().optional(),renewalDate:z.string().date().optional(),owner:z.string().trim().min(1),status:z.enum(["Draft","Filed","Under Examination","Registered","Opposed","Rejected","Expired"]),feePaid:n}).strict()).min(1).max(500)}).strict().parse(input);
+  const rows=d.assets.map(x=>({...x,renewalStatus:x.renewalDate?expiry(x.renewalDate):null}));
+  return {assets:rows,assetCount:rows.length,registered:rows.filter(x=>x.status==="Registered").length,pendingApplications:rows.filter(x=>["Filed","Under Examination","Opposed"].includes(x.status)).length,renewalsDue:rows.filter(x=>x.renewalStatus&&x.renewalStatus.daysRemaining<=90).map(x=>x.asset),totalFeesPaid:round(rows.reduce((s,x)=>s+x.feePaid,0))};
+ }
+ case "Regulatory Change Log":{
+  const d=z.object({changes:z.array(z.object({authority:z.string().trim().min(1),reference:z.string().trim().min(1),publishedDate:z.string().date(),effectiveDate:z.string().date(),summary:z.string().trim().min(5),affectedArea:z.string().trim().min(1),impact:z.enum(["Low","Medium","High","Critical"]),actionOwner:z.string().trim().min(1),actionDueDate:z.string().date().optional(),status:z.enum(["Not Assessed","Assessment","Action Required","Implemented","Not Applicable"])}).strict()).min(1).max(1000)}).strict().parse(input);
+  const rows=d.changes.map(x=>{if(x.effectiveDate<x.publishedDate)throw new Error("Effective date cannot precede publication date.");return {...x,daysToEffective:daysUntil(x.effectiveDate),overdue:!!x.actionDueDate&&daysUntil(x.actionDueDate)<0&&!["Implemented","Not Applicable"].includes(x.status),actionRequired:!["Implemented","Not Applicable"].includes(x.status)&&(x.impact==="High"||x.impact==="Critical"||daysUntil(x.effectiveDate)<=30)};});
+  return {changes:rows,changeCount:rows.length,highImpact:rows.filter(x=>x.impact==="High"||x.impact==="Critical").length,overdueActions:rows.filter(x=>x.overdue).length,actionsRequired:rows.filter(x=>x.actionRequired).length};
+ }
+ case "Document Expiry Alert":{
+  const d=z.object({documents:z.array(z.object({document:z.string().trim().min(1),category:z.string().trim().min(1),expiryDate:z.string().date(),owner:z.string().trim().min(1),alertDays:z.number().int().nonnegative().max(365),renewalStatus:z.enum(["Not Started","In Progress","Submitted","Renewed","Not Required"])}).strict()).min(1).max(2000)}).strict().parse(input);
+  const rows=d.documents.map(x=>({...x,...expiry(x.expiryDate,x.alertDays),alertTriggered:daysUntil(x.expiryDate)<=x.alertDays&&x.renewalStatus!=="Renewed"&&x.renewalStatus!=="Not Required"}));
+  return {documents:rows,documentCount:rows.length,alerts:rows.filter(x=>x.alertTriggered).length,expired:rows.filter(x=>x.daysRemaining<0).length,criticalAlerts:rows.filter(x=>x.alertTriggered&&x.daysRemaining<0).map(x=>x.document),renewalQueue:rows.filter(x=>x.alertTriggered).sort((a,b)=>a.daysRemaining-b.daysRemaining)};
+ }
+ default:throw new Error("No verified Legal & Insurance catalogue workflow exists for this tool.");
+ }
+}

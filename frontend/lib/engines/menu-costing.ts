@@ -1,15 +1,21 @@
 import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
-import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
-import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
+import {runOwnerDashboardTool,runOwnerCatalogTool} from "@/lib/engines/owner-dashboards";
+import {runLegalInsuranceTool,runLegalCatalogTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
-import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
+import {runVirtualBrandTool,runVirtualBrandCatalogTool} from "@/lib/engines/virtual-brand";
 import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
 import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
+import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy, calculatePlatformProfitability, calculatePackagingCost, calculateMenuListingChecklist, calculatePayoutCycle, calculateKitchenBrandComparison, calculateDarkStorePerformance, calculateAggregatorDisputes } from "@/lib/engines/platforms";
+import {runWasteTool} from "@/lib/engines/waste-sustainability";
+import {runFoodSafetyCatalogTool} from "@/lib/engines/food-safety";
+import {runFinanceCatalogTool} from "@/lib/engines/finance-catalog";
+import {runStaffCatalogTool} from "@/lib/engines/staff-catalog";
+import {runMarketingTool} from "@/lib/engines/marketing-promotions";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
 const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
@@ -200,8 +206,97 @@ export function calculateFoodCostTracker(input: unknown) {
   };
 }
 
-export function runSupportedTool(toolName: string, input: unknown) {
+export function runSupportedTool(toolName: string, input: unknown, moduleId?: number): any {
+  if (moduleId === 9 && toolName === "Happy Hour/Time-based Offer Planner") return runMarketingTool(toolName, input);
+  if (moduleId === 16 && toolName === "Happy Hour/Time-based Offer Planner") return runBeverageTool(toolName, input);
   switch (toolName) {
+    case "Shift Roster":
+    case "Overtime Calculator":
+    case "Leave Register":
+    case "Payroll Summary":
+    case "Role & Responsibility Matrix":
+    case "Staff Performance Review":
+    case "Training Tracker":
+    case "Tip Distribution":
+    case "New Hire Checklist":
+    case "Exit Checklist":
+    case "Staff Cost % Dashboard":
+    case "Weekly Off Planner":
+    case "Incentive Calculator": return runStaffCatalogTool(toolName,input);
+    case "Monthly P&L Statement":
+    case "Quarterly P&L Statement":
+    case "Break-even Analysis Calculator":
+    case "Fixed vs Variable Cost Tracker":
+    case "Cash Flow Projector (Monthly)":
+    case "Cash Flow Projector (Weekly)":
+    case "Working Capital Calculator":
+    case "Profit Margin Dashboard":
+    case "Cost Per Cover Calculator":
+    case "Average Order Value Tracker":
+    case "Daily/Weekly/Monthly Revenue Tracker":
+    case "Expense Categorization Sheet":
+    case "Petty Cash Management":
+    case "Bank Reconciliation Sheet":
+    case "ROI Calculator (Equipment/Renovation)":
+    case "Loan & EMI Tracker": return runFinanceCatalogTool(toolName,input);
+    case "FSSAI License Register":
+    case "Food Handler Health Register":
+    case "Allergen Register":
+    case "Food Recall Plan":
+    case "Incident Register":
+    case "FSSAI Renewal Tracker": return runFoodSafetyCatalogTool(toolName,input);
+    case "Virtual Brand Register":
+    case "Brand Menu Matrix":
+    case "Shared Kitchen Allocation":
+    case "Brand-wise Sales":
+    case "Brand Profitability": return runVirtualBrandCatalogTool(toolName,input);
+    case "Legal Document Register":
+    case "Agreement Renewal Tracker":
+    case "Insurance Policy Register":
+    case "License Renewal Calendar":
+    case "Contract Checklist":
+    case "Dispute Register":
+    case "Legal Expense Tracker":
+    case "IP & Trademark Register":
+    case "Regulatory Change Log":
+    case "Document Expiry Alert": return runLegalCatalogTool(toolName,input);
+    case "Owner KPI Dashboard":
+    case "Daily Sales Summary":
+    case "Monthly Business Review":
+    case "Outlet Comparison":
+    case "Channel Performance":
+    case "Food Cost Dashboard":
+    case "Staff Cost Dashboard":
+    case "Cash Position Dashboard":
+    case "Profitability Summary":
+    case "Exception & Alert Center":
+    case "Weekly Owner Report":
+    case "Business Health Score": return runOwnerCatalogTool(toolName,input);
+    case "Social Media Content Calendar":
+    case "Instagram/Facebook Post Planner":
+    case "Promotion & Discount ROI Tracker":
+    case "Festival/Seasonal Campaign Planner":
+    case "Influencer Collaboration Tracker":
+    case "Local Marketing Budget Planner":
+    case "Flyer/Poster Distribution Tracker":
+    case "WhatsApp Broadcast Campaign Tracker":
+    case "Referral Program Tracker":
+    case "Combo Offer Performance Tracker":
+    case "Brand Photography Checklist":
+    case "Menu Photography Checklist":
+    case "Marketing Spend vs Revenue Tracker":
+    case "Competitor Pricing Tracker":
+    case "SWOT Analysis Template": return runMarketingTool(toolName,input);
+    case "Waste Register":
+    case "Food Waste Cost Calculator":
+    case "Waste Segregation Log":
+    case "Composting Tracker":
+    case "Water Usage Tracker":
+    case "Energy Consumption":
+    case "Packaging Waste Tracker":
+    case "Waste Target Dashboard":
+    case "Donation Register":
+    case "Sustainability Audit": return runWasteTool(toolName,input);
     case "Catering Inquiry & Quotation Tracker":
     case "Bulk Order Costing Calculator":
     case "Event Catering Checklist":
@@ -294,6 +389,15 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Revenue Per Square Foot Calculator":
     case "Labor Cost % of Revenue Dashboard":
     case "Prime Cost Tracker": return runOwnerDashboardTool(toolName,input);
+    case "POS Readiness Checklist":
+    case "POS Device Register":
+    case "Software Subscription Register":
+    case "Integration Credentials Register":
+    case "Printer & Network Checklist":
+    case "API Integration Tracker":
+    case "Cybersecurity Checklist":
+    case "POS Downtime Log":
+    case "IT Asset Register":
     case "POS System Comparison Checklist":
     case "Daily POS Sales Report Template":
     case "POS-to-Accounting Reconciliation":
@@ -317,6 +421,21 @@ export function runSupportedTool(toolName: string, input: unknown) {
       return calculateContribution(input);
     case "Food Cost % Tracker":
       return calculateFoodCostTracker(input);
+    case "Delivery Time Analysis Sheet": return calculateDeliveryPerformance(input);
+    case "Order Acceptance Rate Tracker": return calculateOrderAcceptance(input);
+    case "Order Cancellation/Rejection Tracker": return calculateCancellation(input);
+    case "Platform Rating & Review Tracker": return calculatePlatformRatings(input);
+    case "Platform Ads/Promotion ROI Tracker": return calculatePlatformAdsRoi(input);
+    case "Discount/Offer Impact Analyzer": return calculateDiscountImpact(input);
+    case "Peak Hour Order Analysis": return calculatePeakHourAnalysis(input);
+    case "Online Order Accuracy Tracker": return calculateOrderAccuracy(input);
+    case "Platform-wise Profitability Comparison": return calculatePlatformProfitability(input);
+    case "Packaging Cost Tracker": return calculatePackagingCost(input);
+    case "Menu Listing Optimization Checklist": return calculateMenuListingChecklist(input);
+    case "Platform Payout Cycle Tracker": return calculatePayoutCycle(input);
+    case "Multi-Kitchen/Brand Performance Comparator": return calculateKitchenBrandComparison(input);
+    case "Dark Store Location Performance Tracker": return calculateDarkStorePerformance(input);
+    case "Aggregator Complaint/Dispute Tracker": return calculateAggregatorDisputes(input);
     case "Menu Pricing (Competitor-Based)": return calculateCompetitorPricing(input);
     case "Portion Control Sheet": return calculatePortionControl(input);
     case "Menu Profitability Matrix": return calculateMenuMatrix(input);
