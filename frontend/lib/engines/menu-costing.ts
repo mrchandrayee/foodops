@@ -10,6 +10,7 @@ import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
 import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
+import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy } from "@/lib/engines/platforms";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
 const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
@@ -317,6 +318,14 @@ export function runSupportedTool(toolName: string, input: unknown) {
       return calculateContribution(input);
     case "Food Cost % Tracker":
       return calculateFoodCostTracker(input);
+    case "Delivery Time Analysis Sheet": return calculateDeliveryPerformance(input);
+    case "Order Acceptance Rate Tracker": return calculateOrderAcceptance(input);
+    case "Order Cancellation/Rejection Tracker": return calculateCancellation(input);
+    case "Platform Rating & Review Tracker": return calculatePlatformRatings(input);
+    case "Platform Ads/Promotion ROI Tracker": return calculatePlatformAdsRoi(input);
+    case "Discount/Offer Impact Analyzer": return calculateDiscountImpact(input);
+    case "Peak Hour Order Analysis": return calculatePeakHourAnalysis(input);
+    case "Online Order Accuracy Tracker": return calculateOrderAccuracy(input);
     case "Menu Pricing (Competitor-Based)": return calculateCompetitorPricing(input);
     case "Portion Control Sheet": return calculatePortionControl(input);
     case "Menu Profitability Matrix": return calculateMenuMatrix(input);
