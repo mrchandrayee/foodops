@@ -14,7 +14,8 @@
     "db:check": "drizzle-kit check --config=drizzle.config.ts",
     "db:export": "tsx scripts/export-sqlite.ts",
     "db:import": "tsx scripts/import-postgres.ts",
-    "db:verify": "tsx scripts/verify-migration.ts"
+    "db:verify": "tsx scripts/verify-migration.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@vercel/node": "^5.5.14",
