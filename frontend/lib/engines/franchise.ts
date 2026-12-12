@@ -31,7 +31,7 @@ export function runFranchiseTool(name:string,input:unknown,savedComparisons:Arra
  return {estimatedOrdersPerDay:round(orders),estimatedMonthlyRevenue:round(monthly),monthlyOperatingContribution:round(profit),breakEvenMonthlyRevenue:round(breakEvenRevenue),setupPaybackMonths:payback===null?null:round(payback),operatingMarginPercent:monthly?round(profit/monthly*100):0,assumptions:"Site screening estimate; validate footfall, conversion, costs and seasonality."};}
  case "Territory Mapping Sheet":{
  const density=n(d,"targetPopulation")?n(d,"population")/n(d,"targetPopulation"):0,score=Math.max(0,Math.min(100,50+density*15-n(d,"competitors")*4-n(d,"existingOutlets")*6+n(d,"distance")*.5));
- return {catchmentRatio:round(density),directCompetitors:n(d,"competitors"),nearbyOwnOutlets:n(d,"existingOutlets"),indicativeTerritoryScore:round(score),warning:"Heuristic screening score, not demographic proof or an exclusivity determination."};}
+ return {catchmentRatio:round(density),directCompetitors:n(d,"competitors"),nearbyOwnOutlets:n(d,"existingOutlets"),indicativeTerritoryScore:round(score),warning:"This heuristic screening score is not demographic proof or an exclusivity determination."};}
  case "Franchise Royalty Calculator":{
  const eligible=Math.max(0,n(d,"grossSales")-n(d,"exclusions")),royalty=eligible*pct(d,"royaltyRate")/100,marketing=eligible*pct(d,"marketingRate")/100,total=royalty+marketing+n(d,"fixedFee");
  return {eligibleNetSales:round(eligible),royaltyDue:round(royalty),marketingLevy:round(marketing),fixedFee:n(d,"fixedFee"),totalPayable:round(total),effectiveFeeRatePercent:eligible?round(total/eligible*100):0,warning:"Apply the sales definition, tax treatment and exclusions in the signed agreement."};}
