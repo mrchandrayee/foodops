@@ -9,11 +9,12 @@ const blankIngredient=():Ingredient=>({name:"",quantity:"",unit:"g",purchaseQuan
 const number=(v:string)=>v===""?0:Number(v);
 const money=(v:unknown)=>typeof v==="number"?new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(v):"—";
 
+const platformAnalytics=["Delivery Time Analysis Sheet","Order Acceptance Rate Tracker","Order Cancellation/Rejection Tracker","Platform Rating & Review Tracker","Platform Ads/Promotion ROI Tracker","Discount/Offer Impact Analyzer","Peak Hour Order Analysis","Online Order Accuracy Tracker"];
+
 export default function ToolWorkspace({tool,onSaved}:{tool:Tool;onSaved:()=>Promise<void>}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[result,setResult]=useState<any>(null);
  const [ingredients,setIngredients]=useState<Ingredient[]>([blankIngredient()]);
  const [values,setValues]=useState<Record<string,string>>({});
- const platformAnalytics=["Delivery Time Analysis Sheet","Order Acceptance Rate Tracker","Order Cancellation/Rejection Tracker","Platform Rating & Review Tracker","Platform Ads/Promotion ROI Tracker","Discount/Offer Impact Analyzer","Peak Hour Order Analysis","Online Order Accuracy Tracker"];
  const supported=useMemo(()=>["Recipe Cost Calculator","Combo/Thali Cost Calculator","Bulk Recipe Costing","Beverage Recipe Costing","Menu Pricing (Food Cost %)","Beverage Pricing","Contribution Margin Calculator","Contribution Margin","Food Cost % Tracker",...platformAnalytics].includes(tool.name),[tool.name]);
  const set=(key:string,value:string)=>setValues(s=>({...s,[key]:value}));
  async function calculate(input:unknown){
