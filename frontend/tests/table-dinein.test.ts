@@ -1,0 +1,17 @@
+import {describe,it} from "node:test";
+import assert from "node:assert/strict";
+import {calculateTableLayout,calculateTableTurnover,calculateReservation,calculateOccupancy,calculateDiningDuration,calculateWaitlist,calculateEventBooking,calculateTableRevenue,calculateServerSection,calculateComp,calculateBillSplit,validateGuestPreference} from "../lib/engines/table-dinein";
+describe("Table & Dine-in catalogue workflows",()=>{
+ it("Table Layout & Seating Chart validates table capacity and service section",()=>{const r=calculateTableLayout("T12",4,"Patio","Available");assert.equal(r.usable,true);assert.throws(()=>calculateTableLayout("T12",0,"Patio","Available"),/positive whole-number/)});
+ it("Table Turnover Rate Tracker calculates covers and turns per service hour",()=>{const r=calculateTableTurnover(90,6,12);assert.equal(r.turnoverPerHour,0.67);assert.equal(r.coversPerHour,4);assert.equal(r.turnoverPerRegisteredTable,0.08)});
+ it("Reservation Management Sheet flags over-capacity bookings and arrival delay",()=>{const r=calculateReservation(6,4,"Arrived","2026-12-13T19:15:00Z","2026-12-13T19:00:00Z");assert.equal(r.overCapacity,true);assert.equal(r.arrivalDelayMinutes,15);assert.equal(r.showStatus,"Arrived")});
+ it("Peak Hour Occupancy Analysis detects over-capacity covers",()=>{const r=calculateOccupancy(45,40);assert.equal(r.occupancyPercent,112.5);assert.equal(r.overCapacity,true);assert.equal(r.remainingSeats,0)});
+ it("Average Dining Time Tracker calculates seated-to-cleared duration",()=>{const r=calculateDiningDuration("2026-12-13T19:00:00Z","2026-12-13T20:20:00Z");assert.equal(r.durationMinutes,80);assert.equal(r.elapsedHours,1.33)});
+ it("Waitlist Management Sheet estimates wait from queue position and available seating",()=>{const r=calculateWaitlist(3,4,45,2);assert.equal(r.seatable,false);assert.equal(r.estimatedWaitMinutes,135);assert.equal(calculateWaitlist(1,2,45,4).estimatedWaitMinutes,0)});
+ it("Special Event/Party Booking Tracker calculates deposits and outstanding balance",()=>{const r=calculateEventBooking(50000,15000,5000);assert.equal(r.total,55000);assert.equal(r.balance,40000);assert.equal(r.depositPercent,27.27)});
+ it("Table-wise Revenue Tracker calculates net revenue and average spend per cover",()=>{const r=calculateTableRevenue(12000,8,1000);assert.equal(r.netRevenue,11000);assert.equal(r.averageSpendPerCover,1375)});
+ it("Server Section Assignment Sheet prevents duplicate table assignments",()=>{const r=calculateServerSection("Asha",["T1","T2","T3"],"Dinner");assert.equal(r.assignedTableCount,3);assert.throws(()=>calculateServerSection("Asha",["T1","T1"],"Dinner"),/only be assigned once/)});
+ it("Complimentary/Comp Tracker requires approval and computes comp percentage",()=>{const r=calculateComp(500,10000,"Manager");assert.equal(r.compPercent,5);assert.equal(r.approvalRecorded,true);assert.equal(calculateComp(500,10000,"").requiresApproval,true)});
+ it("Bill Splitting Calculator allocates tax, tip, discount and equal shares",()=>{const r=calculateBillSplit(1000,5,10,50,3);assert.equal(r.taxAmount,50);assert.equal(r.tipAmount,100);assert.equal(r.total,1100);assert.equal(r.perPerson,366.67)});
+ it("Guest Preference/Allergy Log requires consent before storing sensitive service notes",()=>{const r=validateGuestPreference(["Window seat","Quiet area"],["Peanuts"],true);assert.equal(r.allergies[0],"Peanuts");assert.equal(r.visibility,"Restricted service and kitchen access");assert.throws(()=>validateGuestPreference([],["Peanuts"],false),/consent/)});
+});
