@@ -70,6 +70,6 @@ export function calculateEwayBillCompliance(rows:any[]){
  const generated=required.filter(x=>x.ewayStatus==="generated"&&Boolean(x.ewayBillNumber));
  const pending=required.filter(x=>x.ewayStatus==="pending");
  const cancelled=required.filter(x=>x.ewayStatus==="cancelled");
- const gaps=required.filter(x=>x.ewayStatus==="not_required"||!x.ewayStatus||(x.ewayStatus==="generated"&&!x.ewayBillNumber));
+ const gaps=required.filter(x=>x.ewayStatus!=="generated"||!x.ewayBillNumber);
  return {required:required.length,generated:generated.length,pending:pending.length,cancelled:cancelled.length,actionRequired:gaps.map(x=>x.documentNumber),compliancePercent:required.length?round(generated.length/required.length*100):100};
 }
