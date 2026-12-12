@@ -78,6 +78,7 @@ describe("platform operational analytics",()=>{
   const r=calculateOrderAccuracy({auditedOrders:100,accurateOrders:94,missingItems:3,wrongItems:2,packagingErrors:1});
   assert.equal(r.accuracyPercent,94);
   assert.equal(r.errorRatePercent,6);
-  assert.throws(()=>calculateOrderAccuracy({auditedOrders:10,accurateOrders:9,missingItems:2}),/cannot exceed/);
+  assert.throws(()=>calculateOrderAccuracy({auditedOrders:10,accurateOrders:11}),/Accurate orders cannot exceed/);
+  assert.equal(calculateOrderAccuracy({auditedOrders:10,accurateOrders:8,missingItems:3,wrongItems:3}).errorRatePercent,20);
  });
 });
