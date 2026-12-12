@@ -1,28 +1,23 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { getPool } from "../src/db/index.js";
+import { setCors } from "../src/lib/http.js";
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  setCors(req, res);
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-  const allowedOrigin = process.env.FRONTEND_ORIGIN;
-  const requestOrigin = req.headers.origin;
-  if (allowedOrigin && requestOrigin === allowedOrigin) {
-    res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    res.setHeader("Vary", "Origin");
-  }
-
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET, OPTIONS");
     return res.status(405).json({ error: "Method not allowed" });
   }
-
-  return res.status(200).json({
-    ok: true,
-    service: "foodops-api",
-    runtime: "vercel-nodejs",
-    databaseConfigured: Boolean(process.env.DATABASE_URL),
-  });
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({ ok: false, service: "foodops-api", database: "not_configured" });
+  }
+  try {
+    const result = await getPool().query("SELECT 1 AS healthy");
+    if (result.rows[0]?.healthy !== 1) throw new Error("Database health query returned an unexpected result.");
+    return res.status(200).json({ ok: true, service: "foodops-api", runtime: "vercel-nodejs", database: "connected" });
+  } catch {
+    return res.status(503).json({ ok: false, service: "foodops-api", database: "unavailable" });
+  }
 }

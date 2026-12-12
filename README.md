@@ -26,7 +26,7 @@ foodops/
 
 - Frontend: Next.js 16, React 19, TypeScript.
 - Backend: Node.js, TypeScript, Vercel Node.js Functions.
-- Database target: PostgreSQL on Neon, using Drizzle ORM and Neon's serverless driver.
+- Database target: PostgreSQL on Neon, using a pooled `pg` connection and Drizzle ORM for transactional workflows.
 - Hosting target: separate Vercel projects for the frontend and API, from this same repository.
 
 ## Local development
@@ -71,9 +71,9 @@ The folder split and deployable project scaffolding are in place, but the applic
 
 - The frontend still contains 13 legacy business API route handlers.
 - Those handlers currently depend on the existing SQLite-backed implementation.
-- The backend currently has its health function and initial Drizzle/Neon foundation; domain APIs, auth/session flows and tenant-scoped repositories still need to be migrated.
-- The SQLite data export/import and reconciliation process has not been completed.
+- The backend now has a real PostgreSQL health check, pooled database client, core tenant schema and a typed legacy staging importer. The 13 existing business API routes and login/session creation still run on the legacy SQLite implementation.
+- The SQLite export/import tooling is implemented, but it has not yet been run against a verified production backup or a live Neon staging database. Row-count verification, foreign-key validation, tenant ownership checks and financial reconciliation remain release gates.
 
-Do not point production traffic at the new API or treat the Neon schema as live until the domain API migration, database migration, authentication/security checks and end-to-end tests have passed. The existing FoodOps workflows must be preserved during that migration.
+Do not point production traffic at the new API or remove SQLite dependencies until all domain API migrations, live data reconciliation, tenant security checks and end-to-end tests have passed. No live Neon or Vercel deployment was configured from this repository session. The existing FoodOps workflows must be preserved during that migration.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the target boundaries and [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md) for the migration order.

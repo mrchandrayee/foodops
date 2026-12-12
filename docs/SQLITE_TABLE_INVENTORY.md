@@ -1,0 +1,74 @@
+# SQLite schema inventory (checked from current main)
+
+The current SQLite DDL declares **68 unique tables** across `frontend/lib/db.ts` and `frontend/lib/customer-db.ts`.
+
+- `cash_count_lines`
+- `cashbook_entries`
+- `crm_complaints`
+- `crm_customers`
+- `crm_feedback`
+- `crm_loyalty_ledger`
+- `crm_marketing_spend`
+- `crm_offers`
+- `crm_visits`
+- `daily_cash_closings`
+- `finance_expenses`
+- `food_safety_checklist_runs`
+- `food_safety_checklist_templates`
+- `food_safety_corrective_actions`
+- `food_safety_logs`
+- `fssai_documents`
+- `fssai_licenses`
+- `goods_receipt_lines`
+- `goods_receipts`
+- `gst_transactions`
+- `inventory_batches`
+- `inventory_items`
+- `inventory_movements`
+- `kitchen_tickets`
+- `market_prices`
+- `menu_items`
+- `organization_members`
+- `organizations`
+- `outlet_members`
+- `outlets`
+- `platform_order_entries`
+- `platform_payout_batches`
+- `pos_audit_events`
+- `procurement_requisition_lines`
+- `procurement_requisitions`
+- `purchase_order_lines`
+- `purchase_orders`
+- `purchase_return_lines`
+- `purchase_returns`
+- `recipe_lines`
+- `recipes`
+- `records`
+- `sales_order_lines`
+- `sales_order_stock_allocations`
+- `sales_orders`
+- `sales_payments`
+- `sales_reconciliations`
+- `sales_refunds`
+- `sessions`
+- `staff_advances`
+- `staff_attendance`
+- `staff_leave_requests`
+- `staff_members`
+- `staff_payroll_runs`
+- `staff_shifts`
+- `suppliers`
+- `tax_invoice_lines`
+- `tax_invoices`
+- `tax_profiles`
+- `users`
+- `vendor_alternates`
+- `vendor_contracts`
+- `vendor_negotiations`
+- `vendor_payables`
+- `vendor_quotes`
+- `vendor_scorecards`
+- `workspace_audit_logs`
+- `workspace_invitations`
+
+This list is a source-schema inventory, not evidence that a Neon production database exists or data has been imported. The v3 export records each table's columns, primary keys, unique indexes and foreign keys. The importer creates a typed `foodops_legacy_*` PostgreSQL shadow table and an immutable JSONB staging copy for every source table. It also materializes selected identity/workspace tables into normalized core tables. The shadow tables are staging copies, not the final normalized domain schema; foreign-key enforcement, tenant ownership and financial reconciliation remain separate release gates.
