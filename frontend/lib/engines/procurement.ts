@@ -87,3 +87,9 @@ export function calculateGrnVariance(input:{orderedQuantity:number;receivedQuant
  if(d.receivedQuantity>d.orderedQuantity+1e-8)throw new Error("Received quantity cannot exceed ordered quantity without an approved over-delivery.");
  return {shortReceived:round(Math.max(0,d.orderedQuantity-d.receivedQuantity)),acceptedQuantity:d.acceptedQuantity,rejectedQuantity:d.rejectedQuantity,acceptancePercent:d.receivedQuantity?round(d.acceptedQuantity/d.receivedQuantity*100):0,receiptStatus:d.receivedQuantity===d.orderedQuantity?"Complete":d.receivedQuantity===0?"Not received":"Partial"};
 }
+
+export function validateAlternateVendorMapping(input:{itemId:string;primarySupplierId:string;alternateSupplierId:string;priority:number}){
+ const d=z.object({itemId:z.string().uuid(),primarySupplierId:z.string().uuid(),alternateSupplierId:z.string().uuid(),priority:z.number().int().positive()}).strict().parse(input);
+ if(d.primarySupplierId===d.alternateSupplierId)throw new Error("Primary and alternate vendors must be different.");
+ return {...d,valid:true};
+}
