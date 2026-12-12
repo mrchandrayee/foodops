@@ -89,8 +89,8 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Daily Sales Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Daily Cash Register Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Daily Sales Reconciliation | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated daily reconciliation workspace and authenticated finance API; CI / end-to-end acceptance pending |
+| Daily Cash Register Reconciliation | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated daily reconciliation workspace and authenticated finance API; CI / end-to-end acceptance pending |
 | Monthly P&L Statement | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
 | Quarterly P&L Statement | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
 | Break-even Analysis Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
@@ -112,26 +112,26 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| GST Sales Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GST Purchase Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Input Tax Credit Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GSTR-1 Preparation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GSTR-3B Preparation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GST Summary | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Tax Invoice Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Credit Note Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| E-way Bill Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GST Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| GST Sales Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| GST Purchase Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| Input Tax Credit Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| GSTR-1 Preparation | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| GSTR-3B Preparation | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| GST Summary | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| Tax Invoice Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| Credit Note Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| E-way Bill Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
+| GST Reconciliation | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — tenant-scoped GST API and dedicated GST workspace; register filters corrected; CI / end-to-end acceptance pending |
 
 ### 5. Staff & HR Management
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Staff Master | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Attendance | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Staff Master | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — authenticated staff, attendance, payroll and advances API; CI / end-to-end acceptance pending |
+| Staff Attendance | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — authenticated staff, attendance, payroll and advances API; CI / end-to-end acceptance pending |
 | Shift Roster | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
-| Salary Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Advances | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Salary Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — authenticated staff, attendance, payroll and advances API; CI / end-to-end acceptance pending |
+| Staff Advances | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — authenticated staff, attendance, payroll and advances API; CI / end-to-end acceptance pending |
 | Overtime Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
 | Leave Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
 | Payroll Summary | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
@@ -150,42 +150,42 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
 | FSSAI License Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
-| Daily Hygiene Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Temperature Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cleaning Schedule | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Pest Control Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Daily Hygiene Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
+| Temperature Log | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
+| Cleaning Schedule | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
+| Pest Control Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
 | Food Handler Health Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
-| Water Quality Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Safety Audit | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Water Quality Log | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
+| Food Safety Audit | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
 | Allergen Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
-| Oil Quality Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Oil Quality Log | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
 | Food Recall Plan | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | Incident Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
 | FSSAI Renewal Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated FSSAI / food-safety calculation workspace, validated registers and saved records; unit tests added |
-| Compliance Master Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Compliance Master Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated food safety logs, hygiene, temperature, cleaning and audit workflows; CI / end-to-end acceptance pending |
 
 ### 7. Cloud Kitchen & Platforms
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Multi-Platform Order Tracker (Zomato/Swiggy/others) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Platform Commission Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Multi-Platform Order Tracker (Zomato/Swiggy/others) | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Platform Commission Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
 | Platform-wise Profitability Comparison | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
-| Net Payout Reconciliation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Net Payout Reconciliation Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
 | Packaging Cost Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
-| Delivery Time Analysis Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Order Acceptance Rate Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Order Cancellation/Rejection Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Platform Rating & Review Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Platform Ads/Promotion ROI Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Peak Hour Order Analysis | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Delivery Time Analysis Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Order Acceptance Rate Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Order Cancellation/Rejection Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Platform Rating & Review Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Platform Ads/Promotion ROI Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
+| Peak Hour Order Analysis | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
 | Menu Listing Optimization Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
-| Discount/Offer Impact Analyzer | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Discount/Offer Impact Analyzer | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
 | Platform Payout Cycle Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Multi-Kitchen/Brand Performance Comparator | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Dark Store Location Performance Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Aggregator Complaint/Dispute Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
-| Online Order Accuracy Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Online Order Accuracy Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated order/payout workspace, advanced platform engine and analytics forms; CI / end-to-end acceptance pending |
 
 ### 8. Customer Relationship
 
@@ -230,91 +230,91 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Daily Prep Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Opening Checklist (Kitchen) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Closing Checklist (Kitchen) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Equipment Maintenance Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Equipment Breakdown/Repair Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Kitchen SOP Templates (Station-wise) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Recipe Card Templates | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Daily Prep Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Opening Checklist (Kitchen) | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Closing Checklist (Kitchen) | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Equipment Maintenance Log | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Equipment Breakdown/Repair Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Kitchen SOP Templates (Station-wise) | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Recipe Card Templates | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
 | Daily Hygiene Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Weekly Deep-cleaning Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Kitchen Workflow/Station Mapping | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Order-to-Table Time Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Preparation Time Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Kitchen Equipment Inventory Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Gas/LPG Consumption Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Waste Segregation Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Weekly Deep-cleaning Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Kitchen Workflow/Station Mapping | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Order-to-Table Time Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Food Preparation Time Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Kitchen Equipment Inventory Register | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Gas/LPG Consumption Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
+| Waste Segregation Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated kitchen operations forms, timing/cost/variance logic and saved outlet records; CI / end-to-end acceptance pending |
 
 ### 11. Table & Dine-in Management
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Table Layout & Seating Chart | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Table Turnover Rate Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Reservation Management Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Peak Hour Occupancy Analysis | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Average Dining Time Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Waitlist Management Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Special Event/Party Booking Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Table-wise Revenue Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Server Section Assignment Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Complimentary/Comp Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bill Splitting Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Guest Preference/Allergy Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Table Layout & Seating Chart | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Table Turnover Rate Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Reservation Management Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Peak Hour Occupancy Analysis | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Average Dining Time Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Waitlist Management Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Special Event/Party Booking Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Table-wise Revenue Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Server Section Assignment Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Complimentary/Comp Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Bill Splitting Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
+| Guest Preference/Allergy Log | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated reservation, occupancy, dining time, revenue, comp and bill-split logic with saved records; CI / end-to-end acceptance pending |
 
 ### 12. Delivery & Logistics
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Delivery Partner Database | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Partner Performance Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Radius & Zone Mapper | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Order Fulfillment Time Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Cost Per Order Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Fuel/Vehicle Expense Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Delay Analysis Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cold-chain Delivery Compliance | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Partner Incentive Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Third-party vs In-house Comparator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Delivery Complaint Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Route Optimization Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Delivery Partner Database | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Partner Performance Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Radius & Zone Mapper | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Order Fulfillment Time Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Cost Per Order Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Fuel/Vehicle Expense Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Delay Analysis Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Cold-chain Delivery Compliance | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Partner Incentive Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Third-party vs In-house Comparator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Delivery Complaint Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
+| Route Optimization Planner | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated partner, zone, fulfilment, cost, fuel, delay, cold-chain, incentive, comparison and route logic; CI / end-to-end acceptance pending |
 
 ### 13. Business Setup & Planning
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Restaurant Business Plan Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cloud Kitchen Business Plan Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Startup Cost Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Location Analysis & Footfall Estimator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Rent vs Revenue Ratio Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Licensing Checklist (All Licenses) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Kitchen Equipment Setup Cost Estimator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Interior/Renovation Budget Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Break-even Timeline Projector | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Funding Requirement Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Vendor Onboarding Plan | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Soft Launch Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Grand Opening Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Year 1 Milestone Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Restaurant Business Plan Template | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Cloud Kitchen Business Plan Template | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Startup Cost Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Location Analysis & Footfall Estimator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Rent vs Revenue Ratio Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Licensing Checklist (All Licenses) | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Kitchen Equipment Setup Cost Estimator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Interior/Renovation Budget Planner | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Break-even Timeline Projector | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Funding Requirement Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Vendor Onboarding Plan | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Soft Launch Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Grand Opening Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
+| Year 1 Milestone Tracker | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated setup, feasibility, cost, funding, licensing and launch calculators/checklists; CI / end-to-end acceptance pending |
 
 ### 14. Franchise & Multi-Outlet
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Franchise Cost Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Franchise ROI Projector | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Multi-outlet Performance Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Outlet-wise P&L Comparator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Central Kitchen Cost Allocation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Franchise Agreement Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| New Outlet Feasibility Study | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Territory Mapping Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Franchise Royalty Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Multi-brand Cloud Kitchen Comparator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Expansion Budget Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Outlet Standardization Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Franchise Cost Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Franchise ROI Projector | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Multi-outlet Performance Dashboard | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Outlet-wise P&L Comparator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Central Kitchen Cost Allocation Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Franchise Agreement Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| New Outlet Feasibility Study | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Territory Mapping Sheet | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Franchise Royalty Calculator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Multi-brand Cloud Kitchen Comparator | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Expansion Budget Planner | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
+| Outlet Standardization Checklist | Dedicated module workflow/API evidence exists |  **Code implementation present — acceptance pending** — dedicated franchise cost/ROI, outlet comparison, kitchen allocation, royalty, expansion and audit logic; CI / end-to-end acceptance pending |
 
 ### 15. Waste & Sustainability
 
@@ -455,20 +455,20 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Subscription Plan Pricing Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Weekly/Monthly Meal Plan Cost Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Subscriber Database & Renewal Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Corporate Tie-up Contract Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Meal Plan Customization Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Subscription Plan Pricing Calculator | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated subscription pricing, plan costing, renewal, corporate contract and customization workflows; CI / end-to-end acceptance pending |
+| Weekly/Monthly Meal Plan Cost Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated subscription pricing, plan costing, renewal, corporate contract and customization workflows; CI / end-to-end acceptance pending |
+| Subscriber Database & Renewal Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated subscription pricing, plan costing, renewal, corporate contract and customization workflows; CI / end-to-end acceptance pending |
+| Corporate Tie-up Contract Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated subscription pricing, plan costing, renewal, corporate contract and customization workflows; CI / end-to-end acceptance pending |
+| Meal Plan Customization Sheet | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated subscription pricing, plan costing, renewal, corporate contract and customization workflows; CI / end-to-end acceptance pending |
 
 ### 25. Smallware & Depreciation
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Crockery/Cutlery Breakage Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Smallware Replacement Cost Log | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Equipment Depreciation Schedule | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Asset Register (Kitchen Equipment) | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Crockery/Cutlery Breakage Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated breakage, replacement, depreciation and asset register workflows; CI / end-to-end acceptance pending |
+| Smallware Replacement Cost Log | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated breakage, replacement, depreciation and asset register workflows; CI / end-to-end acceptance pending |
+| Equipment Depreciation Schedule | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated breakage, replacement, depreciation and asset register workflows; CI / end-to-end acceptance pending |
+| Asset Register (Kitchen Equipment) | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated breakage, replacement, depreciation and asset register workflows; CI / end-to-end acceptance pending |
 
 ### 26. Recipe R&D
 
@@ -483,9 +483,9 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Music/PPL & Novex License Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Signage & Outdoor Ad License Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Miscellaneous Local Body Compliance Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Music/PPL & Novex License Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated music, signage and local compliance register workflows; CI / end-to-end acceptance pending |
+| Signage & Outdoor Ad License Tracker | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated music, signage and local compliance register workflows; CI / end-to-end acceptance pending |
+| Miscellaneous Local Body Compliance Checklist | Exact dispatcher case exists |  **Code implementation present — acceptance pending** — dedicated music, signage and local compliance register workflows; CI / end-to-end acceptance pending |
 
 ### 28. New Kitchen Launch Tracker
 
