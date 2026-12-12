@@ -30,21 +30,21 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Recipe Cost Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Pricing (Food Cost %) | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Pricing (Competitor-Based) | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Portion Control Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Profitability Matrix | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Contribution Margin Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Item Popularity Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Seasonal Menu Planner | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Combo/Thali Cost Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Re-engineering Worksheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Ingredient Substitution Comparator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Recipe Standardization Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Item Ranking Dashboard | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Cost % Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| New Dish Launch Cost-Profit Projector | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Recipe Cost Calculator | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Pricing (Food Cost %) | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Pricing (Competitor-Based) | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Portion Control Sheet | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Profitability Matrix | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Contribution Margin Calculator | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Item Popularity Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Seasonal Menu Planner | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Combo/Thali Cost Calculator | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Re-engineering Worksheet | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Ingredient Substitution Comparator | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Recipe Standardization Sheet | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Menu Item Ranking Dashboard | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| Food Cost % Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
+| New Dish Launch Cost-Profit Projector | Exact dispatcher case exists |  **Implemented — tests pending CI** — dedicated costing engine and menu-specific workspace/form; menu engine tests present |
 
 ### 1. Inventory Management
 
