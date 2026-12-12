@@ -19,3 +19,12 @@ export function calculateCashExpected(args:{openingFloat:number;cashSales:number
 }
 export function calculateCashVariance(expected:number,actual:number){if(!Number.isFinite(expected)||!Number.isFinite(actual)||expected<0||actual<0)throw new Error("Invalid cash count.");return round(actual-expected);}
 function round(n:number){return Math.round((n+Number.EPSILON)*100)/100;}
+
+
+export function calculateSalesReconciliation(lines:Array<{channel:string;method:string;systemAmount:number;actualAmount:number}>){
+ if(!Array.isArray(lines)||lines.length>500)throw new Error("Enter between 1 and 500 payment reconciliation lines.");
+ const seen=new Set<string>();
+ const reconciled=lines.map(line=>{if(!line.channel.trim()||!line.method.trim()||![line.systemAmount,line.actualAmount].every(x=>Number.isFinite(x)&&x>=0))throw new Error("Payment channel, method and non-negative amounts are required.");const key=line.channel+"|"+line.method;if(seen.has(key))throw new Error("Duplicate channel and payment method line: "+key);seen.add(key);const variance=round(line.actualAmount-line.systemAmount);return {...line,variance,status:Math.abs(variance)<0.01?"Matched":variance<0?"Shortage":"Overage"};});
+ const systemTotal=round(reconciled.reduce((s,x)=>s+x.systemAmount,0)),actualTotal=round(reconciled.reduce((s,x)=>s+x.actualAmount,0)),netVariance=round(actualTotal-systemTotal),absoluteVariance=round(reconciled.reduce((s,x)=>s+Math.abs(x.variance),0));
+ return {lines:reconciled,systemTotal,actualTotal,netVariance,absoluteVariance,matchedLines:reconciled.filter(x=>x.status==="Matched").length,varianceLines:reconciled.filter(x=>x.status!=="Matched").length,shortageLines:reconciled.filter(x=>x.status==="Shortage").length,overageLines:reconciled.filter(x=>x.status==="Overage").length};
+}
