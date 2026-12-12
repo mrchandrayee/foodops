@@ -11,6 +11,7 @@ import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
 import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy } from "@/lib/engines/platforms";
+import {runWasteTool} from "@/lib/engines/waste-sustainability";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
 const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
@@ -203,6 +204,16 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Waste Register":
+    case "Food Waste Cost Calculator":
+    case "Waste Segregation Log":
+    case "Composting Tracker":
+    case "Water Usage Tracker":
+    case "Energy Consumption":
+    case "Packaging Waste Tracker":
+    case "Waste Target Dashboard":
+    case "Donation Register":
+    case "Sustainability Audit": return runWasteTool(toolName,input);
     case "Catering Inquiry & Quotation Tracker":
     case "Bulk Order Costing Calculator":
     case "Event Catering Checklist":
