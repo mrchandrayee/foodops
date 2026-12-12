@@ -1,6 +1,6 @@
 import {z} from "zod";
 const s=z.string().trim().min(1).max(200),n=z.number().nonnegative(),p=z.number().min(0).max(100),r=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
-export function runTiffinTool(name:string,input:unknown){
+export function runTiffinTool(name:string,input:unknown):any{
 switch(name){
 case "Subscription Plan Pricing Calculator":{
 const d=z.object({plans:z.array(z.object({plan:s,mealsPerWeek:z.number().int().positive(),weeks:z.number().positive(),foodCostPerMeal:n,packagingPerMeal:n,deliveryPerMeal:n,otherCostPerMeal:n.default(0),targetMarginPercent:p,discountPercent:p.default(0)})).min(1).max(50)}).parse(input);
