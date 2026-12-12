@@ -42,7 +42,7 @@ export function runStaffCatalogTool(name:string,input:unknown):any{
  }
  case "Tip Distribution":{
   const d=z.object({period:s,poolAmount:n,method:z.enum(["Equal","Hours","Points"]),staff:list(z.object({staffCode:s,name:s,hoursWorked:n,points:n,eligible:z.boolean()}).strict())}).strict().parse(input);
-  const eligible=d.staff.filter(x=>x.eligible),weight=(x:typeof d.staff[number])=>d.method==="Equal"?1:d.method==="Hours"?x.hoursWorked:x.points,totalWeight=eligible.reduce((sum,x)=>sum+weight(x),0);
+  const eligible=d.staff.filter(x=>x.eligible),weight=(x:{hoursWorked:number;points:number})=>d.method==="Equal"?1:d.method==="Hours"?x.hoursWorked:x.points,totalWeight=eligible.reduce((sum,x)=>sum+weight(x),0);
   if(eligible.length&&totalWeight<=0)throw new Error("Eligible staff must have positive allocation weight.");
   const shares=eligible.map(x=>({...x,weight:weight(x),tipShare:round(d.poolAmount*weight(x)/totalWeight)}));
   if(shares.length){const delta=round(d.poolAmount-shares.reduce((sum,x)=>sum+x.tipShare,0));shares[shares.length-1].tipShare=round(shares[shares.length-1].tipShare+delta);}
