@@ -91,22 +91,22 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 |---|---|---|
 | Daily Sales Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Daily Cash Register Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Monthly P&L Statement | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Quarterly P&L Statement | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Break-even Analysis Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Fixed vs Variable Cost Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cash Flow Projector (Monthly) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cash Flow Projector (Weekly) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Working Capital Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Profit Margin Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cost Per Cover Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Average Order Value Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Daily/Weekly/Monthly Revenue Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Expense Categorization Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Petty Cash Management | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bank Reconciliation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| ROI Calculator (Equipment/Renovation) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Loan & EMI Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Monthly P&L Statement | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Quarterly P&L Statement | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Break-even Analysis Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Fixed vs Variable Cost Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Cash Flow Projector (Monthly) | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Cash Flow Projector (Weekly) | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Working Capital Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Profit Margin Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Cost Per Cover Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Average Order Value Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Daily/Weekly/Monthly Revenue Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Expense Categorization Sheet | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Petty Cash Management | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Bank Reconciliation Sheet | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| ROI Calculator (Equipment/Renovation) | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
+| Loan & EMI Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated financial calculation engine, JSON workspace and saved reports; unit tests added |
 
 ### 4. GST & Taxation
 
