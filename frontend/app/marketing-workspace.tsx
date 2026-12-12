@@ -44,7 +44,10 @@ export default function MarketingWorkspace({tool}:{tool:Tool}){
  function set<K extends keyof typeof form>(key:K,value:string){setForm(v=>({...v,[key]:value}));}
  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{
   const payload={...form,budget:n(form.budget),spend:n(form.spend),revenue:n(form.revenue),discount:n(form.discount),reach:n(form.reach),engagement:n(form.engagement),leads:n(form.leads),conversions:n(form.conversions),audienceSize:n(form.audienceSize),quantity:n(form.quantity),unitCost:n(form.unitCost),ourPrice:n(form.ourPrice),competitorPrice:n(form.competitorPrice),toolName:active};
-  const res=await fetch("/api/records",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId:activeToolId,moduleId:9,title:form.title||form.campaign||active,payload})});
+  const calculationResponse=await fetch("/api/tools/calculate",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId:activeToolId,input:payload})});
+  const calculationData=await calculationResponse.json();if(!calculationResponse.ok)throw new Error(calculationData.error||"Marketing calculation failed");
+  const savedPayload={...payload,calculation:calculationData.result};
+  const res=await fetch("/api/records",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId:activeToolId,moduleId:9,title:form.title||form.campaign||active,payload:savedPayload})});
   const d=await res.json();if(!res.ok)throw new Error(d.error||"Unable to save marketing record");
   setNotice("Record saved to your FoodOps workspace.");setForm({title:"",date:today(),endDate:"",platform:"Instagram",postType:"Food Photo",caption:"",hashtags:"",campaign:"",status:"Draft",designStatus:"Not Started",budget:"",spend:"",revenue:"",discount:"",reach:"",engagement:"",leads:"",conversions:"",audience:"",audienceSize:"",location:"",partner:"",quantity:"",unitCost:"",competitor:"",item:"",ourPrice:"",competitorPrice:"",strengths:"",weaknesses:"",opportunities:"",threats:"",owner:"",notes:""});
   await refresh();
