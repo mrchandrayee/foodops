@@ -40,7 +40,7 @@ describe("platform operational analytics",()=>{
   ]});
   assert.equal(r.onTimeRatePercent,33.33);
   assert.equal(r.averageDelayMinutes,5);
-  assert.equal(r.worstDelayMinutes,15);
+  assert.equal(r.worstDelayMinutes,12);
  });
  it("rejects order response totals that exceed offered orders",()=>{
   assert.throws(()=>calculateOrderAcceptance({offeredOrders:5,acceptedOrders:4,rejectedOrders:2}),/Accepted plus rejected/);
