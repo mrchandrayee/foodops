@@ -64,6 +64,6 @@ describe("FoodOps menu costing engines", () => {
  });
 
  it("does not silently pretend an unsupported tool is implemented", () => {
-  assert.throws(() => runSupportedTool("Uncatalogued Example Tool",{}),/does not have a verified calculation workflow/);
+  assert.throws(() => runSupportedTool("Uncatalogued Example Tool",{}),/No verified/);
  });
 });
