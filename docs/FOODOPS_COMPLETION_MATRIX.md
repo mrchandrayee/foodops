@@ -397,18 +397,18 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Owner KPI Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Daily Sales Summary | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Monthly Business Review | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Outlet Comparison | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Channel Performance | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Cost Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Cost Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cash Position Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Profitability Summary | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Exception & Alert Center | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Weekly Owner Report | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Business Health Score | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Owner KPI Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Daily Sales Summary | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Monthly Business Review | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Outlet Comparison | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Channel Performance | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Food Cost Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Staff Cost Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Cash Position Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Profitability Summary | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Exception & Alert Center | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Weekly Owner Report | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
+| Business Health Score | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, JSON input workspace, authenticated save flow and unit tests added; CI pending |
 
 ### 21. Growth & Strategy
 
