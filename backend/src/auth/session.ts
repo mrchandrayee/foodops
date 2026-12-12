@@ -121,3 +121,65 @@ export function canAccessArea(user: Pick<SessionUser, "role">, area: string, wri
   const policy = access[user.role] ?? access.viewer;
   return (write ? policy.write : policy.read).includes(area);
 }
+
+import { randomUUID } from "node:crypto";
+import { SignJWT } from "jose";
+
+export async function createSessionCookie(userId: string, organizationId?: string, outletId?: string): Promise<string> {
+  const pool = getPool();
+  const membership = await pool.query<{organization_id:string;role:string}>(
+    organizationId
+      ? "SELECT organization_id,role FROM organization_members WHERE user_id=$1 AND organization_id=$2 AND status='active' LIMIT 1"
+      : "SELECT organization_id,role FROM organization_members WHERE user_id=$1 AND status='active' ORDER BY CASE role WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END,joined_at LIMIT 1",
+    organizationId ? [userId,organizationId] : [userId],
+  );
+  const member = membership.rows[0];
+  if (!member) throw new Error("No active business workspace is assigned to this account.");
+
+  const outletResult = await pool.query<{id:string}>(
+    outletId
+      ? "SELECT id FROM outlets WHERE id=$1 AND organization_id=$2 AND status='active' LIMIT 1"
+      : "SELECT id FROM outlets WHERE organization_id=$1 AND status='active' ORDER BY created_at LIMIT 1",
+    outletId ? [outletId,member.organization_id] : [member.organization_id],
+  );
+  const outlet = outletResult.rows[0];
+  if (!outlet) throw new Error("No active outlet is available in this workspace.");
+
+  if (!["owner","admin"].includes(member.role)) {
+    const assigned = await pool.query(
+      `SELECT 1 FROM outlet_members assignment
+       JOIN organization_members membership ON membership.id=assignment.member_id
+       WHERE assignment.outlet_id=$1 AND membership.user_id=$2
+         AND membership.organization_id=$3 AND membership.status='active' LIMIT 1`,
+      [outlet.id,userId,member.organization_id],
+    );
+    if (!assigned.rowCount) throw new Error("You do not have access to the selected outlet.");
+  }
+
+  const sid=randomUUID();
+  const expiresAt=new Date(Date.now()+14*24*60*60*1000);
+  const token=await new SignJWT({sid,org:member.organization_id,out:outlet.id})
+    .setProtectedHeader({alg:"HS256"}).setSubject(userId).setIssuedAt()
+    .setExpirationTime("14d").sign(getSecret());
+  await pool.query(
+    "INSERT INTO sessions(id,user_id,organization_id,outlet_id,expires_at) VALUES($1,$2,$3,$4,$5)",
+    [sid,userId,member.organization_id,outlet.id,expiresAt],
+  );
+  const secure=process.env.NODE_ENV==="production" ? "; Secure" : "";
+  return `${COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600${secure}`;
+}
+
+export async function clearSessionCookie(req: VercelRequest): Promise<string> {
+  const token=cookieValue(req,COOKIE_NAME);
+  if(token){
+    try{
+      const verified=await jwtVerify(token,getSecret(),{algorithms:["HS256"]});
+      if(typeof verified.payload.sid==="string"){
+        await getPool().query("DELETE FROM sessions WHERE id=$1",[verified.payload.sid]);
+      }
+    }catch{
+      // Invalid/expired cookies are still cleared in the browser.
+    }
+  }
+  return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${process.env.NODE_ENV==="production"?"; Secure":""}`;
+}
