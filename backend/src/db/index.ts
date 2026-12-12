@@ -9,9 +9,11 @@ export function getPool(): Pool {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not configured.");
   if (!pool) {
+    const requestedMax = Number(process.env.DB_POOL_MAX || 2);
+    const max = Number.isInteger(requestedMax) && requestedMax > 0 && requestedMax <= 10 ? requestedMax : 2;
     pool = new Pool({
       connectionString,
-      max: Number(process.env.DB_POOL_MAX || 2),
+      max,
       idleTimeoutMillis: 5_000,
       connectionTimeoutMillis: 8_000,
       allowExitOnIdle: true,
