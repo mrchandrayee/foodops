@@ -71,4 +71,4 @@ The current SQLite DDL declares **68 unique tables** across `frontend/lib/db.ts`
 - `workspace_audit_logs`
 - `workspace_invitations`
 
-This list is a source-schema inventory, not evidence that a Neon production database exists or data has been imported. The initial staging migration stores exported legacy rows in JSONB without dropping/altering any source data. Typed domain migration and financial reconciliation remain separate release gates.
+This list is a source-schema inventory, not evidence that a Neon production database exists or data has been imported. The v3 export records each table's columns, primary keys, unique indexes and foreign keys. The importer creates a typed `foodops_legacy_*` PostgreSQL shadow table and an immutable JSONB staging copy for every source table. It also materializes selected identity/workspace tables into normalized core tables. The shadow tables are staging copies, not the final normalized domain schema; foreign-key enforcement, tenant ownership and financial reconciliation remain separate release gates.
