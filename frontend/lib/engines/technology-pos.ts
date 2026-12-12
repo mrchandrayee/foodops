@@ -4,7 +4,7 @@ const pct=z.number().min(0).max(100);
 const text=z.string().trim().min(1).max(200);
 const round=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
 const rows=<T extends z.ZodTypeAny>(schema:T)=>z.array(schema).min(1).max(500);
-export function runTechnologyTool(name:string,input:unknown){
+export function runTechnologyTool(name:string,input:unknown):any{
  switch(name){
  case "POS System Comparison Checklist":{
   const d=z.object({vendors:rows(z.object({vendor:text,monthlyFee:n,setupFee:n,hardwareCost:n,criteria:rows(z.object({criterion:text,weight:z.number().positive(),score:z.number().min(1).max(5)}))}))}).parse(input);
@@ -59,6 +59,48 @@ export function runTechnologyTool(name:string,input:unknown){
   const rowsOut=d.incidents.map(x=>({...x,responseMinutes:x.responseAt?duration(x.reportedAt,x.responseAt):null,resolutionMinutes:x.resolvedAt?duration(x.reportedAt,x.resolvedAt):null}));
   const resolved=rowsOut.filter(x=>x.resolutionMinutes!==null);
   return {outlet:d.outlet,totalIncidents:rowsOut.length,openIncidents:rowsOut.filter(x=>x.status==="Open"||x.status==="In Progress").length,criticalIncidents:rowsOut.filter(x=>x.severity==="Critical").length,averageResponseMinutes:round(rowsOut.filter(x=>x.responseMinutes!==null).reduce((s,x)=>s+(x.responseMinutes||0),0)/Math.max(1,rowsOut.filter(x=>x.responseMinutes!==null).length)),averageResolutionMinutes:round(resolved.reduce((s,x)=>s+(x.resolutionMinutes||0),0)/Math.max(1,resolved.length)),incidents:rowsOut};
+ }
+
+ case "POS Readiness Checklist":{
+  const d=z.object({outlet:text,auditDate:z.string().min(1),checks:rows(z.object({area:z.enum(["Hardware","Network","Billing","Inventory","Payments","Tax","Security","Backup","Training","Support"]),control:text,critical:z.boolean(),status:z.enum(["Pass","Partial","Fail","Not applicable"]),evidence:z.string().max(1000).default(""),owner:z.string().max(120).default("")}))}).parse(input);
+  const applicable=d.checks.filter(x=>x.status!=="Not applicable"),passed=applicable.filter(x=>x.status==="Pass").length,failed=applicable.filter(x=>x.status==="Fail"||x.status==="Partial");
+  return {outlet:d.outlet,auditDate:d.auditDate,totalChecks:d.checks.length,applicableChecks:applicable.length,passedChecks:passed,partialChecks:applicable.filter(x=>x.status==="Partial").length,failedChecks:applicable.filter(x=>x.status==="Fail").length,readinessPercent:applicable.length?round(passed/applicable.length*100):null,criticalBlockers:failed.filter(x=>x.critical).map(x=>x.control),actionItems:failed.map(x=>({area:x.area,control:x.control,owner:x.owner,evidence:x.evidence}))};
+ }
+ case "POS Device Register":{
+  const d=z.object({devices:rows(z.object({deviceId:text,deviceType:z.enum(["POS terminal","KDS","Receipt printer","Barcode scanner","Cash drawer","Router","Tablet","Other"]),brand:text,model:text,serialNumber:text,outlet:text,purchaseDate:z.string().min(1),purchaseCost:n,warrantyEnd:z.string().min(1),status:z.enum(["Active","Under repair","Spare","Retired"]),lastServiceDate:z.string().optional()}))}).parse(input);
+  const today=new Date().toISOString().slice(0,10),rowsOut=d.devices.map(x=>({...x,warrantyStatus:x.warrantyEnd<today?"Expired":x.warrantyEnd<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)?"Expires within 30 days":"In warranty"}));
+  return {devices:rowsOut,deviceCount:rowsOut.length,activeDevices:rowsOut.filter(x=>x.status==="Active").length,underRepair:rowsOut.filter(x=>x.status==="Under repair").length,totalAcquisitionCost:round(rowsOut.reduce((s,x)=>s+x.purchaseCost,0)),expiredWarranty:rowsOut.filter(x=>x.warrantyStatus==="Expired").map(x=>x.deviceId),warrantyDueSoon:rowsOut.filter(x=>x.warrantyStatus==="Expires within 30 days").map(x=>x.deviceId)};
+ }
+ case "Software Subscription Register": return runTechnologyTool("Software Subscription Cost Tracker",input);
+ case "Integration Credentials Register":{
+  const d=z.object({integrations:rows(z.object({integration:text,provider:text,environment:z.enum(["Production","Sandbox","Development"]),owner:text,credentialVault:z.boolean(),lastRotated:z.string().date().optional(),rotationDue:z.string().date().optional(),lastTested:z.string().date().optional(),status:z.enum(["Active","Inactive","Pending","Failed"]),notes:z.string().max(500).default("")}))}).parse(input);
+  const today=new Date().toISOString().slice(0,10),rowsOut=d.integrations.map(x=>({...x,rotationStatus:!x.credentialVault?"Secret storage not verified":!x.rotationDue?"Rotation date missing":x.rotationDue<today?"Rotation overdue":x.rotationDue<=new Date(Date.now()+30*86400000).toISOString().slice(0,10)?"Rotation due soon":"Current"}));
+  return {integrations:rowsOut,totalIntegrations:rowsOut.length,activeProduction:rowsOut.filter(x=>x.environment==="Production"&&x.status==="Active").length,credentialsNotVaulted:rowsOut.filter(x=>!x.credentialVault).map(x=>x.integration),rotationActions:rowsOut.filter(x=>x.rotationStatus!=="Current").map(x=>({integration:x.integration,status:x.rotationStatus,owner:x.owner})),securityNote:"Never enter API keys, passwords, tokens or private keys in this register. Store secrets only in an approved secrets manager."};
+ }
+ case "Printer & Network Checklist":{
+  const d=z.object({outlet:text,auditDate:z.string().min(1),checks:rows(z.object({asset:text,area:z.enum(["Internet","Router","Switch","Wi-Fi","POS LAN","Receipt printer","KDS","Power/UPS"]),status:z.enum(["Pass","Degraded","Fail","Not tested"]),critical:z.boolean(),measuredValue:z.string().max(120).default(""),notes:z.string().max(500).default("")}))}).parse(input);
+  const failures=d.checks.filter(x=>x.status==="Fail"||x.status==="Degraded");
+  return {outlet:d.outlet,auditDate:d.auditDate,checks:d.checks.length,passed:d.checks.filter(x=>x.status==="Pass").length,failed:d.checks.filter(x=>x.status==="Fail").length,degraded:d.checks.filter(x=>x.status==="Degraded").length,criticalIssues:failures.filter(x=>x.critical).map(x=>x.asset),followUp:failures.map(x=>({asset:x.asset,area:x.area,status:x.status,notes:x.notes}))};
+ }
+ case "API Integration Tracker":{
+  const d=z.object({integrations:rows(z.object({name:text,provider:text,environment:z.enum(["Production","Sandbox","Development"]),method:z.enum(["GET","POST","PUT","PATCH","DELETE"]),endpoint:text,status:z.enum(["Healthy","Degraded","Down","Not monitored"]),lastChecked:z.string().min(1),latencyMs:n,errorRatePercent:pct,monthlyCalls:n,owner:text}).strict())}).parse(input);
+  const calls=d.integrations.reduce((s,x)=>s+x.monthlyCalls,0);
+  return {integrations:d.integrations.map(x=>({...x,healthScore:round((x.status==="Healthy"?100:x.status==="Degraded"?60:x.status==="Down"?0:50)*(1-x.errorRatePercent/100)),risk:x.status==="Down"||x.errorRatePercent>=5?"High":x.status==="Degraded"||x.errorRatePercent>1?"Medium":"Low"})),integrationCount:d.integrations.length,healthyCount:d.integrations.filter(x=>x.status==="Healthy").length,downCount:d.integrations.filter(x=>x.status==="Down").length,totalMonthlyCalls:calls,weightedErrorRatePercent:calls?round(d.integrations.reduce((s,x)=>s+x.monthlyCalls*x.errorRatePercent/100,0)/calls*100):0};
+ }
+ case "Cybersecurity Checklist":{
+  const d=z.object({outlet:text,auditDate:z.string().min(1),controls:rows(z.object({domain:z.enum(["Identity & access","Endpoint","Network","Data protection","Application","Payments","Backup","Incident response","Staff awareness","Vendor security"]),control:text,critical:z.boolean(),status:z.enum(["Implemented","Partial","Missing","Not applicable"]),evidence:z.string().max(1000).default(""),owner:z.string().max(120).default("")}))}).parse(input);
+  const applicable=d.controls.filter(x=>x.status!=="Not applicable"),implemented=applicable.filter(x=>x.status==="Implemented").length,risks=applicable.filter(x=>x.status==="Missing"||x.status==="Partial");
+  return {outlet:d.outlet,auditDate:d.auditDate,controlsReviewed:d.controls.length,applicableControls:applicable.length,implementedControls:implemented,partialControls:risks.filter(x=>x.status==="Partial").length,missingControls:risks.filter(x=>x.status==="Missing").length,implementationPercent:applicable.length?round(implemented/applicable.length*100):null,criticalGaps:risks.filter(x=>x.critical).map(x=>x.control),remediation:risks.map(x=>({domain:x.domain,control:x.control,critical:x.critical,owner:x.owner,evidence:x.evidence}))};
+ }
+ case "POS Downtime Log":{
+  const d=z.object({outlet:text,incidents:rows(z.object({incidentId:text,system:text,startedAt:z.string().min(1),restoredAt:z.string().optional(),severity:z.enum(["Low","Medium","High","Critical"]),affectedTerminals:n,estimatedLostOrders:n,estimatedLostSales:n,rootCause:text,status:z.enum(["Open","Investigating","Restored","Closed"])}))}).parse(input);
+  const incidents=d.incidents.map(x=>{const start=Date.parse(x.startedAt),end=x.restoredAt?Date.parse(x.restoredAt):Date.now();if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)throw new Error("Downtime timestamps must be valid and chronological.");return {...x,downtimeMinutes:round((end-start)/60000)}}),totalMinutes=incidents.reduce((s,x)=>s+x.downtimeMinutes,0);
+  return {outlet:d.outlet,incidentCount:incidents.length,openIncidents:incidents.filter(x=>!["Restored","Closed"].includes(x.status)).length,totalDowntimeMinutes:round(totalMinutes),totalDowntimeHours:round(totalMinutes/60),estimatedLostOrders:incidents.reduce((s,x)=>s+x.estimatedLostOrders,0),estimatedLostSales:round(incidents.reduce((s,x)=>s+x.estimatedLostSales,0)),criticalIncidents:incidents.filter(x=>x.severity==="Critical").length,incidents};
+ }
+ case "IT Asset Register":{
+  const d=z.object({assets:rows(z.object({assetId:text,asset:text,category:z.enum(["Computer","Network","POS","Printer","Security","Other"]),serialNumber:text,outlet:text,purchaseDate:z.string().date(),purchaseCost:n,residualValue:n,usefulLifeMonths:z.number().int().positive(),status:z.enum(["In service","Under repair","Disposed","Lost"]),warrantyEnd:z.string().date().optional()}))}).parse(input);
+  const today=new Date().toISOString().slice(0,10),assets=d.assets.map(x=>{if(x.residualValue>x.purchaseCost)throw new Error("Residual value cannot exceed purchase cost.");const elapsed=Math.max(0,(Date.now()-Date.parse(x.purchaseDate+"T00:00:00Z"))/(30.4375*86400000)),monthly=(x.purchaseCost-x.residualValue)/x.usefulLifeMonths,accumulated=Math.min(x.purchaseCost-x.residualValue,monthly*elapsed);return {...x,monthlyDepreciation:round(monthly),accumulatedDepreciation:round(accumulated),netBookValue:round(x.purchaseCost-accumulated),warrantyExpired:x.warrantyEnd?x.warrantyEnd<today:null};});
+  return {assets,assetCount:assets.length,totalPurchaseCost:round(assets.reduce((s,x)=>s+x.purchaseCost,0)),totalNetBookValue:round(assets.reduce((s,x)=>s+x.netBookValue,0)),monthlyDepreciation:round(assets.filter(x=>x.status!=="Disposed"&&x.status!=="Lost").reduce((s,x)=>s+x.monthlyDepreciation,0)),underRepair:assets.filter(x=>x.status==="Under repair").length};
  }
  default: throw new Error("No verified Technology & POS workflow exists for this tool.");
  }
