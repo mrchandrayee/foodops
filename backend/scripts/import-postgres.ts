@@ -117,15 +117,19 @@ try {
       [table,JSON.stringify(sourceColumns),JSON.stringify(pk),JSON.stringify(uniqueIndexes),JSON.stringify(parsed.foreignKeys[table] ?? []),imported],
     );
 
-    for (let rowIndex=0; rowIndex<rows.length; rowIndex++) {
-      const row=rows[rowIndex];
-      const keyValues=pk.map(column=>row[column]);
-      if (pk.length && keyValues.some(value=>value===null||value===undefined)) throw new Error(`Table ${table} contains a null primary-key value.`);
-      const sourceId=pk.length===1?String(keyValues[0]):pk.length?JSON.stringify(keyValues):String(rowIndex+1);
+    for(let offset=0;offset<rows.length;offset+=250){
+      const batch=rows.slice(offset,offset+250).map((row,index)=>{
+        const keyValues=pk.map(column=>row[column]);
+        if(pk.length&&keyValues.some(value=>value===null||value===undefined))throw new Error(`Table ${table} contains a null primary-key value.`);
+        const sourceId=pk.length===1?String(keyValues[0]):pk.length?JSON.stringify(keyValues):String(offset+index+1);
+        return {source_id:sourceId,organization_id:row.organization_id??null,outlet_id:row.outlet_id??null,user_id:row.user_id??null,payload:row};
+      });
       await client.query(
         `INSERT INTO foodops_legacy_import_rows(source_table,source_id,organization_id,outlet_id,user_id,payload)
-         VALUES($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT(source_table,source_id) DO NOTHING`,
-        [table,sourceId,row.organization_id??null,row.outlet_id??null,row.user_id??null,JSON.stringify(row)],
+         SELECT $1,incoming.source_id,incoming.organization_id,incoming.outlet_id,incoming.user_id,incoming.payload
+         FROM jsonb_to_recordset($2::jsonb) AS incoming(source_id text,organization_id text,outlet_id text,user_id text,payload jsonb)
+         ON CONFLICT(source_table,source_id) DO NOTHING`,
+        [table,JSON.stringify(batch)],
       );
     }
   }
