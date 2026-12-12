@@ -12,6 +12,7 @@ import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
 import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy, calculatePlatformProfitability, calculatePackagingCost, calculateMenuListingChecklist, calculatePayoutCycle, calculateKitchenBrandComparison, calculateDarkStorePerformance, calculateAggregatorDisputes } from "@/lib/engines/platforms";
 import {runWasteTool} from "@/lib/engines/waste-sustainability";
+import {runMarketingTool} from "@/lib/engines/marketing-promotions";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
 const unitSchema = z.enum(["g", "kg", "ml", "l", "each"]);
@@ -204,6 +205,22 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Social Media Content Calendar":
+    case "Instagram/Facebook Post Planner":
+    case "Promotion & Discount ROI Tracker":
+    case "Festival/Seasonal Campaign Planner":
+    case "Influencer Collaboration Tracker":
+    case "Local Marketing Budget Planner":
+    case "Flyer/Poster Distribution Tracker":
+    case "WhatsApp Broadcast Campaign Tracker":
+    case "Referral Program Tracker":
+    case "Combo Offer Performance Tracker":
+    case "Happy Hour/Time-based Offer Planner":
+    case "Brand Photography Checklist":
+    case "Menu Photography Checklist":
+    case "Marketing Spend vs Revenue Tracker":
+    case "Competitor Pricing Tracker":
+    case "SWOT Analysis Template": return runMarketingTool(toolName,input);
     case "Waste Register":
     case "Food Waste Cost Calculator":
     case "Waste Segregation Log":
