@@ -206,7 +206,9 @@ export function calculateFoodCostTracker(input: unknown) {
   };
 }
 
-export function runSupportedTool(toolName: string, input: unknown) {
+export function runSupportedTool(toolName: string, input: unknown, moduleId?: number): any {
+  if (moduleId === 9 && toolName === "Happy Hour/Time-based Offer Planner") return runMarketingTool(toolName, input);
+  if (moduleId === 16 && toolName === "Happy Hour/Time-based Offer Planner") return runBeverageTool(toolName, input);
   switch (toolName) {
     case "Shift Roster":
     case "Overtime Calculator":
@@ -280,7 +282,6 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "WhatsApp Broadcast Campaign Tracker":
     case "Referral Program Tracker":
     case "Combo Offer Performance Tracker":
-    case "Happy Hour/Time-based Offer Planner":
     case "Brand Photography Checklist":
     case "Menu Photography Checklist":
     case "Marketing Spend vs Revenue Tracker":
