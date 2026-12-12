@@ -1,111 +1,26 @@
 # IAPFSAI FoodOps
 
-**Restaurant & Cloud Kitchen Operations workspace** by IAPFSAI Technologies.
+Monorepo layout:
+- `frontend/`: Next.js App Router application. Existing UI, catalogue, business engines, tests and SQLite-backed route handlers are preserved.
+- `backend/`: independent TypeScript Node.js API project with a Vercel Functions health endpoint at `/api/health`.
 
-A Next.js App Router + TypeScript starter containing a 29-module / 324-entry FoodOps catalogue (single source: `data/catalog.json`), account registration/login, per-user records and a local SQLite database.
-
-> **Project status:** starter/demo scaffold. It is not yet a production-certified SaaS or a complete implementation of 324 individually validated business calculators. See [Known limitations](#known-limitations).
-
-## Features in this repository
-
-- Next.js App Router + TypeScript.
-- SQLite database created locally at `storage/foodops.sqlite`; runtime files are kept out of the source catalogue.
-- Free account registration and login.
-- Password hashing with bcrypt.
-- HTTP-only signed session cookie.
-- Per-user record isolation in API queries.
-- 29 catalogue modules and 324 catalogue entries.
-- Save and delete tool records; export user records as CSV.
-- Dockerfile and Docker Compose for a single-host deployment.
-- SQLite online backup script.
-
-## Requirements
-
-- Node.js 22+
-- npm
-- Git
-
-## Run locally
-
+## Local development
+Frontend:
 ```bash
-git clone https://github.com/YOUR-ACCOUNT/iapfsai-foodops.git
-cd iapfsai-foodops
-cp .env.example .env
+cd frontend && cp .env.example .env.local && npm install && npm run dev
 ```
-
-Set a unique secret in `.env`:
-
+Backend in another terminal:
 ```bash
-openssl rand -base64 32
+cd backend && cp .env.example .env && npm install && npm run dev
 ```
+The backend package currently exposes a Vercel Node.js health function; domain routes and PostgreSQL/Drizzle persistence are not yet migrated. Existing frontend route handlers continue to use SQLite and should only be used as a local compatibility mode.
 
-Paste the generated value into `SESSION_SECRET`, then:
+## Vercel projects
+Create two projects from this Git repository:
+1. FoodOps Frontend — Root Directory `frontend`, Next.js preset.
+2. FoodOps API — Root Directory `backend`, Other preset; Vercel serves files in `backend/api` as Node.js Functions.
 
-```bash
-npm install
-npm run dev
-```
+Configure API environment variables: `DATABASE_URL`, `SESSION_SECRET` (32+ random characters), `ALLOW_SIGNUPS`, `FRONTEND_ORIGIN`. Configure frontend `NEXT_PUBLIC_API_BASE_URL` to the API origin after the frontend API client is switched to backend routes.
 
-Open http://localhost:3000. The SQLite database is created automatically.
-
-## Run with Docker
-
-```bash
-cp .env.example .env
-# Set a strong SESSION_SECRET in .env
-docker compose up -d --build
-```
-
-The Compose configuration stores SQLite data in a persistent Docker named volume. Keep one app instance writing to this database. Back it up regularly.
-
-## Environment variables
-
-| Variable | Purpose |
-|---|---|
-| `SESSION_SECRET` | Required strong signing secret; use a random value of 32+ characters |
-| `DATABASE_PATH` | SQLite file path; defaults to `./storage/foodops.sqlite` |
-| `ALLOW_SIGNUPS` | Set `false` to disable public account registration |\n| `RESEND_API_KEY` | Optional Resend API key for sending workspace invitation emails |\n| `EMAIL_FROM` | Verified sender address used by Resend (for example `FoodOps <noreply@example.com>`) |\n| `APP_URL` | Public application URL used to build invitation links (for example `https://foodops.example.com`) |
-
-Never commit `.env`, `.env.local`, database files, credentials, API tokens or private keys.
-
-## GitHub repository setup
-
-1. Create an **empty** repository named `iapfsai-foodops` (do not initialize it with a README, license or gitignore because this project already contains them).
-2. In this project directory, run:
-
-```bash
-git init
-git add .
-git status
-git commit -m "Initial IAPFSAI FoodOps project"
-git branch -M main
-git remote add origin https://github.com/YOUR-ACCOUNT/iapfsai-foodops.git
-git push -u origin main
-```
-
-3. Review repository visibility and confirm that no secrets or customer data are included before publishing publicly.
-
-GitHub guide: https://docs.github.com/en/repositories/creating-and-managing-repositories/quickstart-for-repositories
-
-## Database and multi-user model
-
-This build uses a **single SQLite database file on the application host**. Multiple people can access the same running application over a network, but each signed-in account sees only records associated with its user ID.
-
-SQLite is a good fit for a small, single-instance deployment. SQLite serializes writes; do not share the same database file across multiple application servers or place it on a network filesystem. For higher write concurrency or horizontal scaling, migrate to a managed PostgreSQL service.
-
-A static GitHub Pages deployment cannot run this Node.js API or host this persistent SQLite database. GitHub stores and versions the source code; a separate application host and persistent database are required.
-
-## Known limitations — read before production use
-
-- The catalogue contains 29 modules / 324 tool entries. Some tool names are IAPFSAI-designed equivalents because the source product did not publish all original tool names.
-- Each entry currently opens a generic record workspace with starter fields. This is **not** 324 individually validated calculation engines or exact replicas of original Excel/Word/PDF tools.
-- Calculator-labelled entries do not yet implement all business-specific formulas.
-- No production POS, payment, GST filing, FSSAI, Zomato/Swiggy, payroll statutory or other live third-party integrations are connected.
-- Add rate limiting, email verification, password reset, CSRF/origin protection, audit logs, admin controls, monitoring and security testing before internet-facing production use.
-- The app has not been security-audited or load-tested.
-
-## License and ownership
-
-Copyright (c) IAPFSAI Technologies Private Limited. All rights reserved.
-
-This repository is publicly visible for review and collaboration, but public visibility does not grant permission to reuse, redistribute, modify or commercially exploit the source. Obtain written permission from IAPFSAI Technologies Private Limited before reuse.
+## Production readiness boundary
+This is a structural refactor, not the completed runtime migration. Do not cut traffic over until every auth and domain endpoint has been ported to async PostgreSQL/Drizzle repositories, tenant and outlet scoping is tested, SQLite data has been exported/imported/reconciled, CORS/CSRF protection and rate limits are in place, and both apps pass build/type/integration/smoke tests. No migrations execute inside Vercel Functions.

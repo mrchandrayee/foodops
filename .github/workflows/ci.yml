@@ -19,13 +19,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+          cache: npm
+      - name: Install monorepo dependencies
         run: npm install
-      - name: Type check
-        run: npx tsc --noEmit
-      - name: Unit tests
-        run: npm test
-      - name: Build
+      - name: Frontend type check
+        run: npm run --workspace @iapfsai/foodops-frontend typecheck
+      - name: Frontend unit tests
+        run: npm run --workspace @iapfsai/foodops-frontend test
+      - name: Backend type check and build
+        run: npm run --workspace @iapfsai/foodops-backend build
+      - name: Frontend production build
         env:
           SESSION_SECRET: ci-only-secret-value-please-use-at-least-32-chars
-        run: npm run build
+        run: npm run --workspace @iapfsai/foodops-frontend build

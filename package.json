@@ -1,30 +1,13 @@
 {
-  "name": "iapfsai-foodops",
+  "name": "iapfsai-foodops-monorepo",
   "version": "1.0.0",
   "private": true,
+  "workspaces": ["frontend", "backend"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "db:backup": "node scripts/backup.mjs",
-    "test": "tsx --test tests/*.test.ts"
-  },
-  "dependencies": {
-    "bcryptjs": "^3.0.2",
-    "better-sqlite3": "^12.4.1",
-    "jose": "^6.1.3",
-    "lucide-react": "^0.468.0",
-    "next": "^16.1.6",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "zod": "^4.1.12"
-  },
-  "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^22.15.30",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "typescript": "^5.9.3",
-    "tsx": "^4.20.6"
+    "dev:frontend": "npm run dev --workspace @iapfsai/foodops-frontend",
+    "dev:backend": "npm run dev --workspace @iapfsai/foodops-backend",
+    "build": "npm run build --workspace @iapfsai/foodops-frontend && npm run build --workspace @iapfsai/foodops-backend",
+    "typecheck": "npm run typecheck --workspace @iapfsai/foodops-frontend && npm run build --workspace @iapfsai/foodops-backend",
+    "test": "npm run test --workspace @iapfsai/foodops-frontend"
   }
 }

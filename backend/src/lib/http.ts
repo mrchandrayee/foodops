@@ -1,0 +1,3 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+export function setCors(req: VercelRequest, res: VercelResponse) { const origin=req.headers.origin; const allowed=process.env.FRONTEND_ORIGIN; if(origin && allowed && origin===allowed){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");res.setHeader("Access-Control-Allow-Credentials","true");}res.setHeader("Access-Control-Allow-Methods","GET,POST,PUT,PATCH,DELETE,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type, Authorization"); }
+export function jsonError(res: VercelResponse,status:number,message:string){return res.status(status).json({error:message});}

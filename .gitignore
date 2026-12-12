@@ -1,11 +1,13 @@
 node_modules/
+**/node_modules/
 .next/
+**/.next/
+dist/
+**/dist/
 .env
 .env.*
 !.env.example
-data/*.sqlite
-data/*.sqlite-shm
-data/*.sqlite-wal
-storage/\n
 .DS_Store
 *.log
+coverage/
+storage/
