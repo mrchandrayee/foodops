@@ -6,7 +6,7 @@
 
 - Modules: 29
 - Catalogue tools: 324
-- Exact tool-name cases in the central engine dispatcher: 69
+- Exact tool-name cases in the central engine dispatcher at initial audit: 69; eight additional platform analytics tools have since been added and dispatched (77 total by exact name).
 - Exact catalogue names without a central dispatcher case: 255
 - Dedicated module workspaces imported by the application: 32 (a component import alone is not acceptance evidence).
 
