@@ -382,16 +382,16 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Legal Document Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Agreement Renewal Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Insurance Policy Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| License Renewal Calendar | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Contract Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Dispute Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Legal Expense Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| IP & Trademark Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Regulatory Change Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Document Expiry Alert | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Legal Document Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Agreement Renewal Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Insurance Policy Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| License Renewal Calendar | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Contract Checklist | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Dispute Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Legal Expense Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| IP & Trademark Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Regulatory Change Log | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
+| Document Expiry Alert | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated catalogue engine, register workspace, authenticated save flow and unit tests added; CI pending |
 
 ### 20. Owner Dashboards
 
