@@ -1,0 +1,27 @@
+import {describe,it} from "node:test";
+import assert from "node:assert/strict";
+import {runSupportedTool} from "../lib/engines/menu-costing";
+
+const items=[
+ {name:"Paneer Tikka",sellingPrice:250,unitCost:85,unitsSold:120},
+ {name:"Veg Pulao",sellingPrice:180,unitCost:60,unitsSold:40},
+];
+const recipe={ingredients:[{name:"Rice",quantity:180,unit:"g",purchaseQuantity:1000,purchaseUnit:"g",purchaseCost:80,wastagePercent:2},{name:"Dal",quantity:80,unit:"g",purchaseQuantity:1000,purchaseUnit:"g",purchaseCost:140,wastagePercent:3}],batchYield:2,packagingPerPortion:4,laborPerBatch:10,overheadPerBatch:0,targetFoodCostPercent:30,sellingPricePerPortion:230};
+
+describe("Menu Engineering & Costing catalogue tool dispatch",()=>{
+ it("Recipe Cost Calculator returns unit-aware recipe costing",()=>{const r=runSupportedTool("Recipe Cost Calculator",recipe,0);assert.equal(r.batchYield,2);assert.ok(r.ingredientCost>0);assert.ok(r.suggestedSellingPrice>0)});
+ it("Menu Pricing (Food Cost %) returns rounded target price",()=>{const r=runSupportedTool("Menu Pricing (Food Cost %)",{costPerPortion:72,targetFoodCostPercent:30,roundingIncrement:5,sellingPrice:250},0);assert.equal(r.suggestedSellingPrice,240);assert.equal(r.actualFoodCostPercent,28.8)});
+ it("Menu Pricing (Competitor-Based) benchmarks median and target price",()=>{const r=runSupportedTool("Menu Pricing (Competitor-Based)",{unitCost:70,targetFoodCostPercent:30,competitorPrices:[200,220,240],roundingIncrement:5},0);assert.equal(r.competitorMedian,220);assert.equal(r.recommendedPrice,235)});
+ it("Portion Control Sheet prevents over-allocation and calculates portion cost",()=>{const r=runSupportedTool("Portion Control Sheet",{batchIngredientQuantity:2,batchUnit:"kg",portionCount:10,portionSize:150,portionUnit:"g",batchCost:1000},0);assert.equal(r.availableQuantity,2000);assert.equal(r.requiredQuantity,1500);assert.equal(r.costPerPortion,75)});
+ it("Menu Profitability Matrix classifies popularity and margin",()=>{const r=runSupportedTool("Menu Profitability Matrix",{items},0);assert.equal(r.items.length,2);assert.ok(r.items.some((x:any)=>x.category==="Star"))});
+ it("Contribution Margin Calculator includes channel fees and break-even",()=>{const r=runSupportedTool("Contribution Margin Calculator",{sellingPrice:250,ingredientCost:72,packagingCost:8,platformCommissionPercent:20,paymentFeePercent:2,otherVariableCost:5,fixedCostsPerMonth:30000,expectedMonthlyUnits:1000},0);assert.equal(r.contributionPerUnit,110);assert.equal(r.breakEvenUnitsPerMonth,273)});
+ it("Menu Item Popularity Tracker ranks daily sales and sales mix",()=>{const r=runSupportedTool("Menu Item Popularity Tracker",{items:[{name:"Biryani",unitsSold:100,availableDays:10,netSales:25000},{name:"Pulao",unitsSold:50,availableDays:10,netSales:9000}]},0);assert.equal(r.totalUnits,150);assert.equal(r.items[0].unitsPerDay,10);assert.equal(r.items[0].salesMixPercent,66.67)});
+ it("Seasonal Menu Planner measures incremental contribution",()=>{const r=runSupportedTool("Seasonal Menu Planner",{name:"Mango Bowl",currentUnitsPerDay:10,expectedDemandChangePercent:20,unitContribution:50,days:30,extraSeasonalCost:1000},0);assert.equal(r.projectedUnits,360);assert.equal(r.incrementalContribution,2000);assert.match(r.decision,/Positive/)});
+ it("Combo/Thali Cost Calculator prices a multi-ingredient batch",()=>{const r=runSupportedTool("Combo/Thali Cost Calculator",recipe,0);assert.equal(r.batchYield,2);assert.ok(r.costPerPortion>0)});
+ it("Menu Re-engineering Worksheet gives item-specific actions",()=>{const r=runSupportedTool("Menu Re-engineering Worksheet",{items,targetFoodCostPercent:30},0);assert.equal(r.actions.length,2);assert.ok(r.actions.every((x:any)=>x.recommendation.length>0))});
+ it("Ingredient Substitution Comparator includes quality and changeover trade-offs",()=>{const r=runSupportedTool("Ingredient Substitution Comparator",{originalCostPerPortion:100,substituteCostPerPortion:80,qualityScoreOriginal:4,qualityScoreSubstitute:3.8,unitsPerMonth:100,changeoverCost:500},0);assert.equal(r.monthlyNetSaving,1500);assert.equal(r.recommended,true)});
+ it("Recipe Standardization Sheet scales each ingredient by batch yield",()=>{const r=runSupportedTool("Recipe Standardization Sheet",{recipeName:"Dal",batchYield:10,targetPortions:20,ingredients:[{name:"Lentils",batchQuantity:1000,unit:"g"}]},0);assert.equal(r.scaleFactor,2);assert.equal(r.ingredients[0].scaledQuantity,2000)});
+ it("Menu Item Ranking Dashboard ranks by total contribution",()=>{const r=runSupportedTool("Menu Item Ranking Dashboard",{items},0);assert.equal(r[0].name,"Paneer Tikka");assert.equal(r[0].rank,1)});
+ it("Food Cost % Tracker reconciles opening stock, purchases and closing stock",()=>{const r=runSupportedTool("Food Cost % Tracker",{openingInventory:25000,purchases:80000,closingInventory:20000,netFoodSales:250000,periodStart:"2026-12-01",periodEnd:"2026-12-31"},0);assert.equal(r.foodConsumed,85000);assert.equal(r.foodCostPercent,34)});
+ it("New Dish Launch Cost-Profit Projector calculates payback thresholds",()=>{const r=runSupportedTool("New Dish Launch Cost-Profit Projector",{name:"New Bowl",recipeCost:50,packagingCost:5,otherVariableCost:10,sellingPrice:150,launchCost:10000,dailyUnits:10,sellingDays:30},0);assert.equal(r.unitContribution,85);assert.equal(r.projectedUnits,300);assert.equal(r.launchProfit,15500);assert.equal(r.breakEvenUnits,118)});
+});
