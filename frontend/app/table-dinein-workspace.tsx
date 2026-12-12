@@ -34,7 +34,7 @@ export default function TableDineInWorkspace({tool}:{tool:Tool}){
  const calculatedDuration=form.seatedAt&&form.clearedAt?calculateDiningDuration(form.seatedAt,form.clearedAt).durationMinutes:0;
  function payload(){const p:any={...form};
   if(isLayout){p.kind="table";Object.assign(p,calculateTableLayout(form.tableNo||form.title,n(form.capacity),form.section,form.tableStatus));p.status=form.tableStatus;}
-  if(isTurn||isDining){p.kind="turnover";Object.assign(p,calculateTableTurnover(calculatedDuration,n(form.covers),tableCount));p.status="Completed";}
+  if(isTurn||isDining){p.kind="turnover";Object.assign(p,calculateTableTurnover(calculatedDuration,n(form.covers),tableCount,avgTurn.length+1));p.status="Completed";}
   if(isReservation){p.kind="reservation";Object.assign(p,calculateReservation(n(form.partySize),n(form.capacity),form.status,form.arrivalTime?form.date+"T"+form.arrivalTime:undefined,form.date+"T"+(form.time||"00:00")));p.status=form.status;}
   if(isPeak){p.kind="occupancy-analysis";Object.assign(p,calculateOccupancy(n(form.partySize),n(form.capacity)));p.capacity=n(form.capacity);}
   if(isWait){p.kind="waitlist";Object.assign(p,calculateWaitlist(n(form.queuePosition),n(form.partySize),avgDining,n(form.capacity)));p.estimatedWait=n(form.waitMinutes)||p.estimatedWait;p.queuePosition=n(form.queuePosition);}
