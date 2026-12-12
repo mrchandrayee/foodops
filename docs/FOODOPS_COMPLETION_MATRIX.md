@@ -170,21 +170,21 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 |---|---|---|
 | Multi-Platform Order Tracker (Zomato/Swiggy/others) | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Platform Commission Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Platform-wise Profitability Comparison | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Platform-wise Profitability Comparison | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Net Payout Reconciliation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Packaging Cost Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Packaging Cost Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Delivery Time Analysis Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Order Acceptance Rate Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Order Cancellation/Rejection Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Platform Rating & Review Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Platform Ads/Promotion ROI Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Peak Hour Order Analysis | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Listing Optimization Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Menu Listing Optimization Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Discount/Offer Impact Analyzer | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Platform Payout Cycle Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Multi-Kitchen/Brand Performance Comparator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Dark Store Location Performance Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Aggregator Complaint/Dispute Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Platform Payout Cycle Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Multi-Kitchen/Brand Performance Comparator | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Dark Store Location Performance Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Aggregator Complaint/Dispute Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 | Online Order Accuracy Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 
 ### 8. Customer Relationship
