@@ -50,22 +50,22 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Raw Material Master Stock Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Daily Stock In/Out Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Reorder Level & Quantity Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Wastage & Spoilage Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Vendor-wise Purchase Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| FIFO Stock Valuation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Weighted Average Stock Valuation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Daily Consumption Report | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Stock Aging Report | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Perishable Items Expiry Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Dry Store Inventory Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cold Storage Inventory Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bar/Beverage Inventory Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Packaging Material Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Physical Stock Count Reconciliation | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Inventory Variance Report | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Raw Material Master Stock Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Daily Stock In/Out Register | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Reorder Level & Quantity Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Wastage & Spoilage Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Vendor-wise Purchase Log | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| FIFO Stock Valuation Sheet | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Weighted Average Stock Valuation | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Daily Consumption Report | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Stock Aging Report | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Perishable Items Expiry Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Dry Store Inventory Sheet | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Cold Storage Inventory Sheet | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Bar/Beverage Inventory Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Packaging Material Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Physical Stock Count Reconciliation | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
+| Inventory Variance Report | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated inventory ledger workspace and authenticated inventory API; automated acceptance tests pending |
 
 ### 2. Vendor & Procurement
 
@@ -191,19 +191,19 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Customer Database | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Feedback Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Google/Zomato Review Response Templates | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Loyalty Program Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Repeat Customer Rate Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Complaint Resolution Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| NPS Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Lifetime Value Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Birthday/Anniversary Offer Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Segmentation Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Feedback Survey Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Negative Review Action Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Acquisition Cost Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Customer Database | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Feedback Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Google/Zomato Review Response Templates | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Loyalty Program Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Repeat Customer Rate Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Complaint Resolution Log | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| NPS Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Lifetime Value Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Birthday/Anniversary Offer Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Segmentation Sheet | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Feedback Survey Template | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Negative Review Action Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Acquisition Cost Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
 
 ### 9. Marketing & Promotions
 
