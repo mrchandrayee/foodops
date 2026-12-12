@@ -2,7 +2,7 @@ import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
 import {runOwnerDashboardTool,runOwnerCatalogTool} from "@/lib/engines/owner-dashboards";
-import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
+import {runLegalInsuranceTool,runLegalCatalogTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
 import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
@@ -205,6 +205,16 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Legal Document Register":
+    case "Agreement Renewal Tracker":
+    case "Insurance Policy Register":
+    case "License Renewal Calendar":
+    case "Contract Checklist":
+    case "Dispute Register":
+    case "Legal Expense Tracker":
+    case "IP & Trademark Register":
+    case "Regulatory Change Log":
+    case "Document Expiry Alert": return runLegalCatalogTool(toolName,input);
     case "Owner KPI Dashboard":
     case "Daily Sales Summary":
     case "Monthly Business Review":
