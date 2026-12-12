@@ -4,7 +4,7 @@ const text=z.string().trim().min(1).max(160);
 const nonnegative=z.number().nonnegative();
 const positive=z.number().positive();
 const round=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
-const dated=z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/,"Use YYYY-MM-DD dates.");
+const dated=z.string().regex(/^\d{4}-\d{2}-\d{2}$/,"Use YYYY-MM-DD dates.");
 
 export function runWasteTool(name:string,input:unknown):any{
  switch(name){
