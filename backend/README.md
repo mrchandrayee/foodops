@@ -1,16 +1,18 @@
 # FoodOps Backend
 
-TypeScript + Node.js API intended for Vercel Node.js Functions.
+TypeScript + Node.js API foundation for Vercel Node.js Functions.
 
 ## Local development
 
-From the repository root, install workspace dependencies with `npm install`. Then run:
+Use Node.js 22 or newer. From the repository root:
 
 ```bash
-npm run dev:backend
+cd backend
+npm install
+npm run dev
 ```
 
-The local development server currently exposes `GET /api/health` on port 4000. Vercel Functions are defined under `api/`.
+The local development server listens on port 4000 and currently exposes `GET /api/health`. Vercel Function entry points live under `api/`.
 
 ## Environment
 
@@ -18,4 +20,4 @@ Copy `.env.example` to `.env`. Configure `DATABASE_URL` with a Neon PostgreSQL c
 
 ## Current scope
 
-This is the backend foundation, not yet the complete FoodOps domain API. The existing business handlers remain under `frontend/app/api` and still use the legacy SQLite implementation. Follow `../docs/MIGRATION_PLAN.md` before migrating individual domains. Do not expose this backend as the production API until auth, tenant isolation, domain endpoints, migrations and integration tests are complete.
+This is the backend foundation, not yet the complete FoodOps domain API. Existing business handlers remain under `frontend/app/api` and still use the legacy SQLite implementation. Follow `../docs/MIGRATION_PLAN.md` before migrating individual domains. Do not route production traffic to this backend until authentication, tenant isolation, domain endpoints, migrations and integration tests are complete.
