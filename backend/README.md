@@ -17,7 +17,7 @@ npm run dev
 - `DATABASE_URL`: Neon pooled PostgreSQL connection string for runtime requests.
 - `DIRECT_URL`: direct Neon connection string for migrations and import jobs.
 - `SESSION_SECRET`: random secret of at least 32 characters, shared with the frontend only during a coordinated auth cutover.
-- `FRONTEND_ORIGIN`: exact frontend origin for credentialed CORS.
+- `FRONTEND_ORIGIN`: exact frontend origin for credentialed CORS. Use frontend/API custom domains under the same registrable site for reliable SameSite=Lax cookie behavior; coordinate the frontend proxy before cutover.
 - `ALLOW_SIGNUPS`: set to `false` when public registration should be disabled.
 - `DB_POOL_MAX`: small serverless pool size; defaults to 2.
 - Optional email: `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`.
