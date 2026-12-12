@@ -6,8 +6,8 @@
 
 - Modules: 29
 - Catalogue tools: 324
-- Exact catalogue tool names matched to a central engine dispatcher case at this revision: 151 of 324. A missing central case does not automatically mean a tool is missing; several modules execute through dedicated authenticated APIs and module workspaces.
-- Exact catalogue names without a central dispatcher case: 173
+- Exact catalogue tool names matched to a central engine dispatcher case at this revision: 167 of 324. A missing central case does not automatically mean a tool is missing; several modules execute through dedicated authenticated APIs and module workspaces.
+- Exact catalogue names without a central dispatcher case: 157
 - Dedicated module workspaces imported by the application: 32 (a component import alone is not acceptance evidence).
 
 ## Definition of done for each tool
