@@ -2,7 +2,7 @@ import type { VercelRequest,VercelResponse } from "@vercel/node";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getPool } from "../src/db/index.js";
-import { getSessionUser,canAccessArea } from "../src/auth/session.js";
+import { getSessionUser } from "../src/auth/session.js";
 import { setCors } from "../src/lib/http.js";
 
 const recordInput=z.object({
@@ -25,7 +25,6 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
     const pool=getPool();
 
     if(req.method==="GET"){
-      if(!canAccessArea(user,"pos",false))return fail(res,403,"Your workspace role does not have read access.");
       const result=await pool.query(
         `SELECT id,tool_id AS "toolId",module_id AS "moduleId",title,payload,
           created_at AS "createdAt"
@@ -38,7 +37,7 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
     }
 
     if(req.method==="POST"){
-      if(!canAccessArea(user,"pos",true)||user.role==="viewer")return fail(res,403,"Your workspace role cannot create records.");
+      if(user.role==="viewer")return fail(res,403,"Your workspace role cannot create records.");
       const parsed=recordInput.safeParse(req.body);
       if(!parsed.success)return fail(res,400,parsed.error.issues[0]?.message||"Invalid record.");
       const id=randomUUID();
