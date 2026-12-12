@@ -14,6 +14,7 @@ const client = new pg.Client({ connectionString: url, application_name: "foodops
 await client.connect();
 try {
   const stagedDifferences: {table:string;source:number;staged:number}[] = [];
+  const stagedContentDifferences: {table:string;mismatchedRows:number}[] = [];
   const typedDifferences: {table:string;source:number;target:number}[] = [];
   for (const [table, rows] of Object.entries(source.tables)) {
     const staged = await client.query(
@@ -21,6 +22,24 @@ try {
     );
     const stagedCount = Number(staged.rows[0]?.count ?? 0);
     if (stagedCount !== rows.length) stagedDifferences.push({table,source:rows.length,staged:stagedCount});
+    const primaryKey=source.primaryKeys[table]??[];
+    let mismatchedRows=0;
+    for(let offset=0;offset<rows.length;offset+=250){
+      const batch=rows.slice(offset,offset+250).map((row,index)=>{
+        const keyValues=primaryKey.map(column=>(row as Record<string,unknown>)[column]);
+        const sourceId=primaryKey.length===1?String(keyValues[0]):primaryKey.length?JSON.stringify(keyValues):String(offset+index+1);
+        return {source_id:sourceId,payload:row};
+      });
+      const equality=await client.query(
+        `SELECT count(*) FILTER (WHERE target.payload IS DISTINCT FROM incoming.payload)::int AS mismatches
+         FROM jsonb_to_recordset($2::jsonb) AS incoming(source_id text,payload jsonb)
+         LEFT JOIN foodops_legacy_import_rows target
+           ON target.source_table=$1 AND target.source_id=incoming.source_id`,
+        [table,JSON.stringify(batch)],
+      );
+      mismatchedRows+=Number(equality.rows[0]?.mismatches??0);
+    }
+    if(mismatchedRows)stagedContentDifferences.push({table,mismatchedRows});
 
     const targetName = `foodops_legacy_${table}`;
     if (!/^[a-z_][a-z0-9_]*$/.test(targetName) || targetName.length > 63) {
@@ -47,12 +66,13 @@ try {
     sourceTables:Object.keys(source.tables).length,
     stagedMatched:Object.keys(source.tables).length-stagedDifferences.length,
     stagedDifferences,
+    stagedContentDifferences,
     typedTablesMatched:Object.keys(source.tables).length-typedDifferences.length,
     typedDifferences,
     relationalCore:relational,
     relationalDifferences,
-    verified:stagedDifferences.length===0&&typedDifferences.length===0&&relationalDifferences.length===0,
-    scope:"Exact JSONB and typed-shadow row counts plus selected normalized-core counts. Still run foreign-key/tenant ownership and financial-total reconciliation, application integration tests and cutover rehearsal.",
+    verified:stagedDifferences.length===0&&stagedContentDifferences.length===0&&typedDifferences.length===0&&relationalDifferences.length===0,
+    scope:"Exact JSONB row counts and payload equality, typed-shadow row counts plus selected normalized-core counts. Still run foreign-key/tenant ownership and financial-total reconciliation, application integration tests and cutover rehearsal.",
   };
   process.stdout.write(JSON.stringify(report,null,2)+"\n");
   if(!report.verified)process.exitCode=1;
