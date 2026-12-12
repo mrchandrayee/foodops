@@ -10,10 +10,10 @@ const dispatcher = readFileSync(resolve(root, "lib/engines/menu-costing.ts"), "u
 const dispatched = new Set(
   [...dispatcher.matchAll(/case\s+"([^"]+)"/g)].map((match) => match[1]),
 );
-const entries = catalog.modules.flatMap(([moduleName], moduleId) =>
+const entries = catalog.modules.flatMap((_, moduleId) =>
   (catalog.toolsByModule[String(moduleId)] ?? []).map((toolName) => ({
     moduleId,
-    moduleName,
+    moduleName: catalog.modules[moduleId][0],
     toolName,
     hasExactDispatcherCase: dispatched.has(toolName),
   })),
@@ -31,6 +31,6 @@ process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
 if (uncovered.length) {
   process.stdout.write("\nTools without an exact central dispatcher case:\n");
   for (const item of uncovered) {
-    process.stdout.write(\`- [\${item.moduleId}] \${item.moduleName}: \${item.toolName}\n\`);
+    process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
   }
 }
