@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'production/**']
+    branches: [main, 'production/**', 'feature/**']
   pull_request:
     branches: [main]
 
@@ -10,24 +10,37 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install monorepo dependencies
-        run: npm install
-      - name: Frontend type check
-        run: npm run --workspace @iapfsai/foodops-frontend typecheck
-      - name: Frontend unit tests
-        run: npm run --workspace @iapfsai/foodops-frontend test
-      - name: Backend type check and build
-        run: npm run --workspace @iapfsai/foodops-backend build
-      - name: Frontend production build
+          cache: npm
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run typecheck
         env:
           SESSION_SECRET: ci-only-secret-value-please-use-at-least-32-chars
-        run: npm run --workspace @iapfsai/foodops-frontend build
+      - run: npm test
+      - run: npm run build
+        env:
+          SESSION_SECRET: ci-only-secret-value-please-use-at-least-32-chars
