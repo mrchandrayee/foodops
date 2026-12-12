@@ -18,7 +18,6 @@ import FranchiseWorkspace from "@/app/franchise-workspace";
 import BeverageWorkspace from "@/app/beverage-workspace";
 import CateringWorkspace from "@/app/catering-workspace";
 import TechnologyPosWorkspace from "@/app/technology-pos-workspace";
-import OwnerDashboardsWorkspace from "@/app/owner-dashboards-workspace";
 import OwnerCatalogWorkspace from "@/app/owner-catalog-workspace";
 import LegalInsuranceWorkspace from "@/app/legal-insurance-workspace";
 import LegalCatalogWorkspace from "@/app/legal-catalog-workspace";
