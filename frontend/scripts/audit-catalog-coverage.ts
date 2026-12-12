@@ -9,7 +9,7 @@ const catalog = JSON.parse(readFileSync(resolve(root, "data/catalog.json"), "utf
 const dispatcher = readFileSync(resolve(root, "lib/engines/menu-costing.ts"), "utf8");
 const ui = readFileSync(resolve(root, "app/ui.tsx"), "utf8");
 const dispatched = new Set(
-  [...dispatcher.matchAll(/case\\s+"([^"]+)"/g)].map((match) => match[1]),
+  [...dispatcher.matchAll(/case\s+"([^"]+)"/g)].map((match) => match[1]),
 );
 
 // Dedicated module workspaces may call their own authenticated API or perform
@@ -75,14 +75,14 @@ const summary = {
   toolsMappedToModuleWorkspace: workflowMapped.length,
   warning: "This is a static route/file audit only. It does not prove each tool's domain logic, tenant authorization, persistence correctness, tests, CI or staging acceptance.",
 };
-process.stdout.write(JSON.stringify(summary, null, 2) + "\\n");
+process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
 if (mappedModules.length !== catalog.modules.length || workflowMapped.length !== entries.length) {
-  process.stderr.write("One or more catalogue modules lack a mapped workspace or UI route.\\n");
+  process.stderr.write("One or more catalogue modules lack a mapped workspace or UI route.\n");
   process.exitCode = 1;
 }
 if (uncovered.length) {
   process.stdout.write("\\nTools without an exact central dispatcher case (may use module APIs/workspaces):\\n");
   for (const item of uncovered) {
-    process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\\n");
+    process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
   }
 }
