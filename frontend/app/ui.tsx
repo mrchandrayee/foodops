@@ -28,7 +28,6 @@ import VirtualBrandWorkspace from "@/app/virtual-brand-workspace";
 import TiffinWorkspace from "@/app/tiffin-workspace";
 import SmallwareWorkspace from "@/app/smallware-workspace";
 import RecipeRandDWorkspace from "@/app/recipe-r-and-d-workspace";
-import FinanceWorkspace from "@/app/finance-workspace";
 import FinanceCatalogWorkspace from "@/app/finance-catalog-workspace";
 import DailyReconciliationWorkspace from "@/app/daily-reconciliation-workspace";
 import GstWorkspace from "@/app/gst-workspace";
