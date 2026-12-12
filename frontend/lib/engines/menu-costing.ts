@@ -10,7 +10,7 @@ import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
 import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
 import { z } from "zod";
-import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy } from "@/lib/engines/platforms";
+import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy, calculatePlatformProfitability, calculatePackagingCost, calculateMenuListingChecklist, calculatePayoutCycle, calculateKitchenBrandComparison, calculateDarkStorePerformance, calculateAggregatorDisputes } from "@/lib/engines/platforms";
 import {runWasteTool} from "@/lib/engines/waste-sustainability";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -337,6 +337,13 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Discount/Offer Impact Analyzer": return calculateDiscountImpact(input);
     case "Peak Hour Order Analysis": return calculatePeakHourAnalysis(input);
     case "Online Order Accuracy Tracker": return calculateOrderAccuracy(input);
+    case "Platform-wise Profitability Comparison": return calculatePlatformProfitability(input);
+    case "Packaging Cost Tracker": return calculatePackagingCost(input);
+    case "Menu Listing Optimization Checklist": return calculateMenuListingChecklist(input);
+    case "Platform Payout Cycle Tracker": return calculatePayoutCycle(input);
+    case "Multi-Kitchen/Brand Performance Comparator": return calculateKitchenBrandComparison(input);
+    case "Dark Store Location Performance Tracker": return calculateDarkStorePerformance(input);
+    case "Aggregator Complaint/Dispute Tracker": return calculateAggregatorDisputes(input);
     case "Menu Pricing (Competitor-Based)": return calculateCompetitorPricing(input);
     case "Portion Control Sheet": return calculatePortionControl(input);
     case "Menu Profitability Matrix": return calculateMenuMatrix(input);
