@@ -1,6 +1,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { neon } from "@neondatabase/serverless";
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
+const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
@@ -12,17 +15,16 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
   }
-
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET, OPTIONS");
     return res.status(405).json({ error: "Method not allowed" });
   }
-
-  return res.status(200).json({
-    ok: true,
-    service: "foodops-api",
-    runtime: "vercel-nodejs",
-    databaseConfigured: Boolean(process.env.DATABASE_URL),
-  });
+  if (!sql) return res.status(503).json({ ok: false, service: "foodops-api", database: "not_configured" });
+  try {
+    await sql`SELECT 1`;
+    return res.status(200).json({ ok: true, service: "foodops-api", runtime: "vercel-nodejs", database: "connected" });
+  } catch {
+    return res.status(503).json({ ok: false, service: "foodops-api", database: "unavailable" });
+  }
 }
