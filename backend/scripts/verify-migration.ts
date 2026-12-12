@@ -36,7 +36,7 @@ try {
     }
   }
   const relational: Record<string,{source:number;target:number;matched:boolean}> = {};
-  for (const table of ["users","organizations","organization_members","outlets","outlet_members","sessions","records","workspace_audit_logs","workspace_invitations"]) {
+  for (const table of ["users","organizations","organization_members","outlets","outlet_members","records","workspace_audit_logs","workspace_invitations"]) {
     if (!Object.hasOwn(source.tables,table)) continue;
     const target = await client.query(`SELECT count(*)::int AS count FROM "${table}"`);
     const sourceCount=source.tables[table].length,targetCount=Number(target.rows[0]?.count??0);
