@@ -121,7 +121,7 @@ try {
     await client.query(`INSERT INTO records(id,organization_id,outlet_id,user_id,tool_id,module_id,title,payload,created_at,updated_at)
       SELECT p.payload->>'id',m.organization_id,o.id,p.payload->>'user_id',p.payload->>'tool_id',
         COALESCE((p.payload->>'module_id')::integer,0),COALESCE(p.payload->>'title','Untitled'),
-        CASE WHEN jsonb_typeof(p.payload->'payload')='object' THEN p.payload->'payload' ELSE '{}'::jsonb END,
+        CASE WHEN COALESCE(p.payload->>'payload','')='' THEN '{}'::jsonb ELSE (p.payload->>'payload')::jsonb END,
         COALESCE(NULLIF(p.payload->>'created_at','')::timestamptz,now()),
         COALESCE(NULLIF(p.payload->>'updated_at','')::timestamptz,now())
       FROM foodops_legacy_import_rows p
