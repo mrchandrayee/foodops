@@ -38,7 +38,7 @@ This is the target organization; existing files should be moved/refactored in sm
 - TypeScript + Node.js for both applications to share types and reduce operational complexity.
 - Next.js App Router for the frontend.
 - Vercel Node.js Functions for API endpoints; keep handlers stateless and request-scoped.
-- Neon PostgreSQL with the pooled connection string and Drizzle ORM for production persistence.
+- Neon PostgreSQL using a pooled runtime connection, node-postgres/Drizzle for transactional workflows, and a separate direct connection for controlled migrations.
 - Keep long-running jobs, scheduled work and external integrations out of request lifecycle when they exceed serverless execution limits; introduce a durable queue/worker only when the workload requires it.
 
 ## Ownership rules
@@ -55,7 +55,9 @@ This is the target organization; existing files should be moved/refactored in sm
 
 - `frontend/` contains the existing Next.js application and 13 legacy API route handlers.
 - The legacy routes still use the SQLite-backed implementation. SQLite is not an acceptable persistent production database on Vercel's ephemeral function filesystem.
-- `backend/` contains a Vercel health function, a local Node development server, and the initial Neon/Drizzle schema/client.
+- `backend/` contains a Vercel health function that performs a real PostgreSQL query, a local Node development server, a pooled PostgreSQL client, Drizzle core schema and versioned baseline migration.
+- Read-only SQLite export now records column, primary-key, unique-index and foreign-key metadata. The importer can create typed PostgreSQL shadow tables and immutable JSONB staging copies, then materialize selected identity/workspace tables.
+- Typed shadow tables are staging copies, not the final domain schema. Foreign-key enforcement and application repositories for all domain tables remain pending.
 - Domain API migration, production auth/session migration, and SQLite-to-Neon data migration are incomplete.
 
 ## Deployment model
