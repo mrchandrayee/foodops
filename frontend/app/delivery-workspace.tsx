@@ -50,7 +50,7 @@ export default function DeliveryWorkspace({tool}:{tool:Tool}){
   if(isCold){p.kind="cold-chain";Object.assign(p,checkColdChain(num(form.temperatureDispatch),num(form.temperatureArrival),num(form.minTemperature),num(form.maxTemperature),form.sealIntact));p.status=p.compliant?"Compliant":"Non-compliant";p.temperatureRange=`${form.minTemperature}–${form.maxTemperature} °C`;}
   if(isIncentive){p.kind="incentive";Object.assign(p,calculatePartnerIncentive(num(form.completedOrders),num(form.thresholdOrders),num(form.onTimePercent),num(form.thresholdOnTime),num(form.rating),num(form.thresholdRating),num(form.incentiveRate)));p.completedOrders=num(form.completedOrders);}
   if(isCompare){p.kind="model-comparison";Object.assign(p,compareDeliveryModels(num(form.monthlyOrders),num(form.thirdPartyPerOrder),num(form.inHouseFixed),num(form.inHouseVariable)));}
-  if(isComplaint){p.kind="complaint";Object.assign(p,calculateDeliveryComplaint(form.date+"T"+(form.time||"00:00"),form.resolvedAt,num(form.slaHours),num(form.refundAmount)));}
+  if(isComplaint){p.kind="complaint";Object.assign(p,calculateDeliveryComplaint(form.date+"T"+(form.time||"00:00"),form.resolvedAt||undefined,num(form.slaHours),num(form.refundAmount)));}
   if(isRoute){p.kind="route-plan";if(!form.hubLatitude||!form.hubLongitude)throw new Error("Enter hub coordinates before planning the route.");Object.assign(p,optimizeDeliveryRoute(num(form.hubLatitude),num(form.hubLongitude),routeStops));}
   return p;
  }
