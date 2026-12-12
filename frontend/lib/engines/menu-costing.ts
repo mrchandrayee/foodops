@@ -306,6 +306,15 @@ export function runSupportedTool(toolName: string, input: unknown) {
     case "Revenue Per Square Foot Calculator":
     case "Labor Cost % of Revenue Dashboard":
     case "Prime Cost Tracker": return runOwnerDashboardTool(toolName,input);
+    case "POS Readiness Checklist":
+    case "POS Device Register":
+    case "Software Subscription Register":
+    case "Integration Credentials Register":
+    case "Printer & Network Checklist":
+    case "API Integration Tracker":
+    case "Cybersecurity Checklist":
+    case "POS Downtime Log":
+    case "IT Asset Register":
     case "POS System Comparison Checklist":
     case "Daily POS Sales Report Template":
     case "POS-to-Accounting Reconciliation":
