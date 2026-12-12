@@ -209,22 +209,22 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Social Media Content Calendar | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Instagram/Facebook Post Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Promotion & Discount ROI Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Festival/Seasonal Campaign Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Influencer Collaboration Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Local Marketing Budget Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Flyer/Poster Distribution Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| WhatsApp Broadcast Campaign Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Referral Program Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Combo Offer Performance Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Happy Hour/Time-based Offer Planner | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Brand Photography Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Photography Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Marketing Spend vs Revenue Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Competitor Pricing Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| SWOT Analysis Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Social Media Content Calendar | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Instagram/Facebook Post Planner | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Promotion & Discount ROI Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Festival/Seasonal Campaign Planner | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Influencer Collaboration Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Local Marketing Budget Planner | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Flyer/Poster Distribution Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| WhatsApp Broadcast Campaign Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Referral Program Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Combo Offer Performance Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Happy Hour/Time-based Offer Planner | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Brand Photography Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Menu Photography Checklist | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Marketing Spend vs Revenue Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| Competitor Pricing Tracker | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
+| SWOT Analysis Template | Exact dispatcher case exists | **Implemented — tests pending** — dedicated engine, marketing workspace calculation flow, save flow and unit test added; CI execution still pending |
 
 ### 10. Kitchen Operations & SOPs
 
