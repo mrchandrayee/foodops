@@ -167,16 +167,9 @@ try {
       SELECT payload->>'outlet_id',payload->>'member_id' FROM foodops_legacy_import_rows
       WHERE source_table='outlet_members' ON CONFLICT(outlet_id,member_id) DO NOTHING`);
   }
-  if (has("sessions")) {
-    await client.query(`INSERT INTO sessions(id,user_id,organization_id,outlet_id,expires_at,created_at)
-      SELECT p.payload->>'id',p.payload->>'user_id',m.organization_id,o.id,
-        to_timestamp((p.payload->>'expires_at')::double precision),
-        COALESCE(NULLIF(p.payload->>'created_at','')::timestamptz,now())
-      FROM foodops_legacy_import_rows p
-      JOIN organization_members m ON m.user_id=p.payload->>'user_id' AND m.status='active'
-      JOIN outlets o ON o.organization_id=m.organization_id AND o.status='active'
-      WHERE p.source_table='sessions' ON CONFLICT(id) DO NOTHING`);
-  }
+  // Legacy sessions did not persist organization/outlet context in SQLite.
+  // They are intentionally not copied into live sessions: all users must sign
+  // in again after cutover rather than receive a guessed workspace context.
   if (has("records")) {
     await client.query(`INSERT INTO records(id,organization_id,outlet_id,user_id,tool_id,module_id,title,payload,created_at,updated_at)
       SELECT p.payload->>'id',m.organization_id,o.id,p.payload->>'user_id',p.payload->>'tool_id',
@@ -185,8 +178,8 @@ try {
         COALESCE(NULLIF(p.payload->>'created_at','')::timestamptz,now()),
         COALESCE(NULLIF(p.payload->>'updated_at','')::timestamptz,now())
       FROM foodops_legacy_import_rows p
-      JOIN organization_members m ON m.user_id=p.payload->>'user_id' AND m.status='active'
-      JOIN outlets o ON o.organization_id=m.organization_id AND o.status='active'
+      JOIN outlets o ON o.id=p.payload->>'outlet_id' AND o.status='active'
+      JOIN organization_members m ON m.organization_id=o.organization_id AND m.user_id=p.payload->>'user_id' AND m.status='active'
       WHERE p.source_table='records' ON CONFLICT(id) DO NOTHING`);
   }
   if (has("workspace_audit_logs")) {
@@ -216,7 +209,8 @@ try {
   await client.query("COMMIT");
   process.stdout.write(JSON.stringify({
     checksum, typedStagingTables:Object.keys(summary).length, counts:summary,
-    normalizedCoreTables:["users","organizations","organization_members","outlets","outlet_members","sessions","records","workspace_audit_logs","workspace_invitations"].filter(has),
+    normalizedCoreTables:["users","organizations","organization_members","outlets","outlet_members","records","workspace_audit_logs","workspace_invitations"].filter(has),
+    sessionsPolicy:"Legacy sessions are not restored because SQLite did not bind them to a workspace/outlet. Users sign in again after cutover.",
     note:"Every SQLite table is copied into a typed PostgreSQL shadow table and immutable JSONB staging. Identity/workspace rows are also normalized. Review FK metadata and run application/financial reconciliation before cutover.",
   },null,2)+"\n");
 } catch(error) {
