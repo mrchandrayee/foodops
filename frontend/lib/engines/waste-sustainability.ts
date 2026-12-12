@@ -10,10 +10,11 @@ export function runWasteTool(name:string,input:unknown){
  switch(name){
   case "Waste Register":{
    const d=z.object({entries:z.array(z.object({date:dated,item:text,category:z.enum(["Food","Packaging","Oil","General","Other"]),quantity:positive,unit:z.enum(["kg","g","litre","unit"]),unitCost:nonnegative,disposalMethod:z.enum(["Compost","Recycle","Donation","Authorized disposal","Landfill","Other"])}).strict()).min(1).max(1000)}).strict().parse(input);
-   const entries=d.entries.map(x=>({...x,cost:round(x.quantity*(x.unit==="g"?x.unitCost/1000:x.unit==="kg"?x.unitCost:0)),estimatedValue:round(x.quantity*x.unitCost)}));
+   const entries=d.entries.map(x=>({...x,cost:round(x.quantity*x.unitCost),estimatedValue:round(x.quantity*x.unitCost)}));
    const totalCost=round(entries.reduce((s,x)=>s+x.estimatedValue,0));
-   const byCategory=Object.groupBy(entries,x=>x.category);
-   return {entryCount:entries.length,totalQuantity:round(entries.reduce((s,x)=>s+x.quantity,0)),totalWasteCost:totalCost,byCategory:Object.entries(byCategory).map(([category,rows])=>({category,quantity:round((rows||[]).reduce((s,x)=>s+x.quantity,0)),cost:round((rows||[]).reduce((s,x)=>s+x.estimatedValue,0))})),byDisposalMethod:Object.entries(Object.groupBy(entries,x=>x.disposalMethod)).map(([method,rows])=>({method,quantity:round((rows||[]).reduce((s,x)=>s+x.quantity,0))})),entries};
+   const categoryTotals=new Map<string,{quantity:number;cost:number}>(),methodTotals=new Map<string,number>();
+   for(const row of entries){const old=categoryTotals.get(row.category)||{quantity:0,cost:0};categoryTotals.set(row.category,{quantity:old.quantity+row.quantity,cost:old.cost+row.estimatedValue});methodTotals.set(row.disposalMethod,(methodTotals.get(row.disposalMethod)||0)+row.quantity)}
+   return {entryCount:entries.length,totalQuantity:round(entries.reduce((s,x)=>s+x.quantity,0)),totalWasteCost:totalCost,byCategory:[...categoryTotals].map(([category,v])=>({category,quantity:round(v.quantity),cost:round(v.cost)})),byDisposalMethod:[...methodTotals].map(([method,quantity])=>({method,quantity:round(quantity)})),entries};
   }
   case "Food Waste Cost Calculator":{
    const d=z.object({periodStart:dated,periodEnd:dated,openingFoodStockValue:nonnegative,purchasesValue:nonnegative,closingFoodStockValue:nonnegative,edibleSalesValue:nonnegative,wasteKg:nonnegative,averageCostPerKg:nonnegative}).strict().parse(input);
