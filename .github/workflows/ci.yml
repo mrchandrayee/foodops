@@ -1,17 +1,29 @@
-name: CI
+name: FoodOps CI
 
 on:
   push:
-    branches: [main, 'production/**']
+    branches: [main, "production/**"]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: foodops-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
+  frontend:
+    name: Frontend (Next.js / Vercel)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,15 +31,77 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install monorepo dependencies
-        run: npm install
-      - name: Frontend type check
-        run: npm run --workspace @iapfsai/foodops-frontend typecheck
-      - name: Frontend unit tests
-        run: npm run --workspace @iapfsai/foodops-frontend test
-      - name: Backend type check and build
-        run: npm run --workspace @iapfsai/foodops-backend build
-      - name: Frontend production build
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
         env:
           SESSION_SECRET: ci-only-secret-value-please-use-at-least-32-chars
-        run: npm run --workspace @iapfsai/foodops-frontend build
+        run: npm run build
+
+  backend:
+    name: Backend (Vercel Functions / Node.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test --if-present
+      - name: Build
+        run: npm run build
+      - name: Validate Vercel configuration
+        run: node -e "JSON.parse(require('node:fs').readFileSync('vercel.json','utf8'))"
+
+  deploy-frontend:
+    name: Deploy frontend to Vercel
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy frontend
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_FRONTEND_PROJECT_ID }}
+          working-directory: frontend
+          vercel-args: --prod
+
+  deploy-backend:
+    name: Deploy backend to Vercel
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy backend
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_BACKEND_PROJECT_ID }}
+          working-directory: backend
+          vercel-args: --prod
