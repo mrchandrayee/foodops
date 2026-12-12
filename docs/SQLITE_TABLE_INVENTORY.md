@@ -1,8 +1,6 @@
-# SQLite to Neon migration inventory
+# SQLite schema inventory (checked from current main)
 
-Generated from the checked-in SQLite DDL in `frontend/lib/db.ts` and `frontend/lib/customer-db.ts`.
-
-The source currently declares 68 tables:
+The current SQLite DDL declares **68 unique tables** across `frontend/lib/db.ts` and `frontend/lib/customer-db.ts`.
 
 - `cash_count_lines`
 - `cashbook_entries`
@@ -73,12 +71,4 @@ The source currently declares 68 tables:
 - `workspace_audit_logs`
 - `workspace_invitations`
 
-## Safety protocol
-
-- This inventory is not a claim that production rows have been exported or imported.
-- Run against a verified SQLite backup only.
-- Keep all source IDs and JSON values intact in the initial staging export.
-- Preserve original SQLite backups and record export checksums.
-- Import into staging first. Reconcile row counts, foreign keys, monetary totals and outlet/tenant ownership before any cutover.
-- Resolve ambiguous or legacy records explicitly; do not silently assign ownership.
-- Only remove SQLite code after every API handler, test and background operation has moved to PostgreSQL.
+This list is a source-schema inventory, not evidence that a Neon production database exists or data has been imported. The initial staging migration stores exported legacy rows in JSONB without dropping/altering any source data. Typed domain migration and financial reconciliation remain separate release gates.
