@@ -191,19 +191,19 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Customer Database | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Customer Feedback Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Google/Zomato Review Response Templates | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Loyalty Program Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Repeat Customer Rate Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Customer Complaint Resolution Log | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| NPS Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Customer Lifetime Value Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Birthday/Anniversary Offer Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Customer Segmentation Sheet | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Feedback Survey Template | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Negative Review Action Tracker | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
-| Customer Acquisition Cost Calculator | Dedicated workspace/API evidence exists |  **Implemented — tests pending** — dedicated tenant-scoped CRM workspace and authenticated customer API; automated acceptance tests pending |
+| Customer Database | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — customer profile schema, tenant-scoped create API and acceptance tests |
+| Customer Feedback Tracker | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — rating distribution, average feedback and NPS aggregation with acceptance tests |
+| Google/Zomato Review Response Templates | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — rating/category-based response template selection with acceptance tests |
+| Loyalty Program Calculator | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — integer points ledger, redemption balance guard and acceptance tests |
+| Repeat Customer Rate Tracker | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — repeat visitor count and rate with acceptance tests |
+| Customer Complaint Resolution Log | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — open/overdue/critical complaint and resolution-time metrics with acceptance tests |
+| NPS Tracker | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — promoter/passive/detractor scoring with acceptance tests |
+| Customer Lifetime Value Calculator | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — historical spend per customer and spend per visit with explicit non-predictive caveat and tests |
+| Birthday/Anniversary Offer Tracker | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — rolling occasion-window eligibility with acceptance tests |
+| Customer Segmentation Sheet | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — VIP/frequency/at-risk/new segments with acceptance tests |
+| Feedback Survey Template | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — seven-question survey template builder with acceptance tests |
+| Negative Review Action Tracker | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — open 1–2 star review SLA queue with acceptance tests |
+| Customer Acquisition Cost Calculator | Dedicated workspace/API evidence exists |   **Engine, workspace integration and named acceptance test added** — blended and channel acquisition cost engine with acceptance tests |
 
 ### 9. Marketing & Promotions
 
