@@ -1,15 +1,11 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-} from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, text, timestamp, uniqueIndex, index } from "drizzle-orm/pg-core";
 
+/**
+ * Core tenancy and identity schema. Domain entities remain represented in the
+ * reviewed legacy-import staging table until each module receives a typed
+ * schema and a tested repository migration.
+ */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -124,6 +120,21 @@ export const workspaceInvitations = pgTable("workspace_invitations", {
   orgEmailIdx: index("workspace_invitations_org_email_idx").on(t.organizationId, t.email),
 }));
 
+// Import staging is intentionally generic until legacy ownership mapping and
+// per-domain PostgreSQL constraints are reviewed and verified.
+export const legacyImportRows = pgTable("foodops_legacy_import_rows", {
+  sourceTable: text("source_table").notNull(),
+  sourceId: text("source_id").notNull(),
+  organizationId: text("organization_id"),
+  outletId: text("outlet_id"),
+  userId: text("user_id"),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => ({
+  sourceRowUnique: uniqueIndex("foodops_legacy_import_rows_pk").on(t.sourceTable, t.sourceId),
+  tenantIdx: index("foodops_legacy_import_tenant_idx").on(t.organizationId, t.outletId, t.sourceTable),
+}));
+
 export const schema = {
   users,
   organizations,
@@ -134,4 +145,5 @@ export const schema = {
   records,
   workspaceAuditLogs,
   workspaceInvitations,
+  legacyImportRows,
 };
