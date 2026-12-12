@@ -8,10 +8,10 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config=drizzle.config.ts",
     "db:studio": "drizzle-kit studio",
-    "db:check": "drizzle-kit check",
+    "db:check": "drizzle-kit check --config=drizzle.config.ts",
     "db:export": "tsx scripts/export-sqlite.ts",
     "db:import": "tsx scripts/import-postgres.ts",
     "db:verify": "tsx scripts/verify-migration.ts"
