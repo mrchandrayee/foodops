@@ -60,8 +60,10 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
           const existing=await client.query("SELECT id FROM users WHERE lower(email)=lower($1) LIMIT 1",[email]);
           if(existing.rowCount){await client.query("ROLLBACK");return res.status(409).json({error:"An account already exists for this email. Sign in first, then accept the invitation."});}
           userId=randomUUID();
-          const passwordHash=await bcrypt.hash((parsed.data as {password:string}).password,12);
-          await client.query("INSERT INTO users(id,name,email,password_hash,role) VALUES($1,$2,$3,$4,'member')",[userId,(parsed.data as {name:string}).name,email,passwordHash]);
+          const invitePassword=String((body as Record<string,unknown>).password);
+          const inviteName=String((body as Record<string,unknown>).name);
+          const passwordHash=await bcrypt.hash(invitePassword,12);
+          await client.query("INSERT INTO users(id,name,email,password_hash,role) VALUES($1,$2,$3,$4,'member')",[userId,inviteName,email,passwordHash]);
           const membershipId=randomUUID();
           await client.query("INSERT INTO organization_members(id,organization_id,user_id,role,status) VALUES($1,$2,$3,$4,'active')",[membershipId,invite.organization_id,userId,invite.role]);
         }
