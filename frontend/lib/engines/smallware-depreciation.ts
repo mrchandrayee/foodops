@@ -1,6 +1,6 @@
 import {z} from "zod";
 const s=z.string().trim().min(1).max(200),n=z.number().nonnegative(),r=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
-export function runSmallwareTool(name:string,input:unknown){
+export function runSmallwareTool(name:string,input:unknown):any{
 switch(name){
 case "Crockery/Cutlery Breakage Tracker":{
 const d=z.object({month:s,entries:z.array(z.object({date:z.string().date(),category:s,itemName:s,openingQty:z.number().int().nonnegative(),brokenQty:z.number().int().nonnegative(),costPerUnit:n,staffResponsible:s,remarks:z.string().optional()})).min(1).max(2000)}).parse(input);
