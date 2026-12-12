@@ -3,7 +3,7 @@ import { Pool } from "pg";
 import { schema } from "./schema.js";
 
 let pool: Pool | undefined;
-let database: ReturnType<typeof drizzle<typeof schema>> | undefined;
+let database: ReturnType<typeof drizzle> | undefined;
 
 export function getPool(): Pool {
   const connectionString = process.env.DATABASE_URL;
