@@ -23,10 +23,14 @@ try {
     columns[name] = info.map(({name,type,notnull,pk,dflt_value}) => ({name,type,notnull,pk,defaultValue:dflt_value}));
     primaryKeys[name] = info.filter(x => x.pk > 0).sort((a,b) => a.pk-b.pk).map(x => x.name);
     const indexes = db.prepare(`PRAGMA index_list("${quoted}")`).all() as {name:string;unique:number;partial:number}[];
-    uniqueIndexes[name] = indexes.filter(x => x.unique && !x.partial && !x.name.startsWith("sqlite_autoindex_"))
-      .map(index => (db.prepare(`PRAGMA index_info("${index.name.replaceAll('"','""')}")`).all() as {name:string|null;seqno:number}[])
-        .sort((a,b)=>a.seqno-b.seqno).map(x=>x.name).filter((x):x is string=>Boolean(x)))
-      .filter(cols=>cols.length>0);
+    uniqueIndexes[name] = [];
+    for (const index of indexes.filter(x => x.unique && !x.partial && !x.name.startsWith("sqlite_autoindex_"))) {
+      const info = db.prepare(`PRAGMA index_info("${index.name.replaceAll('"','""')}")`).all() as {name:string|null;seqno:number}[];
+      // Skip expression indexes rather than incorrectly recreating only part of one.
+      if (info.some(column => !column.name)) continue;
+      const indexedColumns = info.sort((a,b)=>a.seqno-b.seqno).map(column => column.name as string);
+      if (indexedColumns.length) uniqueIndexes[name].push(indexedColumns);
+    }
     foreignKeys[name] = (db.prepare(`PRAGMA foreign_key_list("${quoted}")`).all() as {from:string;table:string;to:string|null;on_update:string;on_delete:string}[])
       .map(x=>({from:x.from,table:x.table,to:x.to||"id",onUpdate:x.on_update,onDelete:x.on_delete}));
     counts[name] = rows.length;
