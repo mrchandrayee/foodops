@@ -1,5 +1,18 @@
 # FoodOps Frontend
 
-Next.js App Router frontend. Existing interface, business engines, test suite and legacy route handlers are preserved. The legacy route handlers still use SQLite; they must be ported to the backend before using a separately deployed frontend and backend in production.
+Next.js 16 + React 19 user interface. This package owns rendering and user interaction. Database operations and business APIs belong in the backend application.
 
-Set NEXT_PUBLIC_API_BASE_URL to the backend origin after API client migration. For now same-origin /api routes remain required.
+## Development
+
+From the repository root:
+
+```bash
+npm install
+npm run dev:frontend
+```
+
+Configure `NEXT_PUBLIC_API_BASE_URL` for the API origin.
+
+## Migration boundary
+
+The existing frontend still has SQLite-backed legacy API handlers and server modules in this migration branch so the current product is not broken. Do not deploy this app as a backendless production system. Those handlers must be migrated domain-by-domain to the backend and removed only after tests and data reconciliation pass.
