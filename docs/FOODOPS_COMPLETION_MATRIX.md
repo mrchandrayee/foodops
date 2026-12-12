@@ -335,18 +335,18 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Bar Inventory Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Liquor License Compliance Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Drink Recipe/Costing Card | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bar Wastage (Spillage/Breakage) Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Beverage Menu Pricing Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bar Sales Reconciliation Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Excise Duty Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bar Staff Shift & Till Reconciliation | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Bar Inventory Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Liquor License Compliance Checklist | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Drink Recipe/Costing Card | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Bar Wastage (Spillage/Breakage) Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Beverage Menu Pricing Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Bar Sales Reconciliation Sheet | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Excise Duty Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Bar Staff Shift & Till Reconciliation | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
 | Happy Hour/Time-based Offer Planner | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Wine/Liquor Stock Valuation | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Mocktail/Beverage Costing Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Ice & Consumables Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Wine/Liquor Stock Valuation | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Mocktail/Beverage Costing Sheet | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
+| Ice & Consumables Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated beverage engine and workspace; missing mocktail form added and tests added; CI pending |
 
 ### 17. Catering & Bulk Orders
 
