@@ -1,12 +1,13 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { schema } from "./schema.js";
+import { env } from "../lib/env.js";
 
 let pool: Pool | undefined;
 let database: ReturnType<typeof drizzle> | undefined;
 
 export function getPool(): Pool {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not configured.");
   if (!pool) {
     const requestedMax = Number(process.env.DB_POOL_MAX || 2);
