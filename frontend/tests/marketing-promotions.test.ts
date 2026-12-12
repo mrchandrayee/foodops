@@ -14,5 +14,5 @@ describe("Marketing & Promotions workflows",()=>{
  it("counts SWOT factors and action coverage",()=>{const r=runMarketingTool("SWOT Analysis Template",base);assert.equal(r.totalFactors,5);assert.equal(r.actionItems.length,2)});
  it("rejects campaign dates in reverse order",()=>{assert.throws(()=>runMarketingTool("Promotion & Discount ROI Tracker",{...base,endDate:"2026-11-30"}),/cannot precede/)});
 
- it("routes duplicate Happy Hour tool names by module ID",()=>{const marketing=runSupportedTool("Happy Hour/Time-based Offer Planner",{...base},9);const beverage=runSupportedTool("Happy Hour/Time-based Offer Planner",{outlet:"Main",date:"2026-12-12",drinkName:"Mocktail",regularPrice:200,offerPrice:150,unitsSold:10,unitCost:70,discountFunding:"Restaurant",supplierFunding:0},16);assert.equal(marketing.totalCampaignCost,5000);assert.equal(beverage.totalContribution,800)});
+ it("routes duplicate Happy Hour tool names by module ID",()=>{const marketing=runSupportedTool("Happy Hour/Time-based Offer Planner",{...base},9);const beverage=runSupportedTool("Happy Hour/Time-based Offer Planner",{outlet:"Main",date:"2026-12-12",drinkName:"Mocktail",regularPrice:200,offerPrice:150,unitsSold:10,unitCost:70,discountFunding:"Outlet",supplierFunding:0},16);assert.equal(marketing.totalCampaignCost,5000);assert.equal(beverage.totalContribution,800)});
 });
