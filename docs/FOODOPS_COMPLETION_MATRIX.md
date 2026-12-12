@@ -71,19 +71,19 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Vendor Master Database | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Vendor Comparison Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Purchase Order Generator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Purchase Requisition Form | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Price Negotiation Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Vendor Payment Due Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Vendor Rating & Performance Scorecard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| GRN Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Vendor Master Database | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Vendor Comparison Sheet | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Purchase Order Generator | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Purchase Requisition Form | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Price Negotiation Tracker | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Vendor Payment Due Tracker | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Vendor Rating & Performance Scorecard | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| GRN Template | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
 | Purchase Return/Rejection Tracker | Dedicated vendor API workflow exists |  **Implemented — tests pending** — authenticated return API, stock issue ledger, batch decrement, expected vendor credit and credit-note tracking; unit tests added |
-| Bulk Order Savings Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Alternate Vendor Backup List | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Contract/Agreement Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Local vs Wholesale Market Price Comparator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Bulk Order Savings Calculator | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Alternate Vendor Backup List | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Contract/Agreement Tracker | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
+| Local vs Wholesale Market Price Comparator | Dedicated authenticated procurement/vendor API exists |  **Implemented — tests pending** — supplier, sourcing, purchasing, GRN, payable, return and credit-note workflows in tenant/outlet-scoped APIs; acceptance tests pending |
 
 ### 3. Financial Management
 
