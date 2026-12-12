@@ -5,7 +5,7 @@ import {runOwnerDashboardTool,runOwnerCatalogTool} from "@/lib/engines/owner-das
 import {runLegalInsuranceTool,runLegalCatalogTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
-import {runVirtualBrandTool} from "@/lib/engines/virtual-brand";
+import {runVirtualBrandTool,runVirtualBrandCatalogTool} from "@/lib/engines/virtual-brand";
 import {runTiffinTool} from "@/lib/engines/tiffin-subscription";
 import {runSmallwareTool} from "@/lib/engines/smallware-depreciation";
 import {runRecipeRAndDTool} from "@/lib/engines/recipe-r-and-d";
@@ -205,6 +205,11 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Virtual Brand Register":
+    case "Brand Menu Matrix":
+    case "Shared Kitchen Allocation":
+    case "Brand-wise Sales":
+    case "Brand Profitability": return runVirtualBrandCatalogTool(toolName,input);
     case "Legal Document Register":
     case "Agreement Renewal Tracker":
     case "Insurance Policy Register":
