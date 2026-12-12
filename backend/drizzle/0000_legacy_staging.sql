@@ -84,3 +84,13 @@ CREATE TABLE IF NOT EXISTS foodops_legacy_import_rows (
 );
 CREATE INDEX IF NOT EXISTS foodops_legacy_import_tenant_idx
   ON foodops_legacy_import_rows(organization_id,outlet_id,source_table);
+
+CREATE TABLE IF NOT EXISTS foodops_migration_table_metadata (
+  source_table text PRIMARY KEY,
+  columns_json jsonb NOT NULL,
+  primary_key_json jsonb NOT NULL,
+  unique_indexes_json jsonb NOT NULL,
+  foreign_keys_json jsonb NOT NULL,
+  imported_rows bigint NOT NULL DEFAULT 0,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
