@@ -79,7 +79,7 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 | Vendor Payment Due Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Vendor Rating & Performance Scorecard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | GRN Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Purchase Return/Rejection Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Purchase Return/Rejection Tracker | Dedicated vendor API workflow exists |  **Implemented — tests pending** — authenticated return API, stock issue ledger, batch decrement, expected vendor credit and credit-note tracking; unit tests added |
 | Bulk Order Savings Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Alternate Vendor Backup List | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Contract/Agreement Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
