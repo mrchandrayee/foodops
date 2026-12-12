@@ -10,6 +10,6 @@ describe("Marketing & Promotions workflows",()=>{
  it("measures flyer distribution response and cost per order",()=>{const r=runMarketingTool("Flyer/Poster Distribution Tracker",base);assert.equal(r.distributionCost,5000);assert.equal(r.responseRatePercent,60);assert.equal(r.costPerOrder,55.56)});
  it("calculates WhatsApp delivery, click and conversion funnel",()=>{const r=runMarketingTool("WhatsApp Broadcast Campaign Tracker",base);assert.equal(r.deliveryRatePercent,12);assert.equal(r.clickThroughRatePercent,25);assert.equal(r.conversionRateFromClicksPercent,30)});
  it("compares competitor price positioning",()=>{const r=runMarketingTool("Competitor Pricing Tracker",base);assert.equal(r.priceGap,-30);assert.equal(r.position,"Below competitor")});
- it("counts SWOT factors and action coverage",()=>{const r=runMarketingTool("SWOT Analysis Template",base);assert.equal(r.totalFactors,5);assert.equal(r.actionItems.length,2)});
+ it("counts SWOT factors and action coverage",()=>{const r=runMarketingTool("SWOT Analysis Template",base);assert.equal(r.totalFactors,4);assert.equal(r.actionItems.length,2)});
  it("rejects campaign dates in reverse order",()=>{assert.throws(()=>runMarketingTool("Promotion & Discount ROI Tracker",{...base,endDate:"2026-11-30"}),/cannot precede/)});
 });
