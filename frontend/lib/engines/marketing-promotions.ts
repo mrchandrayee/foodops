@@ -28,7 +28,7 @@ export function runMarketingTool(name:string,input:unknown):any{
    return {creator:d.partner,campaign:d.campaign,reach:d.reach,engagements:d.engagement,engagementRatePercent:rate(d.engagement,d.reach),attributedOrders:d.conversions,costPerEngagement:d.engagement?round(totalCost/d.engagement):null,costPerAcquisition:d.conversions?round(totalCost/d.conversions):null,attributedRevenue:d.revenue,revenueToCostMultiple:totalCost?round(d.revenue/totalCost):null,roiPercent:roi(d.revenue,totalCost),deliverableStatus:d.status};
   }
   case "Local Marketing Budget Planner":{
-   return {location:d.location,channel:d.platform,plannedBudget:d.budget,actualSpend:d.spend,budgetRemaining:round(d.budget-d.spend),budgetUtilizationPercent:rate(d.spend,d.budget),leads:d.leads,orders:d.conversions,costPerLead:d.leads?round(d.spend/d.leads):null,costPerOrder:d.conversions?round(d.spend/d.conversions):null,attributedRevenue:d.revenue,roiPercent:roi(d.revenue,cost),netCampaignContribution:round(d.revenue-cost)};
+   return {location:d.location,channel:d.platform,plannedBudget:d.budget,actualSpend:d.spend,budgetRemaining:round(d.budget-d.spend),budgetUtilizationPercent:rate(d.spend,d.budget),leads:d.leads,orders:d.conversions,costPerLead:d.leads?round(cost/d.leads):null,costPerOrder:d.conversions?round(cost/d.conversions):null,attributedRevenue:d.revenue,roiPercent:roi(d.revenue,cost),netCampaignContribution:round(d.revenue-cost)};
   }
   case "Flyer/Poster Distribution Tracker":{
    const distributed=d.quantity||d.audienceSize;
