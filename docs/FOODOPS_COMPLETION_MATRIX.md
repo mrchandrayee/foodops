@@ -129,21 +129,21 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 |---|---|---|
 | Staff Master | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Staff Attendance | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Shift Roster | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Shift Roster | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
 | Salary Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
 | Staff Advances | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Overtime Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Leave Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Payroll Summary | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Role & Responsibility Matrix | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Performance Review | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Training Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Tip Distribution | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| New Hire Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Exit Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Cost % Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Weekly Off Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Incentive Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Overtime Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Leave Register | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Payroll Summary | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Role & Responsibility Matrix | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Staff Performance Review | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Training Tracker | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Tip Distribution | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| New Hire Checklist | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Exit Checklist | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Staff Cost % Dashboard | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Weekly Off Planner | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
+| Incentive Calculator | Exact dispatcher case exists |  **Implemented — tests pending** — dedicated staff calculation engine, HR workspace and saved reports; unit tests added |
 
 ### 6. FSSAI & Food Safety
 
