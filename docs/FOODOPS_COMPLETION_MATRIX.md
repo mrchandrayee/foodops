@@ -352,16 +352,16 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Catering Inquiry & Quotation Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Bulk Order Costing Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Event Catering Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Catering Staff Allocation Planner | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Catering Equipment Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Advance Payment & Booking Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Catering Menu Customization Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Post-event Feedback Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Catering Profitability Analyzer | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Corporate Order Contract Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Catering Inquiry & Quotation Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Bulk Order Costing Calculator | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Event Catering Checklist | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Catering Staff Allocation Planner | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Catering Equipment Checklist | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Advance Payment & Booking Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Catering Menu Customization Sheet | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Post-event Feedback Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Catering Profitability Analyzer | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Corporate Order Contract Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
 
 ### 18. Technology & POS
 
@@ -414,32 +414,32 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Annual Business Goal Planner | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Quarterly Review Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| New Market/Location Scouting Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Menu Innovation Pipeline Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Competitor Benchmarking Sheet | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Customer Trend Analysis Template | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Revenue Growth Projection Model | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Cost Optimization Action Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Strategic Partnership Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Business Review & Pivot Checklist | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Annual Business Goal Planner | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Quarterly Review Template | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| New Market/Location Scouting Checklist | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Menu Innovation Pipeline Tracker | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Competitor Benchmarking Sheet | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Customer Trend Analysis Template | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Revenue Growth Projection Model | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Cost Optimization Action Tracker | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Strategic Partnership Tracker | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Business Review & Pivot Checklist | Exact engine/workspace workflow exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
 
 ### 22. Emergency & Crisis
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Emergency Contact List | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Fire Safety Checklist | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Power Failure Plan | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Equipment Breakdown Log | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Contamination Response | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Staff Incident Report | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Business Continuity Plan | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Emergency Purchase Log | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Crisis Communication Plan | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Insurance Claim Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Recovery Action Plan | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Emergency Contact List | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Fire Safety Checklist | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Power Failure Plan | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Equipment Breakdown Log | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Food Contamination Response | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Staff Incident Report | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Business Continuity Plan | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Emergency Purchase Log | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Crisis Communication Plan | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Insurance Claim Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Recovery Action Plan | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
 
 ### 23. Virtual Brand / Ghost Kitchen
 
@@ -474,10 +474,10 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| New Recipe Trial Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Taste Test Feedback Sheet | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Ingredient Sourcing Feasibility Checker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| R&D Cost vs ROI Calculator | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| New Recipe Trial Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Taste Test Feedback Sheet | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Ingredient Sourcing Feasibility Checker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| R&D Cost vs ROI Calculator | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
 
 ### 27. Music & Misc Compliance
 
@@ -491,9 +491,9 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Month-by-Month Cash Burn Rate Tracker (Month 1-6) | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Break-even Countdown Dashboard | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Early-stage Funding/Investor Tracker | Exact dispatcher case exists | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Month-by-Month Cash Burn Rate Tracker (Month 1-6) | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Break-even Countdown Dashboard | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
+| Early-stage Funding/Investor Tracker | Exact dispatcher case exists |  **Implemented — tests pending CI** — tool-specific engine and workspace forms; acceptance tests added |
 
 ## Platform-wide blockers already identified
 
