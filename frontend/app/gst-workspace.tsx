@@ -10,7 +10,7 @@ const labels:Record<string,string>={sale:"Outward sale",purchase:"Purchase / inw
 export default function GstWorkspace({tool}:{tool:Tool}){
  const [period,setPeriod]=useState(month()),[data,setData]=useState<any>({transactions:[],gstr1:[],gstr3b:{},itcSummary:{},tdsSummary:{}}),[form,setForm]=useState<any>(initial()),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[tab,setTab]=useState("register"),[result,setResult]=useState<any>(null),[composition,setComposition]=useState({turnover:"",threshold:"",interState:false,iceCream:false,tobacco:false,panMasala:false});
  const name=tool.name;
- const isReport=/GSTR|Summary|Reconciliation|Annual/.test(name),isItc=/Input Tax Credit/.test(name),isTds=/TDS/.test(name),isEway=/E-way/.test(name),isComposition=/Composition/.test(name),isHsn=/HSN/.test(name),isTaxCalc=/Tax Liability|GST Calculation/.test(name),isInvoice=/Invoice Register/.test(name);
+ const isReport=/GSTR|Summary|Reconciliation|Annual/.test(name),isItc=/Input Tax Credit/.test(name),isTds=/TDS/.test(name),isEway=/E-way/.test(name),isComposition=/Composition/.test(name),isHsn=/HSN/.test(name),isTaxCalc=/Tax Liability|GST Calculation/.test(name),isInvoice=name==="Tax Invoice Register",isSales=name==="GST Sales Register",isPurchases=name==="GST Purchase Register",isCreditNote=name==="Credit Note Register";
  const refresh=useCallback(async()=>{const r=await fetch("/api/gst?from="+period+"&to="+period),d=await r.json();if(!r.ok)throw Error(d.error||"Unable to load GST ledger");setData(d)},[period]);
  useEffect(()=>{void refresh().catch(e=>setError(e.message))},[refresh]);
  const outward=(data.transactions||[]).filter((x:any)=>["sale","credit_note","debit_note"].includes(x.documentType));
