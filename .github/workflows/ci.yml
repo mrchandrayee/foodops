@@ -2,7 +2,7 @@ name: FoodOps CI
 
 on:
   push:
-    branches: [main, "production/**"]
+    branches: [main, "production/**", "feature/**"]
     paths-ignore:
       - "**/*.md"
       - "docs/**"
