@@ -32,7 +32,7 @@ export function runBeverageTool(name:string,input:unknown){
  return {currency:"INR",unitCost:r(d.unitCost),suggestedPrice:suggested,currentPrice:d.currentPrice,actualCostPercent:d.currentPrice?r(d.unitCost/d.currentPrice*100):null,contributionAtCurrentPrice:r(d.currentPrice-d.unitCost)};
  }
  case "Bar Sales Reconciliation Sheet":{
- const d=base.extend({cash:n,card:n,upi:n,aggregator:n,comps:n,voids:n,openingFloat:n,expectedCash:n,actualCash:n}).parse(input);
+ const d=base.extend({cash:n,card:n,upi:n,aggregator:n,comps:n,voids:n,openingFloat:n,actualCash:n}).parse(input);
  const takings=d.cash+d.card+d.upi+d.aggregator,netSales=takings-d.comps-d.voids,expected=d.openingFloat+d.cash,variance=d.actualCash-expected;
  return {currency:"INR",grossCollections:r(takings),compsAndVoids:r(d.comps+d.voids),netSales:r(netSales),expectedCash:r(expected),actualCash:d.actualCash,cashVariance:r(variance),status:Math.abs(variance)<0.01?"Balanced":"Cash variance — investigate"};
  }
