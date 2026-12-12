@@ -25,3 +25,12 @@ export function calculatePurchaseOrderTotal(lines:Array<{quantity:number;unitCos
  return round(lines.reduce((sum,line)=>sum+line.quantity*line.unitCost,0));
 }
 function round(n:number){return Math.round((n+Number.EPSILON)*100)/100;}
+
+export const purchaseReturnInput=z.object({
+ supplierId:z.string().uuid(),poId:z.string().uuid().optional(),returnNumber:z.string().trim().min(1).max(80),returnDate:z.string().date(),
+ reason:z.enum(["Damaged","Expired","Incorrect item","Quality rejection","Excess supply","Other"]),notes:z.string().trim().max(1000).optional(),
+ lines:z.array(z.object({itemId:z.string().uuid(),quantity:z.number().positive(),unitCost:z.number().nonnegative().optional(),batchCode:z.string().trim().max(80).optional()}).strict()).min(1).max(200)
+}).strict();
+export function calculatePurchaseReturnTotal(lines:Array<{quantity:number;unitCost:number}>){
+ return round(lines.reduce((sum,line)=>sum+line.quantity*line.unitCost,0));
+}
