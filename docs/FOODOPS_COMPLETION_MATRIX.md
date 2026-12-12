@@ -6,8 +6,8 @@
 
 - Modules: 29
 - Catalogue tools: 324
-- Exact tool-name cases in the central engine dispatcher at initial audit: 69; eight additional platform analytics tools have since been added and dispatched (77 total by exact name).
-- Exact catalogue names without a central dispatcher case: 255
+- Exact catalogue tool names matched to a central engine dispatcher case at this revision: 145 of 324. A missing central case does not automatically mean a tool is missing; several modules execute through dedicated authenticated APIs and module workspaces.
+- Exact catalogue names without a central dispatcher case: 179
 - Dedicated module workspaces imported by the application: 32 (a component import alone is not acceptance evidence).
 
 ## Definition of done for each tool
@@ -17,12 +17,12 @@ A tool is **complete** only when all of these are evidenced:
 1. A tool-specific UI with correct field types, units, defaults, required fields and accessible validation.
 2. A domain service with deterministic business rules, edge-case handling, decimal/rounding policy and typed output.
 3. Authenticated API execution with organization/outlet tenant authorization on every read and write.
-4. Durable PostgreSQL persistence, audit trail and appropriate relational constraints (not generic JSON-only CRUD where structured records are required).
+4. Durable persistence through the existing authenticated database APIs, with tenant/outlet isolation, auditability and relational constraints where the workflow requires structured records. PostgreSQL migration/cutover is explicitly out of scope for this implementation branch and will be handled separately by the user.
 5. Unit tests for normal, boundary and invalid inputs; integration tests for persistence and tenant isolation; end-to-end workflow test.
 6. Export/report behavior where the catalogue promises a report, tracker, dashboard or register.
 7. Documentation of assumptions, applicable jurisdiction, integrations and external prerequisites.
 
-A dispatcher case, a form, a generic record save, or a catalogue listing does not satisfy these criteria on its own. Every row below remains **Not yet verified** until the evidence above is added and CI proves it.
+A dispatcher case, a form, a generic record save, or a catalogue listing does not satisfy these criteria on its own. “Implemented — tests pending” records code-level workflow evidence only; it is not the same as CI-verified, staging-accepted or released. No tool is marked fully complete until all acceptance evidence and CI results are present.
 
 ## Tool-by-tool inventory
 
