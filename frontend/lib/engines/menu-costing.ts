@@ -13,6 +13,7 @@ import { z } from "zod";
 import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancellation, calculatePlatformRatings, calculatePlatformAdsRoi, calculateDiscountImpact, calculatePeakHourAnalysis, calculateOrderAccuracy, calculatePlatformProfitability, calculatePackagingCost, calculateMenuListingChecklist, calculatePayoutCycle, calculateKitchenBrandComparison, calculateDarkStorePerformance, calculateAggregatorDisputes } from "@/lib/engines/platforms";
 import {runWasteTool} from "@/lib/engines/waste-sustainability";
 import {runFoodSafetyCatalogTool} from "@/lib/engines/food-safety";
+import {runFinanceCatalogTool} from "@/lib/engines/finance-catalog";
 import {runMarketingTool} from "@/lib/engines/marketing-promotions";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -206,6 +207,22 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Monthly P&L Statement":
+    case "Quarterly P&L Statement":
+    case "Break-even Analysis Calculator":
+    case "Fixed vs Variable Cost Tracker":
+    case "Cash Flow Projector (Monthly)":
+    case "Cash Flow Projector (Weekly)":
+    case "Working Capital Calculator":
+    case "Profit Margin Dashboard":
+    case "Cost Per Cover Calculator":
+    case "Average Order Value Tracker":
+    case "Daily/Weekly/Monthly Revenue Tracker":
+    case "Expense Categorization Sheet":
+    case "Petty Cash Management":
+    case "Bank Reconciliation Sheet":
+    case "ROI Calculator (Equipment/Renovation)":
+    case "Loan & EMI Tracker": return runFinanceCatalogTool(toolName,input);
     case "FSSAI License Register":
     case "Food Handler Health Register":
     case "Allergen Register":
