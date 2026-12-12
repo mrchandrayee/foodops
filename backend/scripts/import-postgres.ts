@@ -102,6 +102,57 @@ try {
       WHERE p.source_table='sessions'
       ON CONFLICT(id) DO NOTHING`);
   }
+  if (has("workspace_audit_logs")) {
+    await client.query(`INSERT INTO workspace_audit_logs(id,organization_id,actor_user_id,action,resource_type,resource_id,metadata_json,created_at)
+      SELECT payload->>'id',payload->>'organization_id',payload->>'actor_user_id',payload->>'action',
+        payload->>'resource_type',payload->>'resource_id',
+        CASE WHEN jsonb_typeof(payload->'metadata_json')='object' THEN payload->'metadata_json'
+          WHEN COALESCE(payload->>'metadata_json','')='' THEN '{}'::jsonb
+          ELSE (payload->>'metadata_json')::jsonb END,
+        COALESCE(NULLIF(payload->>'created_at','')::timestamptz,now())
+      FROM foodops_legacy_import_rows WHERE source_table='workspace_audit_logs'
+      ON CONFLICT(id) DO NOTHING`);
+  }
+  if (has("workspace_invitations")) {
+    await client.query(`INSERT INTO workspace_invitations(id,organization_id,email,role,token_hash,invited_by,expires_at,accepted_at,created_at)
+      SELECT payload->>'id',payload->>'organization_id',lower(payload->>'email'),payload->>'role',
+        payload->>'token_hash',payload->>'invited_by',
+        CASE WHEN payload->>'expires_at' ~ '^[0-9]+
+    await client.query(`INSERT INTO records(id,organization_id,outlet_id,user_id,tool_id,module_id,title,payload,created_at,updated_at)
+      SELECT p.payload->>'id',m.organization_id,o.id,p.payload->>'user_id',p.payload->>'tool_id',
+        COALESCE((p.payload->>'module_id')::integer,0),COALESCE(p.payload->>'title','Untitled'),
+        CASE WHEN jsonb_typeof(p.payload->'payload')='object' THEN p.payload->'payload' ELSE '{}'::jsonb END,
+        COALESCE(NULLIF(p.payload->>'created_at','')::timestamptz,now()),
+        COALESCE(NULLIF(p.payload->>'updated_at','')::timestamptz,now())
+      FROM foodops_legacy_import_rows p
+      JOIN organization_members m ON m.user_id=p.payload->>'user_id' AND m.status='active'
+      JOIN outlets o ON o.organization_id=m.organization_id AND o.status='active'
+      WHERE p.source_table='records'
+      ON CONFLICT(id) DO NOTHING`);
+  }
+  await client.query(
+    "INSERT INTO foodops_migration_ledger(migration_key,source_table_count,source_tables) VALUES($1,$2,$3::jsonb) ON CONFLICT(migration_key) DO NOTHING",
+    [checksum, Object.keys(summary).length, JSON.stringify(summary)],
+  );
+  await client.query("COMMIT");
+  process.stdout.write(JSON.stringify({
+    checksum, stagedTables: Object.keys(summary).length, counts: summary,
+    relationalTables: ["users","organizations","organization_members","outlets","outlet_members","sessions","records"].filter(has),
+    note: "Identity/workspace/records materialized. Domain tables remain staged pending typed migrations and reconciliation.",
+  }, null, 2) + "\n");
+} catch (error) {
+  await client.query("ROLLBACK");
+  throw error;
+} finally {
+  await client.end();
+}
+ THEN to_timestamp((payload->>'expires_at')::double precision)
+          ELSE (payload->>'expires_at')::timestamptz END,
+        NULLIF(payload->>'accepted_at','')::timestamptz,
+        COALESCE(NULLIF(payload->>'created_at','')::timestamptz,now())
+      FROM foodops_legacy_import_rows WHERE source_table='workspace_invitations'
+      ON CONFLICT(id) DO NOTHING`);
+  }
   if (has("records")) {
     await client.query(`INSERT INTO records(id,organization_id,outlet_id,user_id,tool_id,module_id,title,payload,created_at,updated_at)
       SELECT p.payload->>'id',m.organization_id,o.id,p.payload->>'user_id',p.payload->>'tool_id',
