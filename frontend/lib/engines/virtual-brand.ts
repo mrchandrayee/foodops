@@ -27,3 +27,37 @@ const staff=split(d.sharedStaffCost,d.staffMethod,d.brands.map(b=>b.staffHours),
 const byBrand=d.brands.map((b,i)=>({brand:b.brand,staffHours:b.staffHours,equipmentHours:b.equipmentHours,sharedStaffAllocated:staff.amounts[i],sharedEquipmentAllocated:equipment.amounts[i],directStaffCost:b.directStaffCost,directEquipmentCost:b.directEquipmentCost,totalAllocatedCost:round(staff.amounts[i]+equipment.amounts[i]+b.directStaffCost+b.directEquipmentCost)}));
 return {period:d.period,staffMethod:d.staffMethod,equipmentMethod:d.equipmentMethod,sharedStaffCost:d.sharedStaffCost,sharedEquipmentCost:d.sharedEquipmentCost,brands:byBrand,totalAllocated:round(byBrand.reduce((s,b)=>s+b.totalAllocatedCost,0)),unallocated:0,staffAllocationShares:staff.shares,equipmentAllocationShares:equipment.shares};}
 default:throw Error("No verified Virtual Brand / Ghost Kitchen workflow exists for this tool.");}}
+
+export function runVirtualBrandCatalogTool(name:string,input:unknown):any{
+const date=z.string().date(),nonneg=z.number().nonnegative(),label=z.string().trim().min(1),list=<T extends z.ZodTypeAny>(x:T)=>z.array(x).min(1).max(1000);
+switch(name){
+case "Virtual Brand Register":{
+ const d=z.object({brands:list(z.object({brand:label,brandCode:label,cuisine:label,targetSegment:label,baseKitchen:label,launchDate:date,owner:label,platforms:z.array(z.string().trim().min(1)).min(1),monthlyBudget:nonneg,status:z.enum(["Planning","Ready to Launch","Active","Paused","Retired"]),notes:z.string().max(1000).default("")}).strict())}).strict().parse(input);
+ const rows=d.brands.map(x=>({...x,daysSinceLaunch:Math.max(0,Math.floor((Date.now()-Date.parse(x.launchDate+"T00:00:00Z"))/86400000)),platformCount:x.platforms.length}));
+ return {brands:rows,brandCount:rows.length,activeBrands:rows.filter(x=>x.status==="Active").length,planningBrands:rows.filter(x=>x.status==="Planning"||x.status==="Ready to Launch").length,totalMonthlyBudget:round(rows.reduce((s,x)=>s+x.monthlyBudget,0)),platforms:[...new Set(rows.flatMap(x=>x.platforms))]};
+}
+case "Brand Menu Matrix":{
+ const d=z.object({brands:list(z.object({brand:label,items:list(z.object({item:label,category:label,price:nonneg,available:z.boolean()}).strict())}).strict())}).strict().parse(input);
+ const names=[...new Set(d.brands.flatMap(b=>b.items.map(x=>x.item)))];
+ const matrix=names.map(item=>{const rows=d.brands.map(b=>{const found=b.items.find(x=>x.item===item);return {brand:b.brand,listed:!!found,available:found?.available??false,price:found?.price??null,category:found?.category??null}});const prices=rows.filter(x=>x.price!==null).map(x=>x.price as number);return {item,brandsListed:rows.filter(x=>x.listed).length,availableBrands:rows.filter(x=>x.available).length,minPrice:prices.length?Math.min(...prices):null,maxPrice:prices.length?Math.max(...prices):null,priceSpread:prices.length?round(Math.max(...prices)-Math.min(...prices)):null,brands:rows}});
+ return {brandCount:d.brands.length,uniqueMenuItems:names.length,matrix,sharedAcrossAllBrands:matrix.filter(x=>x.brandsListed===d.brands.length).map(x=>x.item),singleBrandItems:matrix.filter(x=>x.brandsListed===1).map(x=>x.item)};
+}
+case "Shared Kitchen Allocation":{
+ const d=z.object({kitchens:list(z.object({kitchen:label,period:label,availableHours:z.number().positive(),brands:list(z.object({brand:label,allocatedHours:nonneg,orders:nonneg,productionCost:nonneg}).strict())}).strict())}).strict().parse(input);
+ const rows=d.kitchens.map(k=>{const used=k.brands.reduce((s,x)=>s+x.allocatedHours,0);if(used>k.availableHours)throw new Error("Allocated brand hours exceed kitchen capacity for "+k.kitchen+".");return {...k,allocatedHours:round(used),unusedHours:round(k.availableHours-used),utilizationPercent:round(used/k.availableHours*100),totalOrders:k.brands.reduce((s,x)=>s+x.orders,0),productionCost:round(k.brands.reduce((s,x)=>s+x.productionCost,0)),brandShares:k.brands.map(x=>({...x,capacitySharePercent:round(x.allocatedHours/k.availableHours*100)}))}});
+ return {kitchens:rows,totalAvailableHours:round(rows.reduce((s,x)=>s+x.availableHours,0)),totalAllocatedHours:round(rows.reduce((s,x)=>s+x.allocatedHours,0)),overallUtilizationPercent:round(rows.reduce((s,x)=>s+x.allocatedHours,0)/rows.reduce((s,x)=>s+x.availableHours,0)*100),overCapacityKitchens:[]};
+}
+case "Brand-wise Sales":{
+ const d=z.object({periods:list(z.object({period:label,brands:list(z.object({brand:label,sales:nonneg,orders:nonneg,discounts:nonneg,refunds:nonneg}).strict())}).strict())}).strict().parse(input);
+ const brands=[...new Set(d.periods.flatMap(p=>p.brands.map(b=>b.brand)))];
+ const rows=brands.map(brand=>{const periods=d.periods.map(p=>{const b=p.brands.find(x=>x.brand===brand);const net=b?b.sales-b.discounts-b.refunds:0;return {period:p.period,grossSales:b?.sales??0,discounts:b?.discounts??0,refunds:b?.refunds??0,netSales:round(net),orders:b?.orders??0,averageOrderValue:b?.orders?round(net/b.orders):0}});return {brand,periods,totalNetSales:round(periods.reduce((s,x)=>s+x.netSales,0)),totalOrders:periods.reduce((s,x)=>s+x.orders,0),averageOrderValue:periods.reduce((s,x)=>s+x.orders,0)?round(periods.reduce((s,x)=>s+x.netSales,0)/periods.reduce((s,x)=>s+x.orders,0)):0,revenueChangePercent:periods.length>1&&periods[0].netSales?round((periods[periods.length-1].netSales-periods[0].netSales)/periods[0].netSales*100):null}});
+ return {periods:d.periods.map(x=>x.period),brands:rows,totalNetSales:round(rows.reduce((s,x)=>s+x.totalNetSales,0)),totalOrders:rows.reduce((s,x)=>s+x.totalOrders,0),topBrandBySales:[...rows].sort((a,b)=>b.totalNetSales-a.totalNetSales)[0].brand};
+}
+case "Brand Profitability":{
+ const d=z.object({period:label,brands:list(z.object({brand:label,revenue:nonneg,foodCost:nonneg,platformCommission:nonneg,marketing:nonneg,labor:nonneg,sharedKitchenCost:nonneg,otherCosts:nonneg}).strict())}).strict().parse(input);
+ const rows=d.brands.map(b=>{const totalCost=b.foodCost+b.platformCommission+b.marketing+b.labor+b.sharedKitchenCost+b.otherCosts;return {...b,totalCost:round(totalCost),profit:round(b.revenue-totalCost),profitMarginPercent:b.revenue?round((b.revenue-totalCost)/b.revenue*100):null,foodCostPercent:b.revenue?round(b.foodCost/b.revenue*100):null,platformCostPercent:b.revenue?round(b.platformCommission/b.revenue*100):null}});
+ const revenue=rows.reduce((s,x)=>s+x.revenue,0),profit=rows.reduce((s,x)=>s+x.profit,0);
+ return {period:d.period,brands:[...rows].sort((a,b)=>b.profit-a.profit),totalRevenue:round(revenue),totalCost:round(rows.reduce((s,x)=>s+x.totalCost,0)),totalProfit:round(profit),weightedProfitMarginPercent:revenue?round(profit/revenue*100):null,profitableBrands:rows.filter(x=>x.profit>0).length,lossMakingBrands:rows.filter(x=>x.profit<0).map(x=>x.brand)};
+}
+default:throw new Error("No verified Virtual Brand catalogue workflow exists for this tool.");
+}}

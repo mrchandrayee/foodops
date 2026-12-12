@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {RefreshCw,CheckCircle2,AlertTriangle,Wallet,CalendarDays} from "lucide-react";
+import {calculateSalesReconciliation} from "@/lib/engines/finance";
 type Tool={name:string};
 const today=()=>new Date().toISOString().slice(0,10);
 const denominations=[500,200,100,50,20,10,5,2,1];
@@ -14,7 +15,7 @@ export default function DailyReconciliationWorkspace({tool}:{tool:Tool}){
  useEffect(()=>{void refresh().catch(e=>setError(e.message))},[refresh]);
  const systemRows=data.salesRows||[];
  const lines=systemRows.map((x:any)=>({...x,key:x.channel+"|"+x.method,actualAmount:actuals[x.channel+"|"+x.method]===undefined?String((data.reconciliations||[]).find((r:any)=>r.channel===x.channel&&r.method===x.method)?.actualAmount??""):actuals[x.channel+"|"+x.method]}));
- const systemTotal=systemRows.reduce((s:number,x:any)=>s+Number(x.systemAmount),0),actualTotal=lines.reduce((s:number,x:any)=>s+(x.actualAmount===""?0:Number(x.actualAmount)),0),variance=actualTotal-systemTotal;
+ const salesReconciliation=calculateSalesReconciliation(lines.map((x:any)=>({channel:x.channel,method:x.method,systemAmount:Number(x.systemAmount),actualAmount:x.actualAmount===""?0:Number(x.actualAmount)}))),systemTotal=salesReconciliation.systemTotal,actualTotal=salesReconciliation.actualTotal,variance=salesReconciliation.netVariance;
  const cashTotal=useMemo(()=>denominations.reduce((s,d)=>s+d*(Number(counts[d])||0),0),[counts]);
  const cashPieces=denominations.reduce((s,d)=>s+(Number(counts[d])||0),0);
  const savedRecs=data.reconciliations||[];

@@ -8,3 +8,15 @@ export function classifyInventoryABC(items:{id:string;name:string;quantity:numbe
 export function calculateStockAging(layers:InventoryLayer[],asOf:string){const today=new Date(asOf+"T00:00:00Z");if(Number.isNaN(today.getTime()))throw new Error("Invalid stock aging date.");return layers.filter(x=>x.remainingQuantity>0).map(x=>{const received=new Date(x.receivedDate+"T00:00:00Z");if(Number.isNaN(received.getTime())||received>today)throw new Error("Batch received date must be valid and not in the future.");const ageDays=Math.floor((today.getTime()-received.getTime())/86400000);return {...x,ageDays,ageBand:ageDays<=7?"0–7 days":ageDays<=30?"8–30 days":ageDays<=60?"31–60 days":ageDays<=90?"61–90 days":"90+ days",stockValue:round(x.remainingQuantity*x.unitCost)};}).sort((a,b)=>b.ageDays-a.ageDays);}
 export function calculateConsumption(movements:{type:string;quantity:number;unitCost:number}[]){const issued=movements.filter(x=>x.type==="issue").reduce((s,x)=>s+x.quantity,0),wasted=movements.filter(x=>x.type==="waste").reduce((s,x)=>s+x.quantity,0),issuedValue=movements.filter(x=>x.type==="issue").reduce((s,x)=>s+x.quantity*x.unitCost,0),wasteValue=movements.filter(x=>x.type==="waste").reduce((s,x)=>s+x.quantity*x.unitCost,0);return {issuedQuantity:round(issued),wastedQuantity:round(wasted),totalConsumed:round(issued+wasted),issuedValue:round(issuedValue),wasteValue:round(wasteValue),totalConsumptionValue:round(issuedValue+wasteValue)};}
 function round(n:number){return Math.round((n+Number.EPSILON)*10000)/10000;}
+
+export type VendorPurchaseLine={vendorName:string;quantity:number;unitCost:number;lineTotal?:number};
+export function calculateVendorPurchaseSummary(rows:VendorPurchaseLine[]){
+ const grouped=new Map<string,{vendorName:string;receiptLines:number;quantity:number;purchaseValue:number}>();
+ for(const row of rows){
+  if(!row.vendorName.trim()||![row.quantity,row.unitCost].every(Number.isFinite)||row.quantity<0||row.unitCost<0)throw new Error("Vendor purchase lines require a vendor and non-negative quantities and costs.");
+  const key=row.vendorName.trim(),old=grouped.get(key)||{vendorName:key,receiptLines:0,quantity:0,purchaseValue:0};
+  grouped.set(key,{vendorName:key,receiptLines:old.receiptLines+1,quantity:old.quantity+row.quantity,purchaseValue:old.purchaseValue+(row.lineTotal??row.quantity*row.unitCost)});
+ }
+ const vendors=[...grouped.values()].map(x=>({...x,quantity:round(x.quantity),purchaseValue:round(x.purchaseValue)})).sort((a,b)=>b.purchaseValue-a.purchaseValue);
+ return {vendorCount:vendors.length,receiptLines:rows.length,totalQuantity:round(vendors.reduce((s,x)=>s+x.quantity,0)),totalPurchaseValue:round(vendors.reduce((s,x)=>s+x.purchaseValue,0)),vendors};
+}

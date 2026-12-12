@@ -4,7 +4,7 @@ const pct=z.number().min(0).max(100);
 const text=z.string().trim().min(1);
 const round=(v:number)=>Math.round((v+Number.EPSILON)*100)/100;
 const base=z.object({eventName:text,clientName:text,eventDate:z.string().min(1),outlet:z.string().trim().default("")}).passthrough();
-export function runCateringTool(name:string,input:unknown){
+export function runCateringTool(name:string,input:unknown):any{
  switch(name){
  case "Catering Inquiry & Quotation Tracker":{
  const d=z.object({inquiries:z.array(z.object({inquiryId:text,inquiryDate:z.string().min(1),client:text,eventDate:z.string().min(1),eventType:text,guests:z.number().int().positive(),quotationValue:money,status:z.enum(["New","Contacted","Quotation Sent","Follow-up","Won","Lost"]),followUpDate:z.string().optional().default(""),salesOwner:text}).strict()).min(1).max(1000)}).strict().parse(input);

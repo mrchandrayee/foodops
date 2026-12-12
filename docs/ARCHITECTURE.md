@@ -31,6 +31,9 @@ foodops/
 
 The root intentionally has no npm package manifest and no Vercel project configuration. Install, build and deploy each app from its own directory.
 
+
+The frontend additionally contains the 29-module/324-tool catalogue, dedicated workspaces, domain engines, the catalogue coverage audit and domain unit tests. The backend also contains data export/import and verification scripts; these do not mean the live SQLite domain APIs have been migrated.
+
 ## Runtime choices
 
 - TypeScript + Node.js for both applications.
@@ -58,6 +61,7 @@ The root intentionally has no npm package manifest and no Vercel project configu
 - Backend domain API migration, production authentication/session migration, and SQLite-to-Neon data migration are incomplete.
 - The frontend Next.js configuration uses Vercel's native build output; it does not force standalone output.
 - The repository-root Vercel config was removed because deployment is configured from each app's root directory.
+- The completion branch maps all 324 catalogue tools across 29 modules to workflows with named test references. Latest CI passed frontend typecheck, route audit, unit tests and production build, plus backend typecheck, tests, build and Vercel configuration validation. This is code-level verification, not full staging acceptance.
 
 ## Deployment model
 

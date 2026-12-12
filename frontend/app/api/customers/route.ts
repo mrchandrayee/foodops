@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {db} from "@/lib/db";
 import "@/lib/customer-db";
 import {getCurrentUser,canAccessArea} from "@/lib/auth";
+import {customerProfileInput,calculateLoyaltyBalance} from "@/lib/engines/customer";
 export const runtime="nodejs";
 const fail=(error:string,status=400)=>NextResponse.json({error},{status});
 const num=(v:unknown)=>Number.isFinite(Number(v))?Number(v):0;
@@ -34,7 +35,7 @@ export async function POST(req:NextRequest){
  const a=str(body.action),d=body.data||{},uid=user.id,id=randomUUID();
  try{
   if(a==="customer"){
-   const name=str(d.fullName),phone=str(d.phone);if(name.length<2||phone.length<7)return fail("Enter a customer name and valid phone number");
+   const profile=customerProfileInput.safeParse({fullName:str(d.fullName),phone:str(d.phone),email:str(d.email),birthday:str(d.birthday),anniversary:str(d.anniversary),preferredChannel:str(d.preferredChannel)||"dine-in",dietaryPreferences:str(d.dietaryPreferences),notes:str(d.notes)});if(!profile.success)return fail(profile.error.issues[0]?.message||"Enter valid customer details");const name=profile.data.fullName,phone=profile.data.phone;
    const count=(db.prepare("SELECT COUNT(*) n FROM crm_customers WHERE user_id=? AND outlet_id=?").get(uid,user.outletId) as any).n+1;
    const code=str(d.customerCode)||"CUST-"+String(count).padStart(4,"0");
    db.prepare("INSERT INTO crm_customers(id,user_id,outlet_id,customer_code,full_name,phone,email,birthday,anniversary,preferred_channel,dietary_preferences,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(id,uid,user.outletId,code,name,phone,str(d.email)||null,str(d.birthday)||null,str(d.anniversary)||null,str(d.preferredChannel)||"dine-in",str(d.dietaryPreferences)||null,str(d.notes)||null);
@@ -58,7 +59,7 @@ export async function POST(req:NextRequest){
   }
   if(a==="loyalty"){
    const customerId=str(d.customerId),points=Math.trunc(num(d.pointsDelta));if(!db.prepare("SELECT id FROM crm_customers WHERE id=? AND user_id=? AND outlet_id=?").get(customerId,uid,user.outletId)||!points||!str(d.reason))return fail("Choose a customer and enter non-zero points with a reason");
-   const balance=(db.prepare("SELECT COALESCE(SUM(points_delta),0) n FROM crm_loyalty_ledger WHERE user_id=? AND outlet_id=? AND customer_id=?").get(uid,user.outletId,customerId) as any).n;if(balance+points<0)return fail("Points redemption exceeds the available balance");
+   const balance=(db.prepare("SELECT COALESCE(SUM(points_delta),0) n FROM crm_loyalty_ledger WHERE user_id=? AND outlet_id=? AND customer_id=?").get(uid,user.outletId,customerId) as any).n;try{calculateLoyaltyBalance(Number(balance),[{pointsDelta:points,reason:str(d.reason)}])}catch{return fail("Points redemption exceeds the available balance")}
    db.prepare("INSERT INTO crm_loyalty_ledger(id,user_id,outlet_id,customer_id,points_delta,reason,reference) VALUES(?,?,?,?,?,?,?)").run(id,uid,user.outletId,customerId,points,str(d.reason),str(d.reference)||null);return NextResponse.json({id},{status:201});
   }
   if(a==="offer"){

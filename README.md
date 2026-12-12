@@ -55,15 +55,21 @@ Configure the backend Vercel project:
 
 Never commit credentials. Pull requests run validation only. A push to `main` deploys both Vercel projects only after both validation jobs pass. GitHub Actions currently installs each app's dependencies with `npm install`; per-app lockfiles and reproducible `npm ci` installation are still required before treating builds as fully reproducible.
 
+## 324-tool implementation status
+
+The completion branch maps all 324 catalogue entries across 29 modules to a module workflow, with named test references. The latest successful CI run verified the frontend typecheck, catalogue audit, unit tests and production build, as well as backend typecheck, tests, build and Vercel configuration validation. See `docs/FOODOPS_COMPLETION_MATRIX.md` and PR #5 for the evidence.
+
+A passing static coverage audit and unit suite are not equivalent to full production acceptance. Tenant/outlet authorization integration tests, external service credentials, real persistence verification and staging acceptance remain required.
+
 ## Important production status
 
-The repository has been separated into `frontend/` and `backend/`, but this is not yet a completed backend migration. Existing domain API routes and authentication still include SQLite dependencies in the frontend. The backend currently provides its initial Vercel health function and Neon/Drizzle foundation; it does not yet replace the complete FoodOps API.
+The repository has been separated into `frontend/` and `backend/`, but this is not yet a completed backend migration. Existing domain API routes and authentication still include SQLite dependencies in the frontend. The backend currently provides its Vercel health function, Neon/Drizzle foundation and initial auth/workspace/records functions; it does not yet replace the complete FoodOps domain API.
 
-Vercel function filesystems are ephemeral. Do not use the existing SQLite database as production persistent storage on Vercel. Do not switch production traffic to the new backend until domain APIs, authentication/session handling, tenant and outlet authorization, PostgreSQL migrations, data reconciliation, backup/restore and end-to-end acceptance tests are complete.
+Vercel function filesystems are ephemeral. Do not use the existing SQLite database as production persistent storage on Vercel. Do not switch production traffic to the new backend until all domain APIs, authentication/session handling, tenant and outlet authorization, PostgreSQL migrations, data import/reconciliation, backup/restore, integration tests and staging acceptance are complete.
 
 ## Validation commands
 
 ```bash
-(cd frontend && npm install && npm run typecheck && npm test && npm run build)
-(cd backend && npm install && npm run typecheck && npm run build)
+(cd frontend && npm install && npm run typecheck && npm run audit:catalog && npm test && npm run build)
+(cd backend && npm install && npm run typecheck && npm test --if-present && npm run build)
 ```

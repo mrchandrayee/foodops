@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {Bike,CheckCircle2,Clock3,Download,MapPin,Plus,RefreshCw,Route,ShieldCheck,Trash2,Truck,Wallet} from "lucide-react";
+import {validateDeliveryPartner,calculatePartnerPerformance,calculateZoneDistance,calculateFulfillmentTimes,calculateDeliveryCost,calculateFuelExpense,calculateDeliveryDelay,checkColdChain,calculatePartnerIncentive,compareDeliveryModels,calculateDeliveryComplaint,optimizeDeliveryRoute} from "@/lib/engines/delivery-logistics";
 type Tool={id:string;moduleId:number;moduleName:string;name:string};
 type Row={id:string;toolId:string;moduleId:number;title:string;payload:Record<string,any>;createdAt:string};
 const names=["Delivery Partner Database","Delivery Partner Performance Tracker","Delivery Radius & Zone Mapper","Order Fulfillment Time Tracker","Delivery Cost Per Order Calculator","Fuel/Vehicle Expense Tracker","Delivery Delay Analysis Sheet","Cold-chain Delivery Compliance","Delivery Partner Incentive Calculator","Third-party vs In-house Comparator","Delivery Complaint Tracker","Route Optimization Planner"];
@@ -39,18 +40,18 @@ export default function DeliveryWorkspace({tool}:{tool:Tool}){
  const routeStops=form.partyNotes.split("\n").map(x=>{const [name,lat,lon]=x.split(",").map(y=>y.trim());return {name,lat:num(lat),lon:num(lon)}}).filter(x=>x.name&&x.lat!==0&&x.lon!==0);
  const routeOrder=(()=>{const pending=[...routeStops],ordered:any[]=[];let lat=num(form.hubLatitude),lon=num(form.hubLongitude);while(pending.length){let best=0,bestDist=Infinity;pending.forEach((p,i)=>{const d=distance(lat,lon,p.lat,p.lon);if(d<bestDist){best=i;bestDist=d;}});const next=pending.splice(best,1)[0];ordered.push({...next,legKm:Number(bestDist.toFixed(2))});lat=next.lat;lon=next.lon;}return ordered;})();
  function build(){const p:any={...form,date:form.date};
-  if(isPartner){p.kind="partner";p.partnerId=form.partnerId||`DP${String(partners.length+1).padStart(4,"0")}`;p.status=form.status;}
-  if(isPerformance){p.kind="performance";p.performanceScore=Number(performanceScore.toFixed(1));p.onTimeRate=Number(onTimeRate.toFixed(1));p.deliveries=num(form.deliveries);p.lateDeliveries=num(form.lateDeliveries);p.rating=num(form.rating);}
-  if(isZone){p.kind="zone-check";p.distanceKm=Number(zoneDistance.toFixed(2));p.withinRadius=inZone;}
-  if(isFulfillment){p.kind="fulfillment";p.acceptToPrep=acceptedMins;p.prepToPickup=prepMins;p.travelTime=travelMins;p.totalMinutes=totalMins;}
-  if(isCost){p.kind="delivery-cost";p.totalCost=deliveryCost;p.costPerOrder=deliveryCost/Math.max(1,num(form.deliveries));}
-  if(isFuel){p.kind="fuel-log";p.distanceKm=fuelDistance;p.efficiencyKmPerLitre=fuelEfficiency;p.fuelSpend=unitCost;p.costPerKm=fuelDistance>0?(unitCost+num(form.maintenanceCost))/fuelDistance:0;}
-  if(isDelay){p.kind="delay";p.delayMinutes=lateMins;p.delayed=lateMins>0;p.delayReason=form.partyNotes;}
-  if(isCold){p.kind="cold-chain";p.compliant=tempOk;p.status=tempOk?"Compliant":"Non-compliant";p.temperatureRange=`${form.minTemperature}–${form.maxTemperature} °C`;}
-  if(isIncentive){p.kind="incentive";p.eligible=incentiveEligible;p.incentiveAmount=incentive;p.completedOrders=num(form.completedOrders);}
-  if(isCompare){p.kind="model-comparison";p.thirdPartyCost=thirdCost;p.inHouseCost=inHouseCost;p.savings=Math.abs(thirdCost-inHouseCost);p.recommended=thirdCost<=inHouseCost?"Third-party":"In-house";}
-  if(isComplaint){p.kind="complaint";p.refundAmount=num(form.refundAmount);p.resolutionMinutes=duration(form.date+"T"+(form.time||"00:00"),form.resolvedAt);p.slaBreached=p.resolutionMinutes>num(form.slaHours)*60;}
-  if(isRoute){p.kind="route-plan";p.optimizedStops=routeOrder;p.estimatedStraightLineKm=Number(routeOrder.reduce((s,x)=>s+x.legKm,0).toFixed(2));}
+  if(isPartner){p.kind="partner";Object.assign(p,validateDeliveryPartner({partnerName:form.partnerName,phone:form.phone,vehicleNumber:form.vehicleNumber,licenceNumber:form.licenceNumber,licenceExpiry:form.licenceExpiry,status:form.status,asOfDate:today()}));p.partnerId=form.partnerId||`DP${String(partners.length+1).padStart(4,"0")}`;p.status=form.status;}
+  if(isPerformance){p.kind="performance";const m=calculatePartnerPerformance(num(form.deliveries),num(form.lateDeliveries),num(form.rating),num(form.accepted),num(form.assigned));Object.assign(p,{performanceScore:m.performanceScore,onTimeRate:m.onTimeRate,acceptanceRate:m.acceptanceRate,deliveries:num(form.deliveries),lateDeliveries:num(form.lateDeliveries),rating:num(form.rating)});}
+  if(isZone){p.kind="zone-check";if(!form.hubLatitude||!form.hubLongitude||!form.latitude||!form.longitude)throw new Error("Enter hub and customer coordinates before checking a delivery zone.");Object.assign(p,calculateZoneDistance(num(form.hubLatitude),num(form.hubLongitude),num(form.latitude),num(form.longitude),num(form.radiusKm)));}
+  if(isFulfillment){p.kind="fulfillment";Object.assign(p,calculateFulfillmentTimes(form.acceptedAt,form.preparedAt,form.pickedAt,form.deliveredAt));}
+  if(isCost){p.kind="delivery-cost";Object.assign(p,calculateDeliveryCost({partnerPayout:num(form.partnerPayout),fuelCost:num(form.fuelCost),packagingCost:num(form.packagingCost),otherCost:num(form.otherCost),completedDeliveries:num(form.deliveries)}));}
+  if(isFuel){p.kind="fuel-log";Object.assign(p,calculateFuelExpense(num(form.odometerStart),num(form.odometerEnd),num(form.litres),num(form.fuelPrice),num(form.maintenanceCost)));}
+  if(isDelay){p.kind="delay";Object.assign(p,calculateDeliveryDelay(form.promisedAt,form.actualAt));p.delayReason=form.partyNotes;}
+  if(isCold){p.kind="cold-chain";Object.assign(p,checkColdChain(num(form.temperatureDispatch),num(form.temperatureArrival),num(form.minTemperature),num(form.maxTemperature),form.sealIntact));p.status=p.compliant?"Compliant":"Non-compliant";p.temperatureRange=`${form.minTemperature}–${form.maxTemperature} °C`;}
+  if(isIncentive){p.kind="incentive";Object.assign(p,calculatePartnerIncentive(num(form.completedOrders),num(form.thresholdOrders),num(form.onTimePercent),num(form.thresholdOnTime),num(form.rating),num(form.thresholdRating),num(form.incentiveRate)));p.completedOrders=num(form.completedOrders);}
+  if(isCompare){p.kind="model-comparison";Object.assign(p,compareDeliveryModels(num(form.monthlyOrders),num(form.thirdPartyPerOrder),num(form.inHouseFixed),num(form.inHouseVariable)));}
+  if(isComplaint){p.kind="complaint";Object.assign(p,calculateDeliveryComplaint(form.date+"T"+(form.time||"00:00"),form.resolvedAt||undefined,num(form.slaHours),num(form.refundAmount)));}
+  if(isRoute){p.kind="route-plan";if(!form.hubLatitude||!form.hubLongitude)throw new Error("Enter hub coordinates before planning the route.");Object.assign(p,optimizeDeliveryRoute(num(form.hubLatitude),num(form.hubLongitude),routeStops));}
   return p;
  }
  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const p=build();const title=form.title||form.partnerName||form.orderId||form.stopName||active;const r=await fetch("/api/records",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId,moduleId:12,title,payload:p})}),d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to save record");setNotice("Delivery record saved.");setForm(blank());await refresh();}catch(e:any){setError(e.message||"Unable to save record");}finally{setBusy(false);}}
