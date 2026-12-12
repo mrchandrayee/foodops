@@ -11,7 +11,7 @@ export function calculatePayroll(d:{monthlySalary:number;workingDays:number;paya
 
 export function allocateAdvanceRecovery(recoveryAmount:number,advances:Array<{id:string;amount:number;recoveredAmount:number}>){
  if(!Number.isFinite(recoveryAmount)||recoveryAmount<0)throw new Error("Advance recovery must be a non-negative amount.");
- const ordered=[...advances].sort((a,b)=>a.id.localeCompare(b.id));
+ const ordered=advances; // Preserve the caller's explicit FIFO order (advance_date, then id).
  const outstanding=ordered.reduce((s,a)=>{if(!Number.isFinite(a.amount)||!Number.isFinite(a.recoveredAmount)||a.amount<0||a.recoveredAmount<0||a.recoveredAmount>a.amount+0.001)throw new Error("Invalid staff advance balance.");return s+a.amount-a.recoveredAmount;},0);
  if(recoveryAmount>outstanding+0.001)throw new Error("Advance recovery exceeds the employee's outstanding advance balance.");
  let remaining=recoveryAmount;
