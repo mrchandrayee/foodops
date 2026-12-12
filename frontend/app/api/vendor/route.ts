@@ -4,6 +4,7 @@ import {z} from "zod";
 import {db} from "@/lib/db";
 import {getCurrentUser,canAccessArea} from "@/lib/auth";
 import {purchaseReturnInput,calculatePurchaseReturnTotal} from "@/lib/engines/procurement";
+import {applyInventoryMovement,stockMovementInput} from "@/lib/engines/inventory";
 export const runtime="nodejs";
 const bad=(m:string,s=400)=>NextResponse.json({error:m},{status:s});
 export async function POST(req:NextRequest){
