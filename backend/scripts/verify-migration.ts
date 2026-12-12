@@ -9,38 +9,53 @@ const source = JSON.parse(await readFile(input, "utf8")) as {
   tables: Record<string, unknown[]>;
   primaryKeys: Record<string, string[]>;
 };
-if (source.format !== "foodops-sqlite-export-v2") throw new Error("Expected a v2 export with primary-key metadata.");
+if (source.format !== "foodops-sqlite-export-v3") throw new Error("Expected a v3 export with column, key and index metadata.");
 const client = new pg.Client({ connectionString: url, application_name: "foodops-migration-verifier" });
 await client.connect();
 try {
-  const differences: { table: string; source: number; staged: number }[] = [];
+  const stagedDifferences: {table:string;source:number;staged:number}[] = [];
+  const typedDifferences: {table:string;source:number;target:number}[] = [];
   for (const [table, rows] of Object.entries(source.tables)) {
-    const result = await client.query(
+    const staged = await client.query(
       "SELECT count(*)::int AS count FROM foodops_legacy_import_rows WHERE source_table=$1", [table],
     );
-    const staged = Number(result.rows[0]?.count ?? 0);
-    if (staged !== rows.length) differences.push({ table, source: rows.length, staged });
+    const stagedCount = Number(staged.rows[0]?.count ?? 0);
+    if (stagedCount !== rows.length) stagedDifferences.push({table,source:rows.length,staged:stagedCount});
+
+    const targetName = `foodops_legacy_${table}`;
+    if (!/^[a-z_][a-z0-9_]*$/.test(targetName) || targetName.length > 63) {
+      typedDifferences.push({table,source:rows.length,target:-1});
+      continue;
+    }
+    try {
+      const typed = await client.query(`SELECT count(*)::int AS count FROM "${targetName}"`);
+      const targetCount = Number(typed.rows[0]?.count ?? 0);
+      if (targetCount !== rows.length) typedDifferences.push({table,source:rows.length,target:targetCount});
+    } catch {
+      typedDifferences.push({table,source:rows.length,target:-1});
+    }
   }
-  const relational: Record<string, { source: number; target: number; matched: boolean }> = {};
-  for (const table of ["users", "organizations", "organization_members", "outlets", "outlet_members", "sessions", "records", "workspace_audit_logs", "workspace_invitations"]) {
-    if (!Object.hasOwn(source.tables, table)) continue;
+  const relational: Record<string,{source:number;target:number;matched:boolean}> = {};
+  for (const table of ["users","organizations","organization_members","outlets","outlet_members","sessions","records","workspace_audit_logs","workspace_invitations"]) {
+    if (!Object.hasOwn(source.tables,table)) continue;
     const target = await client.query(`SELECT count(*)::int AS count FROM "${table}"`);
-    const sourceCount = source.tables[table].length;
-    const targetCount = Number(target.rows[0]?.count ?? 0);
-    relational[table] = { source: sourceCount, target: targetCount, matched: sourceCount === targetCount };
+    const sourceCount=source.tables[table].length,targetCount=Number(target.rows[0]?.count??0);
+    relational[table]={source:sourceCount,target:targetCount,matched:sourceCount===targetCount};
   }
-  const relationalDifferences = Object.entries(relational).filter(([, value]) => !value.matched);
-  const report = {
-    sourceTables: Object.keys(source.tables).length,
-    stagedMatched: Object.keys(source.tables).length - differences.length,
-    stagedDifferences: differences,
-    relationalCore: relational,
+  const relationalDifferences=Object.entries(relational).filter(([,value])=>!value.matched);
+  const report={
+    sourceTables:Object.keys(source.tables).length,
+    stagedMatched:Object.keys(source.tables).length-stagedDifferences.length,
+    stagedDifferences,
+    typedTablesMatched:Object.keys(source.tables).length-typedDifferences.length,
+    typedDifferences,
+    relationalCore:relational,
     relationalDifferences,
-    verified: differences.length === 0 && relationalDifferences.length === 0,
-    scope: "Exact staged row counts plus selected core relational row counts. This does not replace foreign-key, tenant ownership, financial-total or application-level reconciliation.",
+    verified:stagedDifferences.length===0&&typedDifferences.length===0&&relationalDifferences.length===0,
+    scope:"Exact JSONB and typed-shadow row counts plus selected normalized-core counts. Still run foreign-key/tenant ownership and financial-total reconciliation, application integration tests and cutover rehearsal.",
   };
-  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-  if (!report.verified) process.exitCode = 1;
+  process.stdout.write(JSON.stringify(report,null,2)+"\n");
+  if(!report.verified)process.exitCode=1;
 } finally {
   await client.end();
 }
