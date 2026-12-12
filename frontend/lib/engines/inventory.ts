@@ -40,3 +40,9 @@ export function inventoryValuation(quantity:number, averageCost:number) {
   return { quantity: round(quantity), averageCost: round(averageCost), stockValue: round(quantity*averageCost) };
 }
 function round(n:number){return Math.round((n+Number.EPSILON)*10000)/10000;}
+
+export function filterInventoryByCategory<T extends {category:string}>(items:T[],categoryFilter:string|null){
+ if(!categoryFilter)return items;
+ const target=categoryFilter.trim().toLowerCase();
+ return items.filter(item=>item.category.toLowerCase().includes(target));
+}
