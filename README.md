@@ -4,64 +4,70 @@ FoodOps is a two-application TypeScript monorepo. The root npm manifest is inten
 
 ## Repository layout
 
-- `frontend/`: Next.js App Router, React UI, catalogue workspaces, domain engines and current legacy API routes.
+- `frontend/`: Next.js App Router application, React UI, legacy API routes and existing business tools.
 - `backend/`: Node.js + TypeScript Vercel Functions, Neon PostgreSQL and Drizzle foundation.
 - `.github/workflows/ci.yml`: independent frontend/backend validation and gated Vercel deployments.
-- `docs/`: architecture, 324-tool completion matrix and migration guidance.
+- `docs/`: architecture and migration guidance.
 
 ## Local development
 
 Use Node.js 22 or newer and npm. Install and run each app in a separate terminal:
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend
+npm install
+npm run dev
 ```
 
 ```bash
-cd backend && npm install && npm run dev
+cd backend
+npm install
+npm run dev
 ```
 
-Frontend runs on port 3000; the local backend server listens on port 4000.
+The frontend runs on port 3000 and the local backend server runs on port 4000. The backend's Vercel Function entry points are under `backend/api/`.
 
-## Vercel deployment
+## Vercel deployment (two projects)
 
-Connect the same GitHub repository to two separate Vercel projects:
+Connect the same GitHub repository to two separate Vercel projects. Set the root directory separately for each project:
 
-1. **FoodOps Frontend** — Root Directory `frontend`; Framework Preset Next.js; Production Branch `main`.
-2. **FoodOps API** — Root Directory `backend`; Framework Preset Other; Production Branch `main`.
+1. **FoodOps Frontend** — Root Directory: `frontend`; Framework Preset: Next.js; Production Branch: `main`.
+2. **FoodOps API** — Root Directory: `backend`; Framework Preset: Other; Production Branch: `main`.
 
-Do not set the repository root as either project's root. The conflicting root-level Vercel config is intentionally absent. Configure each Vercel project independently.
+Do not set the repository root as either project's root. The conflicting root-level `vercel.json` has been removed. Keep each project's build/install settings scoped to its own application.
 
-For GitHub Actions production deployment, configure:
+For GitHub Actions production deployment, configure these repository or production-environment secrets:
 - `VERCEL_TOKEN`
 - `VERCEL_ORG_ID`
 - `VERCEL_FRONTEND_PROJECT_ID`
 - `VERCEL_BACKEND_PROJECT_ID`
 
-Frontend environment:
+Configure the frontend Vercel project:
 - `NEXT_PUBLIC_API_BASE_URL`: backend production origin.
 - `SESSION_SECRET`: random secret of at least 32 characters while legacy frontend authentication remains active.
-- `DATABASE_PATH`: local development only; Vercel function filesystems are not durable storage.
+- `DATABASE_PATH`: local development only; do not rely on Vercel's function filesystem for persistent data.
 
-Backend environment:
+Configure the backend Vercel project:
 - `DATABASE_URL`: Neon pooled PostgreSQL connection string.
 - `SESSION_SECRET`: random secret of at least 32 characters.
 - `FRONTEND_ORIGIN`: exact frontend production origin.
 - `ALLOW_SIGNUPS`: explicit signup policy.
 
-Never commit credentials. Pull requests and feature branches validate but do not deploy. Pushes to `main` deploy both apps only after both validation jobs pass. CI currently installs each app with `npm install`; per-app lockfiles and `npm ci` remain a reproducibility task.
+Never commit credentials. Pull requests run validation only. A push to `main` deploys both Vercel projects only after both validation jobs pass. GitHub Actions currently installs each app's dependencies with `npm install`; per-app lockfiles and reproducible `npm ci` installation are still required before treating builds as fully reproducible.
 
 ## 324-tool implementation status
 
-The current completion branch maps all 324 catalogue entries across 29 modules to a module workflow, with named test references. Latest recorded successful validation: 430 frontend unit tests passed, frontend typecheck and production build passed, backend typecheck/tests/build passed. See `docs/FOODOPS_COMPLETION_MATRIX.md` and the current PR checks for evidence.
+The completion branch maps all 324 catalogue entries across 29 modules to a module workflow, with named test references. The latest successful CI run verified the frontend typecheck, catalogue audit, unit tests and production build, as well as backend typecheck, tests, build and Vercel configuration validation. See `docs/FOODOPS_COMPLETION_MATRIX.md` and PR #5 for the evidence.
 
-A passing static coverage audit and unit suite are not equivalent to full production acceptance. End-to-end workflows, tenant/outlet authorization integration tests, data persistence verification, and staging acceptance remain required.
+A passing static coverage audit and unit suite are not equivalent to full production acceptance. Tenant/outlet authorization integration tests, external service credentials, real persistence verification and staging acceptance remain required.
 
-## Production migration warning
+## Important production status
 
-Existing frontend domain API routes and authentication still depend on SQLite. The backend contains the Neon/Drizzle foundation and initial auth/workspace/records functions, but all domain APIs have not yet been migrated. Do not use SQLite as durable production storage on Vercel. Do not switch production traffic until PostgreSQL migrations, data import/reconciliation, backup/restore, tenant isolation and end-to-end acceptance pass.
+The repository has been separated into `frontend/` and `backend/`, but this is not yet a completed backend migration. Existing domain API routes and authentication still include SQLite dependencies in the frontend. The backend currently provides its Vercel health function, Neon/Drizzle foundation and initial auth/workspace/records functions; it does not yet replace the complete FoodOps domain API.
 
-## Validation
+Vercel function filesystems are ephemeral. Do not use the existing SQLite database as production persistent storage on Vercel. Do not switch production traffic to the new backend until all domain APIs, authentication/session handling, tenant and outlet authorization, PostgreSQL migrations, data import/reconciliation, backup/restore, integration tests and staging acceptance are complete.
+
+## Validation commands
 
 ```bash
 (cd frontend && npm install && npm run typecheck && npm run audit:catalog && npm test && npm run build)
