@@ -103,7 +103,7 @@ export function runOwnerCatalogTool(name:string,input:unknown):any{
  case "Exception & Alert Center":{
   const d=z.object({metrics:list(z.object({metric:label,value:z.number(),threshold:z.number(),direction:z.enum(["above","below"]),severity:z.enum(["Info","Warning","Critical"]),owner:z.string().default(""),period:z.string().default("")}).strict())}).strict().parse(input);
   const alerts=d.metrics.filter(x=>x.direction==="above"?x.value>x.threshold:x.value<x.threshold).map(x=>({...x,variance:round(x.value-x.threshold),status:"Triggered"}));
-  return {metricsReviewed:d.metrics.length,alerts:alerts.length,criticalAlerts:alerts.filter(x=>x.severity==="Critical").length,warningAlerts:alerts.filter(x=>x.severity==="Warning").length,alerts};
+  return {metricsReviewed:d.metrics.length,alertCount:alerts.length,criticalAlerts:alerts.filter(x=>x.severity==="Critical").length,warningAlerts:alerts.filter(x=>x.severity==="Warning").length,alerts};
  }
  case "Weekly Owner Report":{
   const d=z.object({days:list(z.object({date:label,revenue:money,orders:money,covers:money,foodCost:money,laborCost:money}).strict())}).strict().parse(input);
