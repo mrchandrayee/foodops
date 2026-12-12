@@ -1,79 +1,56 @@
 # IAPFSAI FoodOps
 
-FoodOps is maintained as a single Git repository with two independently deployable applications.
+FoodOps is a two-application monorepo. The repository root contains no npm manifest; each deployable application owns its dependencies and lockfile.
 
-## Repository layout
+## Structure
 
-```text
-foodops/
-├── frontend/                 # Next.js 16 App Router application
-│   ├── app/                  # UI routes and (temporarily) legacy API handlers
-│   ├── data/                 # Existing catalogue and domain data
-│   ├── lib/                  # Existing application helpers
-│   ├── tests/                # Frontend/domain tests
-│   └── package.json
-├── backend/                  # TypeScript Node.js API for Vercel Functions
-│   ├── api/                  # Vercel Node.js Functions (public /api/* endpoints)
-│   ├── src/                  # API/domain, database and shared server modules
-│   ├── drizzle/              # Database migration metadata and migrations
-│   └── package.json
-├── docs/                     # Architecture and migration notes
-├── .github/workflows/        # CI
-└── package.json              # npm workspaces and root scripts
-```
-
-## Stack
-
-- Frontend: Next.js 16, React 19, TypeScript.
-- Backend: Node.js, TypeScript, Vercel Node.js Functions.
-- Database target: PostgreSQL on Neon, using Drizzle ORM and Neon's serverless driver.
-- Hosting target: separate Vercel projects for the frontend and API, from this same repository.
+- `frontend/`: Next.js 16 + React 19 application (Vercel project root: `frontend`).
+- `backend/`: TypeScript Vercel Node.js Functions and Neon/PostgreSQL services (Vercel project root: `backend`).
+- `.github/workflows/ci.yml`: independent frontend/backend CI and gated production deployment.
 
 ## Local development
 
 Use Node.js 22+ and npm.
 
-Install dependencies from the repository root:
-
 ```bash
-npm install
+cd frontend && npm ci && npm run dev
+# separate terminal
+cd backend && npm ci && npm run dev
 ```
 
-Run each application in a separate terminal:
+## Vercel setup (two projects required)
+
+Connect this same GitHub repository to two Vercel projects:
+
+1. **FoodOps Frontend**: Root Directory = `frontend`; Framework = Next.js; Production Branch = `main`.
+2. **FoodOps API**: Root Directory = `backend`; Framework = Other; Production Branch = `main`.
+
+Enable each project for Git deployments. For CI-driven deployment also configure GitHub Actions secrets:
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_FRONTEND_PROJECT_ID`
+- `VERCEL_BACKEND_PROJECT_ID`
+
+Frontend environment (Vercel frontend project):
+- `NEXT_PUBLIC_API_BASE_URL` = API project's production origin.
+- `SESSION_SECRET` only while legacy SQLite auth remains in the frontend; use the same randomly generated value across services during auth transition.
+- `DATABASE_PATH` is not a suitable persistent Vercel production database. Move all legacy SQLite consumers to PostgreSQL before production cutover.
+
+Backend environment (Vercel API project):
+- `DATABASE_URL` = Neon pooled PostgreSQL connection string.
+- `SESSION_SECRET` = at least 32 random characters; match frontend during the transition.
+- `FRONTEND_ORIGIN` = exact frontend production origin.
+- `ALLOW_SIGNUPS` = explicit true/false policy.
+
+Set environment variables in Vercel Dashboard, never commit secrets. Configure both projects to deploy from `main`. GitHub Actions validates both apps first, then deploys each project only on successful pushes to `main`.
+
+## Current migration warning
+
+This wiring establishes independently installable/buildable apps and gated deployments; it does not automatically migrate SQLite data or make every business route PostgreSQL-backed. The legacy frontend still contains SQLite-backed routes/auth. Do not direct live traffic to a backend cutover until all operational domains have been migrated, Neon staging reconciliation and rollback have passed. Vercel functions are stateless: local SQLite files are not durable shared production storage.
+
+## Commands
 
 ```bash
-npm run dev:frontend
-npm run dev:backend
+(cd frontend && npm ci && npm run typecheck && npm test && npm run build)
+(cd backend && npm ci && npm run typecheck && npm test && npm run build)
 ```
-
-Useful validation commands:
-
-```bash
-npm run typecheck
-npm run test
-npm run build
-```
-
-Copy `frontend/.env.example` to `frontend/.env.local` and `backend/.env.example` to `backend/.env`, then set real local values. Never commit secrets.
-
-## Vercel project layout
-
-Create two Vercel projects connected to this repository:
-
-1. **FoodOps Frontend** — Root Directory: `frontend`; Framework Preset: Next.js.
-2. **FoodOps API** — Root Directory: `backend`; Node.js Functions are defined under `backend/api`.
-
-Set `NEXT_PUBLIC_API_BASE_URL` in the frontend project to the deployed API origin. Set `DATABASE_URL`, `SESSION_SECRET`, `ALLOW_SIGNUPS`, and `FRONTEND_ORIGIN` in the backend project. Configure the Neon pooled connection string for runtime queries. Run Drizzle migrations as a release/deployment step, never from a request handler.
-
-## Important: migration status
-
-The folder split and deployable project scaffolding are in place, but the application is **not yet fully migrated to a production backend**:
-
-- The frontend still contains 13 legacy business API route handlers.
-- Those handlers currently depend on the existing SQLite-backed implementation.
-- The backend currently has its health function and initial Drizzle/Neon foundation; domain APIs, auth/session flows and tenant-scoped repositories still need to be migrated.
-- The SQLite data export/import and reconciliation process has not been completed.
-
-Do not point production traffic at the new API or treat the Neon schema as live until the domain API migration, database migration, authentication/security checks and end-to-end tests have passed. The existing FoodOps workflows must be preserved during that migration.
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the target boundaries and [docs/MIGRATION_PLAN.md](docs/MIGRATION_PLAN.md) for the migration order.
