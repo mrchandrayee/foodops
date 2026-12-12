@@ -2,71 +2,81 @@
 
 ## Goal
 
-Keep one repository and two clear application boundaries. The frontend owns presentation and browser-facing experience. The backend owns authentication, authorization, business operations, persistence and integrations.
+One Git repository with two independently installable applications. The frontend owns presentation and browser interaction. The backend owns authentication, authorization, business operations, persistence and integrations.
 
-## Target repository structure
+## Repository boundaries
 
 ```text
 foodops/
 ├── frontend/
-│   ├── app/                  # Next.js routes, layouts and UI
-│   ├── components/           # Reusable UI components
-│   ├── features/             # Feature-oriented screens and client state
-│   ├── lib/api/              # Typed API client; no database access
-│   ├── public/
-│   ├── tests/
-│   └── package.json
+│   ├── app/                  # Next.js routes, workspaces and current legacy API routes
+│   ├── data/                 # 29-module / 324-tool catalogue
+│   ├── lib/engines/          # Domain calculation and workflow engines
+│   ├── lib/                  # Auth, persistence adapters and utilities
+│   ├── scripts/              # Catalogue coverage audit
+│   ├── tests/                # Domain unit tests
+│   ├── package.json
+│   └── next.config.ts
 ├── backend/
 │   ├── api/                  # Vercel Node.js Function entry points
+│   ├── scripts/              # SQLite export, PostgreSQL import and verification
 │   ├── src/
-│   │   ├── modules/          # Domain modules (inventory, POS, procurement...)
-│   │   ├── services/         # Business workflows and calculations
-│   │   ├── repositories/     # Drizzle persistence boundary
-│   │   ├── db/               # Neon client and schema
-│   │   ├── auth/             # Sessions, permissions and tenant context
-│   │   └── lib/
-│   ├── drizzle/              # Versioned SQL migrations
+│   │   ├── auth/              # Session and identity services
+│   │   ├── db/                # Neon client and Drizzle schema
+│   │   ├── lib/               # Environment and HTTP helpers
+│   │   └── routes/             # Backend route handlers
+│   ├── drizzle/               # Versioned SQL migrations
 │   └── package.json
-├── docs/
-└── package.json
+├── .github/workflows/        # Independent CI and gated Vercel deployment
+└── docs/
 ```
 
-This is the target organization; existing files should be moved/refactored in small verified batches, not relocated mechanically.
+There is intentionally no root npm package manifest and no root Vercel configuration. Vercel projects are rooted in their respective app directories.
 
 ## Runtime choices
 
-- TypeScript + Node.js for both applications to share types and reduce operational complexity.
-- Next.js App Router for the frontend.
-- Vercel Node.js Functions for API endpoints; keep handlers stateless and request-scoped.
-- Neon PostgreSQL with the pooled connection string and Drizzle ORM for production persistence.
-- Keep long-running jobs, scheduled work and external integrations out of request lifecycle when they exceed serverless execution limits; introduce a durable queue/worker only when the workload requires it.
+- TypeScript + Node.js for both applications.
+- Next.js App Router for frontend.
+- Vercel Node.js Functions for backend HTTP endpoints. Handlers must be stateless and request-scoped.
+- Neon PostgreSQL with Drizzle ORM for production persistence; use the pooled connection string for serverless traffic.
+- Run migrations as a controlled release step, never during a Vercel request.
+- Move long-running jobs and scheduled work outside the request lifecycle when they exceed serverless execution limits.
 
 ## Ownership rules
 
 1. Frontend must not import backend database modules or access PostgreSQL directly.
-2. Frontend calls the backend through a typed HTTP client.
-3. Backend validates every input at the boundary (Zod), derives tenant/workspace identity from the authenticated session, and enforces authorization in services.
-4. Repositories own database reads/writes. Business rules stay in domain services, not UI components or route handlers.
-5. All tenant-owned records must be scoped by tenant/workspace and outlet where applicable.
-6. Migrations are versioned and run as a controlled release step, never during a Vercel request.
-7. Health endpoints must not expose secrets or sensitive database details.
+2. Frontend calls backend through a typed HTTP client.
+3. Backend validates all request inputs at the boundary, derives tenant/workspace/outlet identity from the authenticated session, and enforces authorization in services.
+4. Repositories own database reads and writes. Business rules remain in domain services, not route handlers or UI components.
+5. All tenant-owned records are scoped by organization/workspace and outlet where applicable.
+6. Never treat Vercel function-local SQLite files as durable or shared production storage.
+7. Health endpoints must not expose credentials or sensitive database details.
 
-## Current state on main
+## Current implementation status
 
-- `frontend/` contains the existing Next.js application and 13 legacy API route handlers.
-- The legacy routes still use the SQLite-backed implementation. SQLite is not an acceptable persistent production database on Vercel's ephemeral function filesystem.
-- `backend/` contains a Vercel health function, a local Node development server, and the initial Neon/Drizzle schema/client.
-- Domain API migration, production auth/session migration, and SQLite-to-Neon data migration are incomplete.
+- Frontend contains the Next.js application, 29 module workspaces, domain engines and legacy API routes.
+- The completion branch has 324 catalogue entries mapped to module workflows and named test references. Its latest recorded successful CI run reports 430 passing frontend unit tests, a passing frontend typecheck/build, and passing backend typecheck/tests/build. This is implementation evidence, not end-to-end release acceptance.
+- Existing frontend API routes and authentication still depend on SQLite.
+- Backend contains Vercel auth, workspace and records functions, a Neon/Drizzle schema, a SQLite export/import/verification path, and a local Node server.
+- The migration importer stages legacy source rows into typed shadow tables and JSONB payloads; this does not mean all domain data has been normalized or all legacy API routes have been migrated.
+- Backend domain API cutover, production session cutover, staging import/reconciliation and backup/restore rehearsal remain incomplete.
 
 ## Deployment model
 
-Use two Vercel projects connected to the same repository: one with root directory `frontend`, one with root directory `backend`. Keep environment variables scoped to the project that needs them. Verify Vercel workspace installation/build settings against the root npm workspaces before production deployment.
+Create two Vercel projects connected to the same repository:
+
+1. Frontend project: Root Directory `frontend`, Framework Preset Next.js.
+2. Backend project: Root Directory `backend`, Framework Preset Other (Node.js Functions).
+
+Both use `main` as the production branch. Keep environment variables scoped to the project that needs them. GitHub Actions validates both applications and deploys each project only after both validation jobs pass on a push to `main`. Configure the Vercel token, organization ID and each project ID as GitHub Actions secrets.
 
 ## Production release gates
 
-- Frontend and backend install/build/typecheck pass independently and in CI.
-- Every migrated API has input validation, auth, authorization, tenant isolation, consistent errors and integration tests.
+- Commit an independent lockfile for each application and use `npm ci` in CI.
+- Every migrated API has input validation, authentication, authorization, tenant/outlet isolation, consistent errors and integration tests.
 - Neon migrations apply cleanly to a fresh database and an existing staging database.
-- Existing SQLite data has been exported, imported, reconciled and backed up.
-- CORS, cookie settings, CSRF protections where cookie auth is used, rate limiting and audit logging are tested.
-- Smoke tests cover login, workspace switching, inventory, procurement, menu costing, POS and all enabled workflows.
+- SQLite data is exported, imported, reconciled and backed up; verify IDs, row counts, inventory movements, financial balances and GST totals.
+- Test backup and restore from the exact staged data.
+- Verify CORS, secure cookie settings, CSRF protections where cookie auth is used, rate limits and audit logs.
+- End-to-end tests cover login, workspace/outlet switching, all 324 tool workflows, persistence, exports and role restrictions.
+- Production traffic is switched only after staging acceptance and a tested rollback/restore procedure.
