@@ -14,6 +14,7 @@ import { calculateDeliveryPerformance, calculateOrderAcceptance, calculateCancel
 import {runWasteTool} from "@/lib/engines/waste-sustainability";
 import {runFoodSafetyCatalogTool} from "@/lib/engines/food-safety";
 import {runFinanceCatalogTool} from "@/lib/engines/finance-catalog";
+import {runStaffCatalogTool} from "@/lib/engines/staff-catalog";
 import {runMarketingTool} from "@/lib/engines/marketing-promotions";
 import {calculateCompetitorPricing,calculatePortionControl,calculateMenuMatrix,calculatePopularity,calculateSeasonal,calculateReengineering,compareSubstitution,scaleStandardRecipe,rankMenuItems,projectDishLaunch} from "@/lib/engines/menu-engineering";
 
@@ -207,6 +208,19 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Shift Roster":
+    case "Overtime Calculator":
+    case "Leave Register":
+    case "Payroll Summary":
+    case "Role & Responsibility Matrix":
+    case "Staff Performance Review":
+    case "Training Tracker":
+    case "Tip Distribution":
+    case "New Hire Checklist":
+    case "Exit Checklist":
+    case "Staff Cost % Dashboard":
+    case "Weekly Off Planner":
+    case "Incentive Calculator": return runStaffCatalogTool(toolName,input);
     case "Monthly P&L Statement":
     case "Quarterly P&L Statement":
     case "Break-even Analysis Calculator":
