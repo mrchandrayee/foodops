@@ -6,15 +6,15 @@ const positive=z.number().positive();
 const round=(n:number)=>Math.round((n+Number.EPSILON)*100)/100;
 const dated=z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/,"Use YYYY-MM-DD dates.");
 
-export function runWasteTool(name:string,input:unknown){
+export function runWasteTool(name:string,input:unknown):any{
  switch(name){
   case "Waste Register":{
    const d=z.object({entries:z.array(z.object({date:dated,item:text,category:z.enum(["Food","Packaging","Oil","General","Other"]),quantity:positive,unit:z.enum(["kg","g","litre","unit"]),unitCost:nonnegative,disposalMethod:z.enum(["Compost","Recycle","Donation","Authorized disposal","Landfill","Other"])}).strict()).min(1).max(1000)}).strict().parse(input);
    const entries=d.entries.map(x=>({...x,cost:round(x.quantity*x.unitCost),estimatedValue:round(x.quantity*x.unitCost)}));
    const totalCost=round(entries.reduce((s,x)=>s+x.estimatedValue,0));
-   const categoryTotals=new Map<string,{quantity:number;cost:number}>(),methodTotals=new Map<string,number>();
-   for(const row of entries){const old=categoryTotals.get(row.category)||{quantity:0,cost:0};categoryTotals.set(row.category,{quantity:old.quantity+row.quantity,cost:old.cost+row.estimatedValue});methodTotals.set(row.disposalMethod,(methodTotals.get(row.disposalMethod)||0)+row.quantity)}
-   return {entryCount:entries.length,totalQuantity:round(entries.reduce((s,x)=>s+x.quantity,0)),totalWasteCost:totalCost,byCategory:[...categoryTotals].map(([category,v])=>({category,quantity:round(v.quantity),cost:round(v.cost)})),byDisposalMethod:[...methodTotals].map(([method,quantity])=>({method,quantity:round(quantity)})),entries};
+   const categoryTotals=new Map<string,{quantity:number;cost:number;unit:string}>(),methodTotals=new Map<string,{quantity:number;unit:string}>();
+   for(const row of entries){const categoryKey=row.category+"|"+row.unit,old=categoryTotals.get(categoryKey)||{quantity:0,cost:0,unit:row.unit};categoryTotals.set(categoryKey,{quantity:old.quantity+row.quantity,cost:old.cost+row.estimatedValue,unit:row.unit});const methodKey=row.disposalMethod+"|"+row.unit,methodOld=methodTotals.get(methodKey)||{quantity:0,unit:row.unit};methodTotals.set(methodKey,{quantity:methodOld.quantity+row.quantity,unit:row.unit})}
+   return {entryCount:entries.length,totalWasteCost:totalCost,byCategory:[...categoryTotals].map(([key,v])=>({category:key.split("|")[0],quantity:round(v.quantity),unit:v.unit,cost:round(v.cost)})),byDisposalMethod:[...methodTotals].map(([key,v])=>({method:key.split("|")[0],quantity:round(v.quantity),unit:v.unit})),entries};
   }
   case "Food Waste Cost Calculator":{
    const d=z.object({periodStart:dated,periodEnd:dated,openingFoodStockValue:nonnegative,purchasesValue:nonnegative,closingFoodStockValue:nonnegative,edibleSalesValue:nonnegative,wasteKg:nonnegative,averageCostPerKg:nonnegative}).strict().parse(input);
