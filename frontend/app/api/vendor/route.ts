@@ -13,6 +13,37 @@ export async function POST(req:NextRequest){
  const own=(table:string,key:string)=>db.prepare("SELECT id FROM "+table+" WHERE id=? AND user_id=? AND outlet_id=?").get(key,u.id,u.outletId);
  const add=(table:string,cols:string[],vals:any[])=>{const x=id();db.prepare("INSERT INTO "+table+"(id,user_id,outlet_id,"+cols.join(",")+") VALUES(?,?,?,"+cols.map(()=>"?").join(",")+")") .run(x,u.id,u.outletId,...vals);return x;};
  const supplier=z.string().uuid(),date=z.string().date();
+ if(a==="return"){
+  const p=z.object({supplierId:supplier,poId:z.string().uuid().optional(),returnNumber:z.string().trim().min(1).max(80),returnDate:date,reason:z.enum(["Damaged","Expired","Incorrect item","Quality rejection","Excess supply","Other"]),notes:z.string().max(1000).optional(),lines:z.array(z.object({itemId:z.string().uuid(),quantity:z.number().positive(),unitCost:z.number().nonnegative().optional(),batchCode:z.string().max(80).optional()}).strict()).min(1).max(200)}).safeParse(d);
+  if(!p.success)return bad(p.error.issues[0].message);const x=p.data;
+  if(!own("suppliers",x.supplierId))return bad("Vendor not found",404);
+  if(x.poId){const po=db.prepare("SELECT id,supplier_id FROM purchase_orders WHERE id=? AND user_id=? AND outlet_id=?").get(x.poId,u.id,u.outletId) as any;if(!po||po.supplier_id!==x.supplierId)return bad("Purchase order does not belong to the selected vendor",404);}
+  const rid=id();
+  try{
+   const result=db.transaction(()=>{
+    const prepared=x.lines.map(line=>{const item=db.prepare("SELECT id,current_quantity,average_unit_cost FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(line.itemId,u.id,u.outletId) as any;if(!item)throw Error("Inventory item not found in this outlet.");if(line.quantity>item.current_quantity+1e-8)throw Error("Return quantity exceeds available stock for item "+line.itemId+".");return {line,item,unitCost:line.unitCost??item.average_unit_cost};});
+    const expectedCredit=prepared.reduce((sum,row)=>sum+row.line.quantity*row.unitCost,0);
+    db.prepare("INSERT INTO purchase_returns(id,user_id,outlet_id,supplier_id,po_id,return_number,return_date,status,reason,credit_amount,notes) VALUES(?,?,?,?,?,?,?,'open',?,?,?)").run(rid,u.id,u.outletId,x.supplierId,x.poId??null,x.returnNumber,x.returnDate,x.reason,expectedCredit,x.notes??null);
+    for(const {line,item,unitCost} of prepared){
+     const movement=stockMovementInput.parse({itemId:line.itemId,type:"issue",quantity:line.quantity,unitCost,reference:x.returnNumber,notes:"Vendor return: "+x.reason});
+     const next=applyInventoryMovement(item.current_quantity,item.average_unit_cost,movement);
+     db.prepare("UPDATE inventory_items SET current_quantity=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND outlet_id=?").run(next.nextQty,line.itemId,u.id,u.outletId);
+     db.prepare("INSERT INTO inventory_movements(id,user_id,outlet_id,item_id,movement_type,quantity,unit_cost,quantity_after,value,reference,batch_code,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").run(id(),u.id,u.outletId,line.itemId,"issue",line.quantity,unitCost,next.nextQty,next.movementValue,x.returnNumber,line.batchCode??null,"Vendor return: "+x.reason);
+     db.prepare("INSERT INTO purchase_return_lines(id,return_id,item_id,quantity,unit_cost,line_total) VALUES(?,?,?,?,?,?)").run(id(),rid,line.itemId,line.quantity,unitCost,line.quantity*unitCost);
+     let remaining=line.quantity;
+     const batches=db.prepare("SELECT id,remaining_quantity FROM inventory_batches WHERE item_id=? AND user_id=? AND outlet_id=? AND remaining_quantity>0 ORDER BY CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END,expiry_date,received_date").all(line.itemId,u.id,u.outletId) as Array<{id:string;remaining_quantity:number}>;
+     for(const batch of batches){if(remaining<=1e-8)break;const used=Math.min(remaining,batch.remaining_quantity);db.prepare("UPDATE inventory_batches SET remaining_quantity=remaining_quantity-? WHERE id=? AND user_id=? AND outlet_id=?").run(used,batch.id,u.id,u.outletId);remaining-=used;}
+    }
+    return {id:rid,expectedCredit:Math.round(expectedCredit*100)/100,lineCount:prepared.length,status:"open"};
+   })();
+   return NextResponse.json(result,{status:201});
+  }catch(e){return bad(e instanceof Error?e.message:"Could not post vendor return",409)}
+ }
+ if(a==="return-credit"){
+  const returnId=String(body.id||""),amount=Number(d.creditAmount);
+  if(!own("purchase_returns",returnId)||!Number.isFinite(amount)||amount<0)return bad("Invalid vendor return credit");
+  try{const result=db.transaction(()=>{const row=db.prepare("SELECT credit_amount,status FROM purchase_returns WHERE id=? AND user_id=? AND outlet_id=?").get(returnId,u.id,u.outletId) as any;if(row.status==="rejected"||row.status==="credited")throw Error("Return is already closed.");if(amount>row.credit_amount+0.01)throw Error("Confirmed credit cannot exceed the expected return value.");const status=amount>=row.credit_amount-0.01?"credited":"part_credited";db.prepare("UPDATE purchase_returns SET credit_amount=?,status=? WHERE id=? AND user_id=? AND outlet_id=?").run(amount,status,returnId,u.id,u.outletId);return {status,creditAmount:amount,outstandingCredit:Math.max(0,row.credit_amount-amount)};})();return NextResponse.json(result)}catch(e){return bad(e instanceof Error?e.message:"Could not record vendor credit",409)}
+ }
  if(a==="quote"){
   const p=z.object({supplierId:supplier,itemId:z.string().uuid(),quoteDate:date,validUntil:date.optional(),unitPrice:z.number().nonnegative(),minimumOrderQty:z.number().positive().default(1),deliveryDays:z.number().nonnegative().default(0),qualityScore:z.number().min(0).max(5).default(3),paymentTermsDays:z.number().int().min(0).max(365).default(0),freightCost:z.number().nonnegative().default(0),notes:z.string().max(500).optional()}).safeParse(d);
   if(!p.success)return bad(p.error.issues[0].message);const x=p.data;if(!own("suppliers",x.supplierId)||!db.prepare("SELECT id FROM inventory_items WHERE id=? AND user_id=? AND outlet_id=?").get(x.itemId,u.id,u.outletId))return bad("Vendor/item not found",404);
