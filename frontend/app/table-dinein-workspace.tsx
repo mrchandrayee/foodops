@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {Armchair,CheckCircle2,Clock3,Download,LayoutGrid,Plus,RefreshCw,Trash2,Users,Wallet} from "lucide-react";
+import {calculateTableLayout,calculateTableTurnover,calculateReservation,calculateOccupancy,calculateDiningDuration,calculateWaitlist,calculateEventBooking,calculateTableRevenue,calculateServerSection,calculateComp,calculateBillSplit,validateGuestPreference} from "@/lib/engines/table-dinein";
 type Tool={id:string;moduleId:number;moduleName:string;name:string};
 type Row={id:string;toolId:string;moduleId:number;title:string;payload:Record<string,any>;createdAt:string};
 const names=["Table Layout & Seating Chart","Table Turnover Rate Tracker","Reservation Management Sheet","Peak Hour Occupancy Analysis","Average Dining Time Tracker","Waitlist Management Sheet","Special Event/Party Booking Tracker","Table-wise Revenue Tracker","Server Section Assignment Sheet","Complimentary/Comp Tracker","Bill Splitting Calculator","Guest Preference/Allergy Log"];
@@ -28,21 +29,21 @@ export default function TableDineInWorkspace({tool}:{tool:Tool}){
  const currentRevenue=all.filter(r=>r.payload.kind==="table-revenue").reduce((s,r)=>s+n(r.payload.revenue),0);
  const waitRows=all.filter(r=>r.payload.kind==="waitlist"&&["Waiting","Called"].includes(r.payload.status));
  const isLayout=index===0,isTurn=index===1,isReservation=index===2,isPeak=index===3,isDining=index===4,isWait=index===5,isEvent=index===6,isRevenue=index===7,isServer=index===8,isComp=index===9,isSplit=index===10,isGuest=index===11;
- const splitTotal=n(form.subtotal)*(1+n(form.taxRate)/100)+n(form.subtotal)*n(form.tipRate)/100-n(form.discountAmount);
- const perShare=form.splitMode==="Equal"?splitTotal/Math.max(1,n(form.splitCount)):0;
- const calculatedDuration=minutes(form.seatedAt,form.clearedAt);
+ const billSplit=calculateBillSplit(n(form.subtotal),n(form.taxRate),n(form.tipRate),n(form.discountAmount),Math.max(1,n(form.splitCount)));
+ const splitTotal=billSplit.total,perShare=form.splitMode==="Equal"?billSplit.perPerson:0;
+ const calculatedDuration=form.seatedAt&&form.clearedAt?calculateDiningDuration(form.seatedAt,form.clearedAt).durationMinutes:0;
  function payload(){const p:any={...form};
-  if(isLayout){p.kind="table";p.capacity=n(form.capacity);p.tableNo=form.tableNo||form.title;p.status=form.tableStatus;}
-  if(isTurn||isDining){p.kind="turnover";p.durationMinutes=calculatedDuration;p.covers=n(form.covers);p.turnoverRate=p.durationMinutes>0?Number((60/p.durationMinutes).toFixed(2)):0;p.status="Completed";}
-  if(isReservation){p.kind="reservation";p.partySize=n(form.partySize);p.status=form.status;}
-  if(isPeak){p.kind="occupancy-analysis";p.partySize=n(form.partySize);p.capacity=n(form.capacity);p.occupancyPercent=n(form.capacity)>0?Math.min(100,Number((n(form.partySize)/n(form.capacity)*100).toFixed(1))):0;}
-  if(isWait){p.kind="waitlist";p.partySize=n(form.partySize);p.estimatedWait=n(form.waitMinutes);p.queuePosition=n(form.queuePosition);}
-  if(isEvent){p.kind="event";p.packageValue=n(form.packageValue);p.deposit=n(form.deposit);p.balance=Math.max(0,n(form.packageValue)-n(form.deposit));p.partySize=n(form.partySize);}
-  if(isRevenue){p.kind="table-revenue";p.revenue=n(form.revenue);p.covers=n(form.covers);p.averageSpendPerCover=n(form.covers)>0?n(form.revenue)/n(form.covers):0;}
-  if(isServer){p.kind="server-section";p.tables=form.tableNo.split(",").map(x=>x.trim()).filter(Boolean);}
-  if(isComp){p.kind="comp";p.compValue=n(form.compValue);p.compPercent=n(form.revenue)>0?Number((n(form.compValue)/n(form.revenue)*100).toFixed(2)):0;}
-  if(isSplit){p.kind="bill-split";p.splitCount=Math.max(1,n(form.splitCount));p.taxAmount=n(form.subtotal)*n(form.taxRate)/100;p.tipAmount=n(form.subtotal)*n(form.tipRate)/100;p.total=splitTotal;p.perPerson=perShare;}
-  if(isGuest){p.kind="guest-profile";p.allergies=form.allergies.split(",").map(x=>x.trim()).filter(Boolean);p.preferences=form.guestPreference.split(",").map(x=>x.trim()).filter(Boolean);}
+  if(isLayout){p.kind="table";Object.assign(p,calculateTableLayout(form.tableNo||form.title,n(form.capacity),form.section,form.tableStatus));p.status=form.tableStatus;}
+  if(isTurn||isDining){p.kind="turnover";Object.assign(p,calculateTableTurnover(calculatedDuration,n(form.covers),tableCount));p.status="Completed";}
+  if(isReservation){p.kind="reservation";Object.assign(p,calculateReservation(n(form.partySize),n(form.capacity),form.status,form.arrivalTime||undefined,form.date+"T"+(form.time||"00:00")));p.status=form.status;}
+  if(isPeak){p.kind="occupancy-analysis";Object.assign(p,calculateOccupancy(n(form.partySize),n(form.capacity)));p.capacity=n(form.capacity);}
+  if(isWait){p.kind="waitlist";Object.assign(p,calculateWaitlist(n(form.queuePosition),n(form.partySize),avgDining,n(form.capacity)));p.estimatedWait=n(form.waitMinutes)||p.estimatedWait;p.queuePosition=n(form.queuePosition);}
+  if(isEvent){p.kind="event";Object.assign(p,calculateEventBooking(n(form.packageValue),n(form.deposit)));p.partySize=n(form.partySize);}
+  if(isRevenue){p.kind="table-revenue";Object.assign(p,calculateTableRevenue(n(form.revenue),n(form.covers),n(form.discountAmount)));p.revenue=p.netRevenue;p.covers=n(form.covers);}
+  if(isServer){p.kind="server-section";Object.assign(p,calculateServerSection(form.server,form.tableNo.split(","),form.shift));}
+  if(isComp){p.kind="comp";Object.assign(p,calculateComp(n(form.compValue),n(form.revenue),form.approvedBy));}
+  if(isSplit){p.kind="bill-split";Object.assign(p,billSplit);p.splitCount=Math.max(1,n(form.splitCount));p.perPerson=perShare;}
+  if(isGuest){p.kind="guest-profile";Object.assign(p,validateGuestPreference(form.guestPreference.split(","),form.allergies.split(","),form.consent));}
   return p;
  }
  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const p=payload();const title=form.title||form.tableNo||form.reservationName||form.server||form.eventType||active;const r=await fetch("/api/records",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId,moduleId:11,title,payload:p})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to save record");setNotice("Dine-in record saved.");setForm(initial());await refresh();}catch(e:any){setError(e.message||"Unable to save record");}finally{setBusy(false);}}
