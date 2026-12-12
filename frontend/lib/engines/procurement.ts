@@ -42,7 +42,7 @@ export function calculateBulkOrderSavings(input:unknown){
 }
 const quoteSchema=z.object({supplierName:z.string().trim().min(1),itemId:z.string().trim().min(1),unitPrice:z.number().finite().nonnegative(),minimumOrderQty:z.number().positive(),deliveryDays:z.number().nonnegative(),qualityScore:z.number().min(0).max(5),paymentTermsDays:z.number().int().min(0).max(365),freightCost:z.number().nonnegative()}).strict();
 export function calculateVendorQuoteComparison(input:unknown){
- const rows=z.array(quoteSchema).min(1).max(1000).parse(input),groups=new Map<string,typeof rows>();
+ const rows=z.array(quoteSchema).max(1000).parse(input),groups=new Map<string,typeof rows>();
  for(const row of rows)groups.set(row.itemId,[...(groups.get(row.itemId)||[]),row]);
  return rows.map(row=>{const group=groups.get(row.itemId)!,landedUnitPrice=row.unitPrice+row.freightCost/Math.max(1,row.minimumOrderQty),maxPrice=Math.max(...group.map(x=>x.unitPrice+x.freightCost/Math.max(1,x.minimumOrderQty))),maxLead=Math.max(1,...group.map(x=>x.deliveryDays));const score=(maxPrice?((maxPrice-landedUnitPrice)/maxPrice)*40:0)+(row.qualityScore/5*35)+((maxLead-row.deliveryDays)/maxLead*15)+(Math.min(90,row.paymentTermsDays)/90*10);return {...row,landedUnitPrice:round(landedUnitPrice),weightedScore:round(score)};}).sort((a,b)=>b.weightedScore-a.weightedScore);
 }
