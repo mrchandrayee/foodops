@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {Activity,AlertTriangle,CalendarDays,CheckCircle2,ClipboardCheck,Clock3,Download,Flame,Plus,RefreshCw,Wrench,Trash2,Utensils,Wallet} from "lucide-react";
+import {calculatePrepCompletion,calculateChecklist,calculateMaintenanceStatus,calculateBreakdownCost,parseKitchenSop,calculateKitchenRecipeCost,calculateKitchenWorkflow,calculateKitchenDuration,calculateEquipmentInventory,calculateLpgConsumption,calculateWasteSegregation} from "@/lib/engines/kitchen-operations";
 
 type Tool={id:string;moduleId:number;moduleName:string;name:string};
 type Row={id:string;toolId:string;moduleId:number;title:string;payload:Record<string,any>;createdAt:string};
@@ -24,16 +25,16 @@ export default function KitchenOpsWorkspace({tool}:{tool:Tool}){
  function set<K extends keyof ReturnType<typeof defaultForm>>(key:K,value:ReturnType<typeof defaultForm>[K]){setForm(v=>({...v,[key]:value}));}
  function buildPayload(){const p:any={...form,toolName:active};
   for(const k of ["quantity","prepared","downtime","cost","yieldQty","prepMinutes","cookMinutes","targetMinutes","sequence","capacity","openingStock","received","closingStock","unitCost","weight"])p[k]=num((form as any)[k]);
-  if(isPrep){p.kind="prep";p.variance=p.prepared-p.quantity;p.shortage=Math.max(0,p.quantity-p.prepared);p.completed=p.completed||p.prepared>=p.quantity&&p.quantity>0;}
-  if(isOpen||isClose||isHygiene||isDeep){p.kind="checklist";p.completed=form.completed;p.status=form.completed?"Completed":form.status;}
-  if(isMaintenance||isBreakdown){p.kind="maintenance";p.status=form.status;p.isOverdue=!!form.nextDue&&form.nextDue<today();}
+  if(isPrep){p.kind="prep";Object.assign(p,calculatePrepCompletion(p.quantity,p.prepared));p.completed=p.completed||p.completed===true&&p.quantity>0||p.prepared>=p.quantity&&p.quantity>0;}
+  if(isOpen||isClose||isHygiene||isDeep){p.kind="checklist";p.completed=form.completed;p.status=form.completed?"Completed":form.status;p.checklistMetrics=calculateChecklist([{task:p.item||active,completed:p.completed,critical:false}]);}
+  if(isMaintenance||isBreakdown){p.kind="maintenance";p.status=form.status;if(form.nextDue)Object.assign(p,calculateMaintenanceStatus(form.nextDue,p.status,today()));if(isBreakdown)Object.assign(p,calculateBreakdownCost(p.downtime,p.cost));}
   if(isSop){p.kind="sop";p.steps=form.steps.split("\n").map(x=>x.trim()).filter(Boolean);p.criticalChecks=form.criticalChecks.split("\n").map(x=>x.trim()).filter(Boolean);}
   if(isRecipe){p.kind="recipe";p.ingredients=form.ingredients.split("\n").map(line=>{const [name,qty,unit,cost]=line.split("|").map(x=>x.trim());return {name:name||"",quantity:num(qty),unit:unit||"",cost:num(cost)};}).filter(x=>x.name);p.ingredientCost=p.ingredients.reduce((s:any,x:any)=>s+x.cost,0);p.unitCost=p.yieldQty>0?p.ingredientCost/p.yieldQty:0;p.method=form.method.split("\n").map(x=>x.trim()).filter(Boolean);}
-  if(isWorkflow){p.kind="workflow";}
-  if(isOrderTime||isPrepTime){p.kind="timing";p.durationMinutes=diffMinutes(form.startAt,form.endAt);p.targetMinutes=num(form.targetMinutes);p.withinTarget=p.durationMinutes>0&&p.durationMinutes<=p.targetMinutes;}
-  if(isEquipment){p.kind="asset";}
-  if(isGas){p.kind="lpg";p.consumed=Math.max(0,p.openingStock+p.received-p.closingStock);p.estimatedCost=p.consumed*p.unitCost;}
-  if(isWaste){p.kind="waste";}
+  if(isWorkflow){p.kind="workflow";Object.assign(p,calculateKitchenWorkflow([{station:p.station,sequence:p.sequence,task:p.item,capacityPer15Minutes:p.capacity,targetMinutes:p.targetMinutes,dependency:p.dependency}]));}
+  if(isOrderTime||isPrepTime){p.kind="timing";Object.assign(p,calculateKitchenDuration(form.startAt,form.endAt,num(form.targetMinutes)));}
+  if(isEquipment){p.kind="asset";Object.assign(p,calculateEquipmentInventory([{asset:p.asset,quantity:p.quantity,unitCost:p.unitCost,condition:p.condition,nextDue:p.nextDue}],today()));}
+  if(isGas){p.kind="lpg";Object.assign(p,calculateLpgConsumption(p.openingStock,p.received,p.closingStock,p.unitCost));}
+  if(isWaste){p.kind="waste";if(p.unit!=="g"&&p.unit!=="kg")throw new Error("Waste weight unit must be g or kg.");Object.assign(p,calculateWasteSegregation(p.weight,p.unit,p.handoverTo,p.completed));}
   return p;
  }
  async function save(e:FormEvent){e.preventDefault();setBusy(true);setError("");setNotice("");try{const payload=buildPayload();const title=form.title||form.item||form.asset||form.orderNumber||active;const r=await fetch("/api/records",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({toolId,moduleId:10,title,payload})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to save kitchen record");setNotice("Kitchen record saved successfully.");setForm(defaultForm());await refresh();}catch(e:any){setError(e.message||"Unable to save record");}finally{setBusy(false);}}
