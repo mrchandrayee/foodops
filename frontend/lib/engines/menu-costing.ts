@@ -1,7 +1,7 @@
 import {runCateringTool} from "@/lib/engines/catering";
 import {runBeverageTool} from "@/lib/engines/beverage";
 import {runTechnologyTool} from "@/lib/engines/technology-pos";
-import {runOwnerDashboardTool} from "@/lib/engines/owner-dashboards";
+import {runOwnerDashboardTool,runOwnerCatalogTool} from "@/lib/engines/owner-dashboards";
 import {runLegalInsuranceTool} from "@/lib/engines/legal-insurance";
 import {runGrowthStrategyTool} from "@/lib/engines/growth-strategy";
 import {runEmergencyTool} from "@/lib/engines/emergency-crisis";
@@ -205,6 +205,18 @@ export function calculateFoodCostTracker(input: unknown) {
 
 export function runSupportedTool(toolName: string, input: unknown) {
   switch (toolName) {
+    case "Owner KPI Dashboard":
+    case "Daily Sales Summary":
+    case "Monthly Business Review":
+    case "Outlet Comparison":
+    case "Channel Performance":
+    case "Food Cost Dashboard":
+    case "Staff Cost Dashboard":
+    case "Cash Position Dashboard":
+    case "Profitability Summary":
+    case "Exception & Alert Center":
+    case "Weekly Owner Report":
+    case "Business Health Score": return runOwnerCatalogTool(toolName,input);
     case "Social Media Content Calendar":
     case "Instagram/Facebook Post Planner":
     case "Promotion & Discount ROI Tracker":
