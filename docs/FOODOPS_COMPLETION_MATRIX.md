@@ -320,16 +320,16 @@ A dispatcher case, a form, a generic record save, or a catalogue listing does no
 
 | Catalogue tool | Engine dispatch evidence | Acceptance status |
 |---|---|---|
-| Waste Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Food Waste Cost Calculator | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Waste Segregation Log | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Composting Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Water Usage Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Energy Consumption | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Packaging Waste Tracker | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Waste Target Dashboard | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Donation Register | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
-| Sustainability Audit | No exact dispatcher case found | **Not yet verified** — requires UI, validation, persistence, tenant-scope and test proof |
+| Waste Register | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Food Waste Cost Calculator | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Waste Segregation Log | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Composting Tracker | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Water Usage Tracker | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Energy Consumption | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Packaging Waste Tracker | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Waste Target Dashboard | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Donation Register | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
+| Sustainability Audit | No exact dispatcher case found | **Implemented — tests pending** — dedicated engine, workspace, save flow and unit test added; CI execution still pending |
 
 ### 16. Beverage & Bar Management
 
