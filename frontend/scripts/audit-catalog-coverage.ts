@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = process.cwd();
@@ -6,6 +6,20 @@ const catalog = JSON.parse(readFileSync(resolve(root, "data/catalog.json"), "utf
   modules: Array<[string, number, string, string]>;
   toolsByModule: Record<string, string[]>;
 };
+const sourceFiles: string[] = [];
+function collectFiles(directory: string) {
+  const absolute = resolve(root, directory);
+  if (!existsSync(absolute)) return;
+  for (const entry of readdirSync(absolute)) {
+    const file = resolve(absolute, entry);
+    if (statSync(file).isDirectory()) collectFiles(file.replace(root + "/", ""));
+    else if (/\\.(ts|tsx)$/.test(entry) && !entry.endsWith(".d.ts")) sourceFiles.push(file);
+  }
+}
+collectFiles("app");
+collectFiles("lib");
+collectFiles("tests");
+const sourceText = new Map(sourceFiles.map((file) => [file, readFileSync(file, "utf8")]));
 const dispatcher = readFileSync(resolve(root, "lib/engines/menu-costing.ts"), "utf8");
 const ui = readFileSync(resolve(root, "app/ui.tsx"), "utf8");
 const dispatched = new Set(
@@ -63,6 +77,15 @@ const entries = catalog.modules.flatMap((_, moduleId) =>
 );
 const covered = entries.filter((entry) => entry.hasExactDispatcherCase);
 const uncovered = entries.filter((entry) => !entry.hasExactDispatcherCase);
+const toolEvidence = entries.map((entry) => {
+  const matches = [...sourceText.entries()].filter(([, content]) => content.includes(entry.toolName));
+  const codeMatches = matches.filter(([file]) => !file.includes("/tests/"));
+  const testMatches = matches.filter(([file]) => file.includes("/tests/"));
+  return { ...entry, codeFiles: codeMatches.map(([file]) => file.replace(root + "/", "")), testFiles: testMatches.map(([file]) => file.replace(root + "/", "")) };
+});
+const noCodeEvidence = toolEvidence.filter((entry) => entry.codeFiles.length === 0);
+const noTestEvidence = toolEvidence.filter((entry) => entry.testFiles.length === 0);
+
 const mappedModules = moduleCoverage.filter((module) => module.routePresent && module.workspaceFiles > 0 && module.missingFiles.length === 0);
 const workflowMapped = entries.filter((entry) => {
   const module = moduleCoverage[entry.moduleId];
@@ -74,15 +97,15 @@ const summary = {
   exactCentralDispatcherMatches: covered.length,
   toolsUsingDedicatedModuleWorkspacesOrAPIs: uncovered.length,
   modulesWithWorkspaceAndUIRoute: mappedModules.length,
-  toolsMappedToModuleWorkspace: workflowMapped.length,
+  toolsMappedToModuleWorkspace: workflowMapped.length,\n  toolsWithToolSpecificSourceReference: entries.length - noCodeEvidence.length,\n  toolsWithNamedTestReference: entries.length - noTestEvidence.length,
   warning: "This is a static route/file audit only. It does not prove each tool's domain logic, tenant authorization, persistence correctness, tests, CI or staging acceptance.",
 };
 process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
-if (mappedModules.length !== catalog.modules.length || workflowMapped.length !== entries.length) {
+if (mappedModules.length !== catalog.modules.length || workflowMapped.length !== entries.length || noCodeEvidence.length > 0) {
   process.stderr.write("One or more catalogue modules lack a mapped workspace or UI route.\n");
   process.exitCode = 1;
 }
-if (uncovered.length) {
+if (noCodeEvidence.length) {\n  process.stdout.write("\\nTools without a tool-specific source reference:\\n");\n  for (const item of noCodeEvidence) process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\\n");\n}\nif (noTestEvidence.length) {\n  process.stdout.write("\\nTools without a named test reference (acceptance tests still required):\\n");\n  for (const item of noTestEvidence) process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\\n");\n}\nif (uncovered.length) {
   process.stdout.write("\nTools without an exact central dispatcher case (may use module APIs/workspaces):\n");
   for (const item of uncovered) {
     process.stdout.write("- [" + item.moduleId + "] " + item.moduleName + ": " + item.toolName + "\n");
